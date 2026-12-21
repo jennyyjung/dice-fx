@@ -11,7 +11,7 @@ A playful multi-effect for Ableton Live: load it, roll the dice, keep the happy 
 
 ## How to install
 
-You need Ableton Live and the file `DiceFX-Windows.zip`. The repo is private, so either ask bisu for the zip, or, if you have access, open the newest green run under [Actions](https://github.com/jennyyjung/dice-fx/actions) and download the **DiceFX-Windows** artifact.
+You need Ableton Live and the file `DiceFX-Windows.zip`. The repo is private, so either ask bisu for the zip, or, if you have access, open the newest green run under [Actions](https://github.com/jennyyjung/dice-fx/actions) and download the **DiceFX-Windows** artifact. Don't use **Code > Download ZIP**: that is the source code, with no plugin inside.
 
 Close Live before you start, then pick one way.
 
@@ -23,21 +23,41 @@ Close Live before you start, then pick one way.
 
 ### Windows: copy-paste commands
 
-Right-click the Start button, open **Terminal (Admin)**, and paste this. It expects the zip in your Downloads folder.
+Right-click the Start button, open **Terminal (Admin)**, and paste this. It finds the Dice FX zip in your Downloads folder.
 
 ```powershell
-$zip = "$HOME\Downloads\DiceFX-Windows.zip"
-$unpacked = "$env:TEMP\DiceFX"
-$vst3 = "C:\Program Files\Common Files\VST3"
+& {
+  $ErrorActionPreference = "Stop"
+  $vst3 = "C:\Program Files\Common Files\VST3"
+  $inner = "Dice FX.vst3\Contents\x86_64-win\Dice FX.vst3"
 
-Unblock-File $zip -ErrorAction Stop
-Expand-Archive $zip $unpacked -Force -ErrorAction Stop
-New-Item $vst3 -ItemType Directory -Force | Out-Null
-Copy-Item "$unpacked\Dice FX.vst3" $vst3 -Recurse -Force -ErrorAction Stop
-Get-Item "$vst3\Dice FX.vst3"
+  $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole("Administrators")
+  if (-not $admin) { throw "Open Terminal (Admin) and paste this again." }
+
+  $zips = @(Get-ChildItem "$HOME\Downloads\*.zip" | Where-Object Name -match "^dice-?fx" | Sort-Object LastWriteTime -Descending)
+  if (-not $zips) { throw "No Dice FX zip in $HOME\Downloads." }
+
+  foreach ($zip in $zips) {
+    $unpacked = Join-Path $env:TEMP "DiceFX-$(Get-Random)"
+    Unblock-File -LiteralPath $zip.FullName
+    Expand-Archive -LiteralPath $zip.FullName $unpacked
+    $plugin = Get-ChildItem $unpacked -Recurse -Directory -Filter "Dice FX.vst3" |
+      Where-Object { Test-Path (Join-Path $_.Parent.FullName $inner) } | Select-Object -First 1
+    if ($plugin) {
+      New-Item $vst3 -ItemType Directory -Force | Out-Null
+      Copy-Item $plugin.FullName $vst3 -Recurse -Force
+      Write-Host "Installed from $($zip.Name):"
+      Get-Item "$vst3\$inner"
+      return
+    }
+    Write-Host "No plugin in $($zip.Name) ($($zip.Length) bytes). It contains:"
+    Get-ChildItem $unpacked -Recurse -Depth 1 | Select-Object -First 15 | ForEach-Object { Write-Host "  $($_.FullName.Substring($unpacked.Length + 1))" }
+  }
+  throw "None of these zips has the built plugin. Download the DiceFX-Windows artifact, not Code > Download ZIP."
+}
 ```
 
-The last line shows the installed folder. Then [turn it on in Live](#turn-it-on-in-live).
+The output shows the installed plugin file. Then [turn it on in Live](#turn-it-on-in-live).
 
 ### Copy-paste prompt for an AI assistant
 

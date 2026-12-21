@@ -10,6 +10,7 @@ on:
         default: false
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -54,22 +55,35 @@ jobs:
           cp "build/DiceFX_artefacts/Release/Standalone/Dice FX.exe" package/
           cp docs/INSTALL-WINDOWS.txt package/
 
-      - name: Run the install commands from the README
-        shell: pwsh
-        run: |
-          New-Item "$HOME\Downloads" -ItemType Directory -Force | Out-Null
-          Compress-Archive package\* "$HOME\Downloads\DiceFX-Windows.zip" -Force
-          if ((Get-Content README.md -Raw) -notmatch '(?s)```powershell\r?\n(.*?)```') { throw "No install commands in README.md" }
-          Invoke-Expression $Matches[1]
-          $plugin = "C:\Program Files\Common Files\VST3\Dice FX.vst3\Contents\x86_64-win\Dice FX.vst3"
-          if (-not (Test-Path $plugin -PathType Leaf)) { throw "The plugin was not installed" }
-
       - uses: actions/upload-artifact@v4
         with:
           name: DiceFX-Windows
           path: package
           if-no-files-found: error
           retention-days: 30
+
+  install:
+    needs: windows
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run the README install commands on the real download
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $downloads = "$HOME\Downloads"
+          New-Item $downloads -ItemType Directory -Force | Out-Null
+          $id = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "DiceFX-Windows") | .id'
+          cmd /c "gh api repos/%GITHUB_REPOSITORY%/actions/artifacts/$id/zip > ""$downloads\DiceFX-Windows.zip"""
+          if ($LASTEXITCODE) { throw "Could not download the artifact" }
+          if ((Get-Content README.md -Raw) -notmatch '(?s)```powershell\r?\n(.*?)```') { throw "No install commands in README.md" }
+          Invoke-Expression $Matches[1]
+          $plugin = "C:\Program Files\Common Files\VST3\Dice FX.vst3\Contents\x86_64-win\Dice FX.vst3"
+          if (-not (Test-Path $plugin -PathType Leaf)) { throw "The plugin was not installed" }
 
   macos:
     if: inputs.macos
