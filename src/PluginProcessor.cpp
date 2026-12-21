@@ -1,0 +1,69 @@
+#include "PluginProcessor.h"
+
+#include "ui/PluginEditor.h"
+
+#if defined(__FAST_MATH__) || defined(_M_FP_FAST)
+ #error "Fast-math removes the NaN checks that protect the output. Do not enable it."
+#endif
+
+namespace dicefx
+{
+namespace
+{
+constexpr auto stateVersionKey = "stateVersion";
+constexpr auto editorWidthKey = "editorWidth";
+constexpr int stateVersion = 1;
+}
+
+PluginProcessor::PluginProcessor()
+    : AudioProcessor (BusesProperties()
+                          .withInput ("Input", juce::AudioChannelSet::stereo(), true)
+                          .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
+      parameters (*this, nullptr, "DiceFX", createParameterLayout())
+{
+}
+
+void PluginProcessor::prepareToPlay (double, int) {}
+
+bool PluginProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+{
+    const auto output = layouts.getMainOutputChannelSet();
+
+    return output == layouts.getMainInputChannelSet()
+        && (output == juce::AudioChannelSet::stereo() || output == juce::AudioChannelSet::mono());
+}
+
+void PluginProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+{
+    juce::ScopedNoDenormals noDenormals;
+
+    for (int channel = getTotalNumInputChannels(); channel < getTotalNumOutputChannels(); ++channel)
+        buffer.clear (channel, 0, buffer.getNumSamples());
+}
+
+juce::AudioProcessorEditor* PluginProcessor::createEditor() { return new PluginEditor (*this); }
+
+void PluginProcessor::getStateInformation (juce::MemoryBlock& destination)
+{
+    auto state = parameters.copyState();
+    state.setProperty (stateVersionKey, stateVersion, nullptr);
+    state.setProperty (editorWidthKey, editorWidth.load(), nullptr);
+
+    if (const auto xml = state.createXml())
+        copyXmlToBinary (*xml, destination);
+}
+
+void PluginProcessor::setStateInformation (const void* data, int size)
+{
+    const auto xml = getXmlFromBinary (data, size);
+
+    if (xml == nullptr || ! xml->hasTagName (parameters.state.getType()))
+        return;
+
+    const auto state = juce::ValueTree::fromXml (*xml);
+    editorWidth = static_cast<int> (state.getProperty (editorWidthKey, editorWidth.load()));
+    parameters.replaceState (state);
+}
+}
+
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new dicefx::PluginProcessor(); }

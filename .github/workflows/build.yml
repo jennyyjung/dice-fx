@@ -1,0 +1,72 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: Also build on macOS
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLUGINVAL: https://github.com/Tracktion/pluginval/releases/download/v1.0.4
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Validate the VST3
+        run: |
+          curl -sSfL -o pluginval.zip "$PLUGINVAL/pluginval_Windows.zip"
+          echo "c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab  pluginval.zip" | sha256sum -c
+          7z x -opluginval pluginval.zip
+          pluginval/pluginval.exe --strictness-level 5 \
+            --sample-rates 44100,48000,96000 --block-sizes 32,64,128,256,512,1024,2048 \
+            --validate "build/DiceFX_artefacts/Release/VST3/Dice FX.vst3"
+
+      - name: Package
+        run: |
+          mkdir package
+          cp -r "build/DiceFX_artefacts/Release/VST3/Dice FX.vst3" package/
+          cp "build/DiceFX_artefacts/Release/Standalone/Dice FX.exe" package/
+          cp docs/INSTALL-WINDOWS.txt package/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DiceFX-Windows
+          path: package
+          if-no-files-found: error
+          retention-days: 30
+
+  macos:
+    if: inputs.macos
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -G Xcode
+      - run: cmake --build build --config Release --parallel
+      - run: ctest --test-dir build -C Release --output-on-failure

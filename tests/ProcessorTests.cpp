@@ -1,0 +1,124 @@
+#include "AllocationDetector.h"
+#include "PluginProcessor.h"
+
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
+
+using dicefx::PluginProcessor;
+
+namespace
+{
+juce::AudioBuffer<float> makeNoise (int channels, int samples)
+{
+    juce::Random random (42);
+    juce::AudioBuffer<float> buffer (channels, samples);
+
+    for (int c = 0; c < channels; ++c)
+        for (int i = 0; i < samples; ++i)
+            buffer.setSample (c, i, random.nextFloat() * 1.2f - 0.6f);
+
+    return buffer;
+}
+
+bool identical (const juce::AudioBuffer<float>& a, const juce::AudioBuffer<float>& b)
+{
+    for (int c = 0; c < a.getNumChannels(); ++c)
+        if (std::memcmp (a.getReadPointer (c), b.getReadPointer (c), sizeof (float) * static_cast<size_t> (a.getNumSamples())) != 0)
+            return false;
+
+    return true;
+}
+}
+
+TEST_CASE ("the allocation detector works")
+{
+    const AllocationDetector detector;
+    auto* volatile p = new int (1);
+    delete p;
+    REQUIRE (detector.count() == 2);
+}
+
+TEST_CASE ("with all knobs at 0, output matches input and the callback never allocates")
+{
+    const auto sampleRate = GENERATE (44100.0, 48000.0, 96000.0);
+    const auto blockSize = GENERATE (32, 64, 128, 256, 441, 512, 1024, 2048);
+    const auto channels = GENERATE (1, 2);
+    CAPTURE (sampleRate, blockSize, channels);
+
+    PluginProcessor processor;
+    const auto layout = juce::AudioChannelSet::canonicalChannelSet (channels);
+    REQUIRE (processor.setBusesLayout ({ { layout }, { layout } }));
+    processor.setRateAndBufferSizeDetails (sampleRate, blockSize);
+    processor.prepareToPlay (sampleRate, blockSize);
+    REQUIRE (processor.getLatencySamples() == 0);
+
+    const auto input = makeNoise (channels, blockSize * 20);
+    auto output = input;
+    juce::MidiBuffer midi;
+    int allocations = 0;
+
+    for (int start = 0; start < output.getNumSamples(); start += blockSize)
+    {
+        juce::AudioBuffer<float> block (output.getArrayOfWritePointers(), channels, start, blockSize);
+        const AllocationDetector detector;
+        processor.processBlock (block, midi);
+        allocations += detector.count();
+    }
+
+    REQUIRE (identical (input, output));
+    REQUIRE (allocations == 0);
+}
+
+TEST_CASE ("the host sees exactly five parameters with fixed IDs")
+{
+    PluginProcessor processor;
+    const auto& parameters = processor.getParameters();
+    REQUIRE (parameters.size() == 5);
+
+    const juce::StringArray expected { "stutter", "filter", "grit", "space", "weird" };
+
+    for (int i = 0; i < parameters.size(); ++i)
+    {
+        const auto* parameter = dynamic_cast<juce::RangedAudioParameter*> (parameters[i]);
+        REQUIRE (parameter != nullptr);
+        CHECK (parameter->getParameterID() == expected[i]);
+        CHECK (parameter->isAutomatable());
+        CHECK (parameter->convertFrom0to1 (0.0f) == 0.0f);
+        CHECK (parameter->convertFrom0to1 (1.0f) == 1.0f);
+        CHECK (parameter->getText (0.5f, 0) == "50%");
+        CHECK (parameter->getValueForText ("50%") == 0.5f);
+        CHECK ((i == 4 || parameter->getDefaultValue() == 0.0f));
+    }
+}
+
+TEST_CASE ("state survives a save and reload")
+{
+    PluginProcessor first, second;
+    float value = 0.1f;
+
+    for (auto* parameter : first.getParameters())
+        parameter->setValueNotifyingHost (value += 0.13f);
+
+    first.editorWidth = 1280;
+
+    juce::MemoryBlock state;
+    first.getStateInformation (state);
+    second.setStateInformation (state.getData(), static_cast<int> (state.getSize()));
+
+    for (int i = 0; i < first.getParameters().size(); ++i)
+        CHECK (first.getParameters()[i]->getValue() == second.getParameters()[i]->getValue());
+
+    CHECK (second.editorWidth == 1280);
+}
+
+TEST_CASE ("damaged state is ignored")
+{
+    PluginProcessor processor;
+    processor.getParameters()[0]->setValueNotifyingHost (0.7f);
+
+    const juce::MemoryBlock junk ("not a preset", 12);
+    processor.setStateInformation (junk.getData(), static_cast<int> (junk.getSize()));
+    processor.setStateInformation (nullptr, 0);
+
+    CHECK (processor.getParameters()[0]->getValue() == 0.7f);
+}

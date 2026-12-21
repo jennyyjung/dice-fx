@@ -1,0 +1,13 @@
+Dice FX: test build for Windows
+
+1. Close Ableton Live.
+2. Copy the whole "Dice FX.vst3" folder to
+   C:\Program Files\Common Files\VST3
+   Windows asks for permission. Choose Continue.
+3. Open Live. Go to Settings > Plug-Ins, switch on
+   "Use VST3 Plug-In System Folders", then press Rescan.
+4. Find Dice FX under Plug-Ins in the browser and drop it on an audio track.
+
+"Dice FX.exe" is a small test player. It loops an audio file through the plugin
+without Live. The build isn't signed, so Windows may warn you the first time:
+choose More info, then Run anyway.
