@@ -23,37 +23,46 @@ Close Live before you start, then pick one way.
 
 ### Windows: copy-paste commands
 
-Right-click the Start button, open **Terminal (Admin)**, and paste this. It finds the Dice FX zip in your Downloads folder.
+Right-click the Start button, open **Terminal (Admin)**, and paste this. It finds the plugin in Downloads, Desktop or Documents, zipped or already unzipped.
 
 ```powershell
 & {
   $ErrorActionPreference = "Stop"
-  $vst3 = "C:\Program Files\Common Files\VST3"
-  $inner = "Dice FX.vst3\Contents\x86_64-win\Dice FX.vst3"
+  $target = "C:\Program Files\Common Files\VST3\Dice FX.vst3\Contents\x86_64-win\Dice FX.vst3"
 
   $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole("Administrators")
   if (-not $admin) { throw "Open Terminal (Admin) and paste this again." }
 
-  $zips = @(Get-ChildItem "$HOME\Downloads\*.zip" | Where-Object Name -match "^dice-?fx" | Sort-Object LastWriteTime -Descending)
-  if (-not $zips) { throw "No Dice FX zip in $HOME\Downloads." }
+  $downloads = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders")."{374DE290-123F-4565-9164-39C4925E467B}"
+  $folders = @($downloads, "$HOME\Downloads", [Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("MyDocuments")) |
+    Where-Object { $_ -and (Test-Path $_) } | Select-Object -Unique
+  Write-Host "Searching: $($folders -join ', ')"
+  $files = @(Get-ChildItem $folders -Recurse -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)
 
-  foreach ($zip in $zips) {
-    $unpacked = Join-Path $env:TEMP "DiceFX-$(Get-Random)"
-    Unblock-File -LiteralPath $zip.FullName
-    Expand-Archive -LiteralPath $zip.FullName $unpacked
-    $plugin = Get-ChildItem $unpacked -Recurse -Directory -Filter "Dice FX.vst3" |
-      Where-Object { Test-Path (Join-Path $_.Parent.FullName $inner) } | Select-Object -First 1
-    if ($plugin) {
-      New-Item $vst3 -ItemType Directory -Force | Out-Null
-      Copy-Item $plugin.FullName $vst3 -Recurse -Force
-      Write-Host "Installed from $($zip.Name):"
-      Get-Item "$vst3\$inner"
-      return
-    }
-    Write-Host "No plugin in $($zip.Name) ($($zip.Length) bytes). It contains:"
-    Get-ChildItem $unpacked -Recurse -Depth 1 | Select-Object -First 15 | ForEach-Object { Write-Host "  $($_.FullName.Substring($unpacked.Length + 1))" }
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  foreach ($file in $files) {
+    if ($file.Name -eq "Dice FX.vst3") {
+      New-Item (Split-Path $target) -ItemType Directory -Force | Out-Null
+      Copy-Item -LiteralPath $file.FullName $target -Force
+    } elseif ($file.Extension -eq ".zip") {
+      try { $zip = [IO.Compression.ZipFile]::OpenRead($file.FullName) } catch { continue }
+      try {
+        $entry = $zip.Entries | Where-Object Name -eq "Dice FX.vst3" | Select-Object -First 1
+        if (-not $entry) { continue }
+        New-Item (Split-Path $target) -ItemType Directory -Force | Out-Null
+        [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $target, $true)
+      } finally { $zip.Dispose() }
+    } else { continue }
+    Unblock-File -LiteralPath $target
+    Write-Host "Installed from $($file.FullName)"
+    Get-Item -LiteralPath $target
+    return
   }
-  throw "None of these zips has the built plugin. Download the DiceFX-Windows artifact, not Code > Download ZIP."
+
+  Write-Host "The plugin is not in those folders. Related files found:"
+  $files | Where-Object { $_.Name -match "dice" -or $_.Extension -in ".zip", ".crdownload", ".partial" } |
+    Select-Object -First 15 | ForEach-Object { Write-Host "  $($_.FullName) ($($_.Length) bytes)" }
+  throw "Download the DiceFX-Windows artifact (about 9 MB), not Code > Download ZIP."
 }
 ```
 
