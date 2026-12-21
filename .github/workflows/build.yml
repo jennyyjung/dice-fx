@@ -77,7 +77,7 @@ jobs:
           $ErrorActionPreference = "Stop"
           $downloads = "$HOME\Downloads"
           New-Item $downloads -ItemType Directory -Force | Out-Null
-          $id = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "DiceFX-Windows") | .id'
+          $id = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/artifacts?name=DiceFX-Windows" --jq '.artifacts[0].id'
           cmd /c "gh api repos/%GITHUB_REPOSITORY%/actions/artifacts/$id/zip > ""$downloads\DiceFX-Windows.zip"""
           if ($LASTEXITCODE) { throw "Could not download the artifact" }
           if ((Get-Content README.md -Raw) -notmatch '(?s)```powershell\r?\n(.*?)```') { throw "No install commands in README.md" }
