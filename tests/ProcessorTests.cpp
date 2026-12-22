@@ -75,11 +75,13 @@ TEST_CASE ("with Dry/Wet at 0, output matches input and the callback never alloc
     REQUIRE (allocations == 0);
 }
 
-TEST_CASE ("the host sees exactly six parameters with fixed IDs")
+TEST_CASE ("the host sees exactly eighteen parameters with fixed IDs")
 {
     PluginProcessor processor;
     const auto& parameters = processor.getParameters();
-    const juce::StringArray expected { "mix", "time", "pitch", "feedback", "drive", "reverb" };
+    const juce::StringArray expected { "mix", "time", "pitch", "feedback", "drive", "reverb",
+                                       "mixPattern", "timePattern", "pitchPattern", "feedbackPattern", "drivePattern", "reverbPattern",
+                                       "mixOn", "timeOn", "pitchOn", "feedbackOn", "driveOn", "reverbOn" };
     REQUIRE (parameters.size() == expected.size());
 
     for (int i = 0; i < parameters.size(); ++i)
@@ -102,7 +104,10 @@ TEST_CASE ("state survives a save and reload")
     float value = 0.1f;
 
     for (auto* parameter : first.getParameters())
-        parameter->setValueNotifyingHost (value += 0.13f);
+    {
+        value = std::fmod (value + 0.13f, 1.0f);
+        parameter->setValueNotifyingHost (parameter->isBoolean() ? std::round (value) : value);
+    }
 
     first.editorWidth = 1280;
 
@@ -114,6 +119,34 @@ TEST_CASE ("state survives a save and reload")
         CHECK (std::abs (first.getParameters()[i]->getValue() - second.getParameters()[i]->getValue()) < 1.0e-6f);
 
     CHECK (second.editorWidth == 1280);
+}
+
+TEST_CASE ("a set saved before patterns and switches existed opens steady, with everything on")
+{
+    PluginProcessor old, fresh;
+    old.getParameters()[0]->setValueNotifyingHost (0.7f);
+
+    auto state = old.parameters.copyState();
+    for (const auto* id : dicefx::ParamID::patterns)
+        state.removeChild (state.getChildWithProperty ("id", id), nullptr);
+    for (const auto* id : dicefx::ParamID::switches)
+        state.removeChild (state.getChildWithProperty ("id", id), nullptr);
+    REQUIRE (state.getNumChildren() == static_cast<int> (dicefx::ParamID::knobs.size()));
+
+    juce::MemoryBlock data;
+    juce::AudioProcessor::copyXmlToBinary (*state.createXml(), data);
+
+    for (const auto* id : dicefx::ParamID::patterns)
+        fresh.parameters.getParameter (id)->setValueNotifyingHost (1.0f);
+    for (const auto* id : dicefx::ParamID::switches)
+        fresh.parameters.getParameter (id)->setValueNotifyingHost (0.0f);
+    fresh.setStateInformation (data.getData(), static_cast<int> (data.getSize()));
+
+    CHECK (std::abs (fresh.getParameters()[0]->getValue() - 0.7f) < 1.0e-6f);
+    for (const auto* id : dicefx::ParamID::patterns)
+        CHECK (juce::roundToInt (fresh.parameters.getRawParameterValue (id)->load()) == 0);
+    for (const auto* id : dicefx::ParamID::switches)
+        CHECK (fresh.parameters.getRawParameterValue (id)->load() > 0.5f);
 }
 
 TEST_CASE ("damaged state is ignored")

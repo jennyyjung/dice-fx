@@ -2,7 +2,7 @@
 
 A playful reverse delay for Ableton Live: load it, pick a preset, turn the die.
 
-**Status:** the reverse delay works. The ten presets are random placeholders that still need tuning by ear.
+**Status:** the reverse delay works, with a rhythm pattern and an on/off switch for every module. It has two factory presets, Halo and Undertow, both approved by ear.
 
 - [What makes up a reverse delay](docs/REVERSE_DELAY.md)
 - [Spec](docs/SPEC.md)

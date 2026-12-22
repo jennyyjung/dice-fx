@@ -26,7 +26,10 @@ TEST_CASE ("the window keeps its 16:9 shape and its size")
 TEST_CASE ("render the window to a picture", "[.screenshot]")
 {
     PluginProcessor processor;
-    presets::applyFactory (processor.parameters, factoryPresets[4]);
+    presets::applyFactory (processor.parameters, factoryPresets[0]);
+
+    processor.parameters.getParameter (ParamID::feedbackOn)->setValueNotifyingHost (0.0f);
+    processor.parameters.getParameter (ParamID::driveOn)->setValueNotifyingHost (0.0f);
 
     const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
     const auto image = editor->createComponentSnapshot (editor->getLocalBounds(), true, 2.0f);

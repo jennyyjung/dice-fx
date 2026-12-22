@@ -4,7 +4,7 @@ For Live 12 on Windows, with a drum loop, a vocal and a pad. Turn Warp on for th
 
 ## 1. Do the controls feel right?
 
-Already checked automatically: all six controls can be grabbed and dragged up and down at three window sizes.
+Already checked automatically: all six controls can be grabbed and dragged at three window sizes, one click switches each module off and on, and the chevrons step through every menu.
 
 | Try this | Good | Notes |
 |---|---|---|
@@ -12,6 +12,8 @@ Already checked automatically: all six controls can be grabbed and dragged up an
 | Double-click each one | Goes back to its default | |
 | Make the window small, then large | Still easy to grab and read | |
 | Click the presets menu and Save current | Both respond on the first click | |
+| Click each power button, then click each knob without dragging | The module turns grey, then back | |
+| Click ‹ and › on the presets and patterns, then click the middle of the menu | The chevrons step, the middle opens the list | |
 
 ## 2. Do the controls work while playing?
 
@@ -20,6 +22,7 @@ Already checked automatically: every control changes the sound, and sweeping it 
 | Try this | Good | Notes |
 |---|---|---|
 | Turn each control while the loop plays | You hear it change, with no clicks. **Time and Pitch wait for the next slice**, which is normal | |
+| Switch each module off and on while the loop plays | You hear it leave and return, with no clicks. With Time off, the delay plays forwards | |
 | Record a knob move as automation, then play it back | The knob moves on screen and sounds the same | |
 | Loop two bars, then jump around the song | Slices stay on the beat | |
 | Stop the song | The repeats and reverb fade out | |
@@ -29,18 +32,22 @@ Already checked automatically: every control changes the sound, and sweeping it 
 
 Play the same loop through each one. Score it 1 to 5 and say **keep, change or drop**. One word on why is enough: dull, harsh, muddy, too loud, too busy, lovely.
 
-| Preset | Dry/Wet | Time | Pitch | Feedback | Drive | Reverb | Drums | Vocal | Pad | Keep, change or drop |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Random 01 | 43% | 1/8 dotted | 0 | 73% | 24% | 72% | | | | |
-| Random 02 | 53% | 1 bar | -7 | 19% | 11% | 47% | | | | |
-| Random 03 | 34% | 1/4 | -5 | 6% | 0% | 58% | | | | |
-| Random 04 | 75% | 1/8 | 0 | 53% | 0% | 5% | | | | |
-| Random 05 | 43% | 1/2 | +12 | 26% | 12% | 59% | | | | |
-| Random 06 | 57% | 1/2 | +7 | 13% | 32% | 77% | | | | |
-| Random 07 | 40% | 1/16 | +5 | 75% | 0% | 78% | | | | |
-| Random 08 | 35% | 1/32 | -12 | 20% | 58% | 60% | | | | |
-| Random 09 | 45% | 1/4 | 0 | 8% | 0% | 42% | | | | |
-| Random 10 | 66% | 1/8 | 0 | 29% | 0% | 71% | | | | |
+| Preset | Dry/Wet | Time | Pitch | Feedback | Drive | Reverb | Patterns | Drums | Vocal | Pad | Keep, change or drop |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Halo | 48% | 1 bar | +12 | 35% | 0% | 78% | Dry/Wet: Ripple, Reverb: Wave | | | | Keep, for drum loops |
+| Undertow | 58% | 1/2 | -12 | 35% | 12% | 55% | Dry/Wet: Pump | | | | Keep, for pads |
+
+### Patterns
+
+Already checked automatically: every pattern changes the sound on every module, without clicks.
+
+| Try this | Good | Notes |
+|---|---|---|
+| On a pad, set Dry/Wet to 60% and go through its patterns | The effect moves in rhythm, on the beat | |
+| Set Pitch to +7 and choose Tresillo, then Wave | The pitch jumps, then glides | |
+| Set Time to 1/4 and choose Fall | Slices get shorter through the bar | |
+| Set Reverb to 70% and choose Pulse | The reverb rings on between pulses | |
+| Loop one bar | The pattern starts at the start of the loop | |
 
 ## 4. Reverse reverb: in the rack, or frozen and bounced?
 
@@ -48,7 +55,7 @@ There are two separate questions here.
 
 ### Does freezing or bouncing change the sound?
 
-It shouldn't. The engine gives the same result at different buffer sizes for all ten presets. To confirm it in Live:
+It shouldn't. The engine gives the same result at different buffer sizes for both presets. To confirm it in Live:
 
 1. Put a sample on an audio track in Arrangement View, starting on a bar line. Put Dice FX on the track, in an Audio Effect Rack if you like.
 2. Select the clip and press **Ctrl+B** (Bounce to New Track). Live renders the clip with its effects to a new track and mutes the original.

@@ -4,6 +4,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
+#include <catch2/generators/catch_generators_range.hpp>
 
 #include <limits>
 
@@ -78,10 +79,10 @@ TEST_CASE ("a slice plays the recent past backwards")
     for (int i = 0; i < 48000; ++i)
     {
         if (i % 12000 == 0)
-            reverser.startSlice (12000.0, 1.0);
+            reverser.startSlice (12000.0, 0.0, true);
 
         input.push_back (source (i));
-        output.push_back (reverser.process (input.back(), 0.0f)[0]);
+        output.push_back (reverser.process (input.back(), 0.0f, 1.0f)[0]);
     }
 
     for (int slice = 1; slice < 4; ++slice)
@@ -204,7 +205,7 @@ TEST_CASE ("jumping between presets 200 times stays clean and never allocates")
 
     for (int roll = 0; roll < 200; ++roll)
     {
-        presets::applyFactory (processor.parameters, factoryPresets[static_cast<size_t> (random.nextInt (10))]);
+        presets::applyFactory (processor.parameters, factoryPresets[static_cast<size_t> (random.nextInt (static_cast<int> (factoryPresets.size())))]);
 
         for (int b = 0; b < 20; ++b)
         {
@@ -245,8 +246,17 @@ TEST_CASE ("factory presets are in range and all different")
         CHECK (std::abs (value (ParamID::drive) - preset.drive) < 1.0e-4f);
         CHECK (std::abs (value (ParamID::reverb) - preset.reverb) < 1.0e-4f);
 
+        CHECK (juce::roundToInt (value (ParamID::mixPattern)) == preset.patterns.mix);
+        CHECK (juce::roundToInt (value (ParamID::timePattern)) == preset.patterns.time);
+        CHECK (juce::roundToInt (value (ParamID::pitchPattern)) == preset.patterns.pitch);
+        CHECK (juce::roundToInt (value (ParamID::feedbackPattern)) == preset.patterns.feedback);
+        CHECK (juce::roundToInt (value (ParamID::drivePattern)) == preset.patterns.drive);
+        CHECK (juce::roundToInt (value (ParamID::reverbPattern)) == preset.patterns.reverb);
+
         juce::String fingerprint;
-        for (const auto* id : ParamID::all)
+        for (const auto* id : ParamID::knobs)
+            fingerprint << value (id) << ' ';
+        for (const auto* id : ParamID::patterns)
             fingerprint << value (id) << ' ';
         CHECK (seen.addIfNotAlreadyThere (fingerprint));
     }
@@ -256,24 +266,33 @@ TEST_CASE ("your own presets save, load, and survive a damaged file")
 {
     const juce::TemporaryFile temp (".dicefx");
     PluginProcessor first, second;
-    presets::applyFactory (first.parameters, factoryPresets[4]);
+    presets::applyFactory (first.parameters, factoryPresets[1]);
     REQUIRE (presets::save (first.parameters, temp.getFile()));
     REQUIRE (presets::load (second.parameters, temp.getFile()));
 
     for (int i = 0; i < first.getParameters().size(); ++i)
         CHECK (std::abs (first.getParameters()[i]->getValue() - second.getParameters()[i]->getValue()) < 1.0e-5f);
 
+    // A preset saved before patterns and switches existed plays steadily, with everything on.
+    REQUIRE (temp.getFile().replaceWithText (R"(<DiceFXPreset mix="0.5" time="4" pitch="0" feedback="0.3" drive="0" reverb="0.2"/>)"));
+    presets::applyFactory (first.parameters, factoryPresets[0]);
+    REQUIRE (presets::load (first.parameters, temp.getFile()));
+    for (const auto* id : ParamID::patterns)
+        CHECK (juce::roundToInt (first.parameters.getRawParameterValue (id)->load()) == 0);
+    for (const auto* id : ParamID::switches)
+        CHECK (first.parameters.getRawParameterValue (id)->load() > 0.5f);
+
     REQUIRE (temp.getFile().replaceWithText ("<DiceFXPreset mix=\"0.1\"/>"));
     CHECK_FALSE (presets::load (second.parameters, temp.getFile()));
-    CHECK (std::abs (second.parameters.getRawParameterValue (ParamID::mix)->load() - factoryPresets[4].mix) < 1.0e-4f);
+    CHECK (std::abs (second.parameters.getRawParameterValue (ParamID::mix)->load() - factoryPresets[1].mix) < 1.0e-4f);
 }
 
 TEST_CASE ("freezing gives the same result as playing live")
 {
-    const auto preset = GENERATE (0, 1, 2, 3, 4, 5, 6, 7, 8, 9);
+    const auto preset = GENERATE (0, 1);
     const auto& values = factoryPresets[static_cast<size_t> (preset)];
     const Settings settings { .mix = values.mix, .quarterNotes = divisions[static_cast<size_t> (values.time)].quarterNotes,
-                              .semitones = values.semitones, .feedback = values.feedback, .drive = values.drive, .reverb = values.reverb };
+                              .semitones = values.semitones, .feedback = values.feedback, .drive = values.drive, .reverb = values.reverb, .patterns = values.patterns };
 
     // Hosts often render offline with a different buffer size than they play with.
     const auto live = render (settings, 48000.0, 480, 4.0, noise (0.3f));
@@ -307,4 +326,133 @@ TEST_CASE ("the reported tail covers the real one")
 
     CAPTURE (feedback, tail);
     CHECK (audio.getMagnitude (audio.getNumSamples() - 48000, 48000) < 0.5f * 0.0015f);
+}
+
+TEST_CASE ("every pattern stays between 0 and 1, moves, and is unlike the others")
+{
+    std::vector<std::vector<float>> seen;
+
+    for (const auto& pattern : patterns)
+    {
+        std::vector<float> curve;
+        for (int i = 0; i < 1600; ++i)
+            curve.push_back (pattern.shape (i / 1600.0));
+
+        const auto [low, high] = std::minmax_element (curve.begin(), curve.end());
+        CAPTURE (pattern.name);
+        CHECK (*low >= 0.0f);
+        CHECK (*high <= 1.0f);
+        CHECK (*high > 0.99f);
+        CHECK ((seen.empty() ? *low > 0.99f : *low < 0.3f));
+        CHECK (std::find (seen.begin(), seen.end(), curve) == seen.end());
+        seen.push_back (curve);
+    }
+}
+
+TEST_CASE ("a Dry/Wet pattern opens and closes the effect on the beat")
+{
+    // Pulse is open for the first half of each beat. At 120 BPM a beat is 24000 samples.
+    const auto audio = render ({ .mix = 1.0f, .patterns = { .mix = 1 } }, 48000.0, 512, 4.0, [] (int i) { return i % 24000 < 12000 ? 0.0f : 0.3f; });
+
+    for (int beat = 2; beat < 8; ++beat)
+    {
+        // The reversed slice puts the second half of the beat first, so the open half is loud and so is the dry half.
+        CHECK (std::abs (audio.getSample (0, beat * 24000 + 6000) - 0.3f) < 0.03f);
+        CHECK (std::abs (audio.getSample (0, beat * 24000 + 18000) - 0.3f) < 0.001f);
+    }
+}
+
+TEST_CASE ("a pattern on any module changes the sound")
+{
+    const auto module = GENERATE (0, 1, 2, 3, 4, 5);
+    const auto pattern = GENERATE (range (1, 15));
+    Settings steady { .mix = 0.8f, .quarterNotes = 1.0, .semitones = 7, .feedback = 0.6f, .drive = 0.6f, .reverb = 0.5f };
+    auto moving = steady;
+    std::array<int*, 6> choices { &moving.patterns.mix, &moving.patterns.time, &moving.patterns.pitch, &moving.patterns.feedback, &moving.patterns.drive, &moving.patterns.reverb };
+    *choices[static_cast<size_t> (module)] = pattern;
+
+    auto a = render (steady, 48000.0, 512, 4.0, sine (300.0, 48000.0, 0.3f));
+    const auto b = render (moving, 48000.0, 512, 4.0, sine (300.0, 48000.0, 0.3f));
+    a.addFrom (0, 0, b, 0, 0, a.getNumSamples(), -1.0f);
+    CAPTURE (module, patterns[static_cast<size_t> (pattern)].name);
+    CHECK (rms (a, 96000) > 0.005f);
+}
+
+TEST_CASE ("patterns add no clicks")
+{
+    const auto module = GENERATE (0, 1, 2, 3);
+    const auto pattern = GENERATE (range (1, 15));
+    Settings settings { .mix = 1.0f, .quarterNotes = 1.0, .semitones = module == 2 ? 7 : 0, .feedback = module == 3 ? 0.6f : 0.0f };
+    std::array<int*, 4> choices { &settings.patterns.mix, &settings.patterns.time, &settings.patterns.pitch, &settings.patterns.feedback };
+    *choices[static_cast<size_t> (module)] = pattern;
+    // The tone fades in, or its own sudden start would come back in the reversed slices and look like a click.
+    const auto audio = render (settings, 48000.0, 256, 6.0, [tone = sine (200.0, 48000.0, 0.3f)] (int i)
+                               { return tone (i) * juce::jmin (1.0f, static_cast<float> (i) / 48000.0f); });
+
+    // A click bends the waveform far more sharply than the tone does. A bare step of this tone would bend it by up to 0.3.
+    auto sharpest = 0.0f;
+    for (int i = 24000; i < audio.getNumSamples(); ++i)
+        sharpest = juce::jmax (sharpest, std::abs (audio.getSample (0, i) - 2.0f * audio.getSample (0, i - 1) + audio.getSample (0, i - 2)));
+
+    CAPTURE (module, patterns[static_cast<size_t> (pattern)].name, sharpest);
+    CHECK (sharpest < 0.003f);
+}
+
+TEST_CASE ("patterns don't depend on the buffer size")
+{
+    const auto pattern = GENERATE (range (1, 15));
+    const Settings settings { .mix = 0.7f, .quarterNotes = 1.0, .semitones = 7, .feedback = 0.6f, .drive = 0.4f, .reverb = 0.6f,
+                              .patterns = { pattern, pattern, pattern, pattern, pattern, pattern } };
+    const auto a = render (settings, 44100.0, 480, 4.0, sine (300.0, 44100.0, 0.3f));
+    const auto b = render (settings, 44100.0, 1024, 4.0, sine (300.0, 44100.0, 0.3f));
+
+    auto worst = 0.0f;
+    for (int i = 0; i < a.getNumSamples(); ++i)
+        worst = juce::jmax (worst, std::abs (a.getSample (0, i) - b.getSample (0, i)));
+
+    CAPTURE (patterns[static_cast<size_t> (pattern)].name, worst);
+    CHECK (worst < 1.0e-3f);
+}
+
+TEST_CASE ("with Time off, the slices play forwards as a normal delay")
+{
+    // Softened noise, because Drive's filter shifts the very top of the spectrum.
+    auto smooth = 0.0f;
+    const auto source = [&, bright = noise (0.3f)] (int i) { return smooth += 0.1f * (bright (i) - smooth); };
+    std::vector<float> input;
+    const auto audio = render ({ .mix = 1.0f, .quarterNotes = 0.5, .patterns = { .time = 6 }, .backwards = false }, 48000.0, 512, 3.0,
+                               [&] (int i) { input.push_back (source (i)); return input[static_cast<size_t> (i)]; });
+
+    // At 120 BPM, 1/8 is 12000 samples. Drive's filter adds a few more, so look for the best match nearby.
+    auto best = 0.0;
+    for (int delay = 11990; delay < 12020; ++delay)
+    {
+        double product = 0.0, energy = 0.0, reference = 0.0;
+        for (int i = 48000; i < 96000; ++i)
+        {
+            const double x = input[static_cast<size_t> (i - delay)], y = audio.getSample (0, i);
+            product += x * y;
+            energy += y * y;
+            reference += x * x;
+        }
+        best = juce::jmax (best, product / std::sqrt (energy * reference));
+    }
+
+    CHECK (best > 0.95);
+}
+
+TEST_CASE ("forwards, every pitch plays without gaps or clicks")
+{
+    const auto semitones = GENERATE (-12, -5, 0, 7, 12);
+    const auto time = GENERATE (0.125, 1.0, 4.0);
+    const auto audio = render ({ .mix = 1.0f, .quarterNotes = time, .semitones = semitones, .backwards = false }, 48000.0, 256, 8.0,
+                               [tone = sine (200.0, 48000.0, 0.3f)] (int i) { return tone (i) * juce::jmin (1.0f, static_cast<float> (i) / 48000.0f); });
+
+    auto sharpest = 0.0f;
+    for (int i = 24000; i < audio.getNumSamples(); ++i)
+        sharpest = juce::jmax (sharpest, std::abs (audio.getSample (0, i) - 2.0f * audio.getSample (0, i - 1) + audio.getSample (0, i - 2)));
+
+    CAPTURE (semitones, time, sharpest);
+    CHECK (sharpest < 0.003f);
+    CHECK (rms (audio, 240000) > 0.1f);
 }

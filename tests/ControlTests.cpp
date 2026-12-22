@@ -73,7 +73,7 @@ TEST_CASE ("every control can be grabbed at its middle and dragged both ways")
 
     std::vector<juce::Slider*> sliders;
     collectSliders (*editor, sliders);
-    REQUIRE (sliders.size() == ParamID::all.size());
+    REQUIRE (sliders.size() == ParamID::knobs.size());
 
     for (auto* slider : sliders)
     {
@@ -116,16 +116,41 @@ TEST_CASE ("every control changes the sound")
     CHECK (std::sqrt (difference / static_cast<double> (a.size() - 48000)) > 0.02);
 }
 
-TEST_CASE ("turning a control while playing doesn't click")
+TEST_CASE ("switching a module off is the same as turning it to nothing")
 {
-    const auto index = GENERATE (0, 1, 2, 3, 4, 5);
+    // Dry/Wet, Pitch, Feedback, Drive and Reverb. Time is different: it plays forwards, which has its own test.
+    const auto index = GENERATE (0, 2, 3, 4, 5);
+    PluginProcessor off, atNothing;
+
+    for (auto* processor : { &off, &atNothing })
+        for (const auto* id : ParamID::knobs)
+            processor->parameters.getParameter (id)->setValueNotifyingHost (0.7f);
+
+    off.parameters.getParameter (ParamID::switches[static_cast<size_t> (index)])->setValueNotifyingHost (0.0f);
+    atNothing.parameters.getParameter (ParamID::knobs[static_cast<size_t> (index)])->setValueNotifyingHost (index == 2 ? 0.5f : 0.0f);
+    const auto a = Player (off).run (375), b = Player (atNothing).run (375);
+
+    auto worst = 0.0f;
+    for (size_t i = 0; i < a.size(); ++i)
+        worst = juce::jmax (worst, std::abs (a[i] - b[i]));
+
+    CAPTURE (index, worst);
+    CHECK (worst < 1.0e-6f);
+}
+
+TEST_CASE ("turning or switching a control while playing doesn't click")
+{
+    // The knobs, then the switches.
+    const auto index = GENERATE (0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17);
 
     // The sharpest bend in the waveform. A click bends far more sharply than the sound around it.
     const auto sharpestBend = [index] (const std::function<float (int)>& position)
     {
         PluginProcessor processor;
         processor.parameters.getParameter (ParamID::mix)->setValueNotifyingHost (1.0f);
-        processor.parameters.getParameter (ParamID::reverb)->setValueNotifyingHost (0.0f);
+        processor.parameters.getParameter (ParamID::reverb)->setValueNotifyingHost (index == 17 ? 0.5f : 0.0f);
+        processor.parameters.getParameter (ParamID::drive)->setValueNotifyingHost (index == 16 ? 0.3f : 0.0f);
+        processor.parameters.getParameter (ParamID::pitch)->setValueNotifyingHost (index == 14 ? 0.8f : 0.5f);
         auto* parameter = processor.getParameters()[index];
         Player player (processor);
         player.run (375, [&] (int) { parameter->setValueNotifyingHost (position (0)); });
@@ -145,5 +170,156 @@ TEST_CASE ("turning a control while playing doesn't click")
     const auto moving = sharpestBend ([] (int b) { return 0.5f + 0.5f * std::sin (static_cast<float> (b) * 0.05f); });
 
     CAPTURE (index, still, moving);
-    CHECK (moving < still * 1.5f);
+    // A switch fades within 20 to 30 ms, which bends the wave a little at both ends. A bare cut would bend it by up to 0.4.
+    CHECK (moving < (index < 12 ? still * 1.5f : 0.003f));
+}
+
+TEST_CASE ("every pattern menu can be clicked, and picks its pattern")
+{
+    PluginProcessor processor;
+    const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
+    const auto width = GENERATE (640, 960, 1920);
+    editor->setSize (width, width * 9 / 16);
+    editor->setVisible (true);
+
+    std::vector<PatternMenu*> menus;
+    auto& table = *editor->getChildComponent (0);
+    for (auto* child : table.getChildren())
+        if (auto* menu = dynamic_cast<PatternMenu*> (child))
+            menus.push_back (menu);
+
+    REQUIRE (menus.size() == ParamID::patterns.size());
+
+    for (auto* menu : menus)
+    {
+        CAPTURE (width, menu->getTitle());
+        const auto* hit = editor->getComponentAt (editor->getLocalPoint (menu, menu->getLocalBounds().toFloat().getCentre()));
+        CHECK ((hit == menu || menu->isParentOf (hit)));
+        CHECK (menu->getNumItems() == static_cast<int> (patterns.size()));
+
+        for (auto* other : table.getChildren())
+            if (other != menu)
+                CHECK_FALSE (other->getBounds().intersects (menu->getBounds()));
+    }
+
+    for (const auto* id : ParamID::patterns)
+    {
+        const auto* parameter = processor.parameters.getParameter (id);
+        const auto menu = std::find_if (menus.begin(), menus.end(), [&] (auto* m) { return m->getTitle() == parameter->getName (32); });
+        REQUIRE (menu != menus.end());
+        (*menu)->setSelectedItemIndex (5, juce::sendNotificationSync);
+        CHECK (juce::roundToInt (processor.parameters.getRawParameterValue (id)->load()) == 5);
+    }
+}
+
+TEST_CASE ("one click switches a module off, and the next switches it back on")
+{
+    PluginProcessor processor;
+    const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
+    editor->setVisible (true);
+    const auto isOn = [&] (const char* id) { return processor.parameters.getRawParameterValue (id)->load() > 0.5f; };
+
+    std::vector<juce::Slider*> sliders;
+    collectSliders (*editor, sliders);
+
+    for (size_t i = 0; i < ParamID::knobs.size(); ++i)
+    {
+        const auto name = processor.parameters.getParameter (ParamID::knobs[i])->getName (32);
+        const auto* id = ParamID::switches[i];
+        CAPTURE (name);
+        const auto slider = std::find_if (sliders.begin(), sliders.end(), [&] (auto* s) { return s->getTitle() == name; });
+        REQUIRE (slider != sliders.end());
+        auto& module = *(*slider)->getParentComponent();
+
+        // The button and the name. On the knobs and the die, also the control itself.
+        PowerButton* power = nullptr;
+        for (auto* child : module.getChildren())
+            if (auto* found = dynamic_cast<PowerButton*> (child))
+                power = found;
+        REQUIRE (power != nullptr);
+        CHECK (editor->getComponentAt (editor->getLocalPoint (power, power->getLocalBounds().toFloat().getCentre())) == power);
+
+        std::vector<juce::Component*> targets { &module };
+        if (! (*slider)->isHorizontal())
+            targets.push_back (*slider);
+
+        for (auto* target : targets)
+        {
+            const auto centre = target->getLocalBounds().toFloat().getCentre();
+            const auto value = (*slider)->getValue();
+            for (const auto expected : { false, true })
+            {
+                target->mouseDown (mouseAt (*target, centre, centre));
+                target->mouseUp (mouseAt (*target, centre, centre));
+                CHECK (isOn (id) == expected);
+            }
+            CHECK (juce::exactlyEqual (value, (*slider)->getValue()));
+
+            target->mouseDown (mouseAt (*target, centre, centre));
+            target->mouseUp (mouseAt (*target, centre.translated (0.0f, -40.0f), centre));
+            CHECK (isOn (id));
+        }
+
+        power->flip();
+        CHECK_FALSE (isOn (id));
+        power->flip();
+        CHECK (isOn (id));
+    }
+}
+
+TEST_CASE ("chevrons step through every menu and wrap around, and the rest of the menu opens the list")
+{
+    PluginProcessor processor;
+    const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
+    editor->setVisible (true);
+    int menus = 0;
+
+    for (auto* child : editor->getChildComponent (0)->getChildren())
+    {
+        auto* menu = dynamic_cast<StepBox*> (child);
+        if (menu == nullptr)
+            continue;
+
+        ++menus;
+        CAPTURE (menu->getTitle());
+        juce::Button *previous = nullptr, *next = nullptr;
+        for (auto* part : menu->getChildren())
+            if (auto* button = dynamic_cast<juce::Button*> (part))
+                (button->getTitle() == "Next" ? next : previous) = button;
+        REQUIRE ((previous != nullptr && next != nullptr));
+
+        const auto at = [&] (int x) { return editor->getComponentAt (editor->getLocalPoint (menu, juce::Point<int> (x, menu->getHeight() / 2))); };
+        CHECK (at (10) == previous);
+        CHECK (at (menu->getWidth() - 10) == next);
+        for (const auto x : { StepBox::chevronWidth + 5, menu->getWidth() / 2, menu->getWidth() - StepBox::chevronWidth - 5 })
+            CHECK ((at (x) == menu || dynamic_cast<juce::Label*> (at (x)) != nullptr));
+
+        menu->setSelectedItemIndex (0, juce::sendNotificationSync);
+        const auto count = menu->getNumItems();
+        for (int i = 1; i <= count; ++i)
+        {
+            next->onClick();
+            CHECK (menu->getSelectedItemIndex() == i % count);
+        }
+        previous->onClick();
+        CHECK (menu->getSelectedItemIndex() == count - 1);
+    }
+
+    CHECK (menus == 7);
+}
+
+TEST_CASE ("the preset chevrons load the preset")
+{
+    PluginProcessor processor;
+    const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
+
+    for (auto* child : editor->getChildComponent (0)->getChildren())
+        if (auto* menu = dynamic_cast<StepBox*> (child); menu != nullptr && menu->getTitle() == "Presets")
+            for (auto* part : menu->getChildren())
+                if (auto* button = dynamic_cast<juce::Button*> (part); button != nullptr && button->getTitle() == "Next")
+                    for (const auto* expected : { "Halo", "Undertow" })
+                    {
+                        button->onClick();
+                        CHECK (processor.parameters.state.getProperty ("presetName").toString() == expected);
+                    }
 }

@@ -2,18 +2,15 @@
 
 namespace dicefx
 {
-// Placeholders: these values were picked at random and still need tuning by ear.
-const std::array<FactoryPreset, 10> factoryPresets { {
-    { "Random 01", 0.43f, 3, 0, 0.73f, 0.24f, 0.72f }, // 1/8 dotted
-    { "Random 02", 0.53f, 6, -7, 0.19f, 0.11f, 0.47f }, // 1 bar
-    { "Random 03", 0.34f, 4, -5, 0.06f, 0.00f, 0.58f }, // 1/4
-    { "Random 04", 0.75f, 2, 0, 0.53f, 0.00f, 0.05f }, // 1/8
-    { "Random 05", 0.43f, 5, 12, 0.26f, 0.12f, 0.59f }, // 1/2
-    { "Random 06", 0.57f, 5, 7, 0.13f, 0.32f, 0.77f }, // 1/2
-    { "Random 07", 0.40f, 1, 5, 0.75f, 0.00f, 0.78f }, // 1/16
-    { "Random 08", 0.35f, 0, -12, 0.20f, 0.58f, 0.60f }, // 1/32
-    { "Random 09", 0.45f, 4, 0, 0.08f, 0.00f, 0.42f }, // 1/4
-    { "Random 10", 0.66f, 2, 0, 0.29f, 0.00f, 0.71f }, // 1/8
+namespace
+{
+// Positions in the patterns list.
+enum { steady, pulse, offbeat, pump, pluck, rise, fall, wave, ripple, stutter, tresillo, clave, stairs, build, broken };
+}
+
+const std::array<FactoryPreset, 2> factoryPresets { {
+    { "Halo", 0.48f, 6, 12, 0.35f, 0.00f, 0.78f, { .mix = ripple, .reverb = wave } }, // 1 bar, for drum loops
+    { "Undertow", 0.58f, 5, -12, 0.35f, 0.12f, 0.55f, { .mix = pump } },              // 1/2, for pads
 } };
 
 namespace presets
@@ -40,6 +37,16 @@ void applyFactory (juce::AudioProcessorValueTreeState& state, const FactoryPrese
     setParameter (state, ParamID::feedback, preset.feedback);
     setParameter (state, ParamID::drive, preset.drive);
     setParameter (state, ParamID::reverb, preset.reverb);
+    setParameter (state, ParamID::mixPattern, static_cast<float> (preset.patterns.mix));
+    setParameter (state, ParamID::timePattern, static_cast<float> (preset.patterns.time));
+    setParameter (state, ParamID::pitchPattern, static_cast<float> (preset.patterns.pitch));
+    setParameter (state, ParamID::feedbackPattern, static_cast<float> (preset.patterns.feedback));
+    setParameter (state, ParamID::drivePattern, static_cast<float> (preset.patterns.drive));
+    setParameter (state, ParamID::reverbPattern, static_cast<float> (preset.patterns.reverb));
+
+    for (const auto* id : ParamID::switches)
+        setParameter (state, id, 1.0f);
+
     state.state.setProperty (nameProperty, preset.name, nullptr);
 }
 
@@ -59,8 +66,14 @@ bool save (juce::AudioProcessorValueTreeState& state, const juce::File& file)
 {
     juce::XmlElement xml (rootTag);
 
-    for (const auto* id : ParamID::all)
+    for (const auto* id : ParamID::knobs)
         xml.setAttribute (id, static_cast<double> (state.getRawParameterValue (id)->load()));
+
+    for (const auto* id : ParamID::patterns)
+        xml.setAttribute (id, juce::roundToInt (state.getRawParameterValue (id)->load()));
+
+    for (const auto* id : ParamID::switches)
+        xml.setAttribute (id, juce::roundToInt (state.getRawParameterValue (id)->load()));
 
     if (! file.getParentDirectory().createDirectory() || ! xml.writeTo (file))
         return false;
@@ -76,12 +89,20 @@ bool load (juce::AudioProcessorValueTreeState& state, const juce::File& file)
     if (xml == nullptr || ! xml->hasTagName (rootTag))
         return false;
 
-    for (const auto* id : ParamID::all)
+    for (const auto* id : ParamID::knobs)
         if (! xml->hasAttribute (id) || ! std::isfinite (xml->getDoubleAttribute (id)))
             return false;
 
-    for (const auto* id : ParamID::all)
+    for (const auto* id : ParamID::knobs)
         setParameter (state, id, static_cast<float> (xml->getDoubleAttribute (id)));
+
+    // Presets saved before patterns existed play steadily.
+    for (const auto* id : ParamID::patterns)
+        setParameter (state, id, static_cast<float> (juce::jlimit (0, static_cast<int> (patterns.size()) - 1, xml->getIntAttribute (id, 0))));
+
+    // Presets saved before the switches existed have everything on.
+    for (const auto* id : ParamID::switches)
+        setParameter (state, id, xml->getIntAttribute (id, 1) != 0 ? 1.0f : 0.0f);
 
     state.state.setProperty (nameProperty, file.getFileNameWithoutExtension(), nullptr);
     return true;

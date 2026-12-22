@@ -4,7 +4,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "macOS architectures")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-project(DiceFX VERSION 0.2.0 LANGUAGES C CXX)
+project(DiceFX VERSION 0.4.0 LANGUAGES C CXX)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
@@ -51,6 +51,7 @@ target_sources(DiceFX PRIVATE
     src/Parameters.cpp
     src/PluginProcessor.cpp
     src/dsp/Drive.cpp
+    src/dsp/Patterns.cpp
     src/dsp/Repeats.cpp
     src/dsp/ReverseDelay.cpp
     src/dsp/Reverser.cpp
@@ -59,7 +60,10 @@ target_sources(DiceFX PRIVATE
     src/ui/FeedbackLever.cpp
     src/ui/Knob.cpp
     src/ui/MixDie.cpp
+    src/ui/PatternMenu.cpp
     src/ui/PluginEditor.cpp
+    src/ui/PowerButton.cpp
+    src/ui/StepBox.cpp
     src/ui/Theme.cpp)
 
 target_sources(DiceFX_Standalone PRIVATE

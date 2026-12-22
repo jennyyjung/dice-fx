@@ -11,21 +11,28 @@ constexpr int maxWidth = 1920;
 constexpr int firstUserId = 1000;
 }
 
-PluginEditor::Table::Table (juce::AudioProcessorValueTreeState& stateToUse)
-    : state (stateToUse),
-      time (state, ParamID::time, theme::chipBlue),
-      pitch (state, ParamID::pitch, theme::chipOrange),
-      drive (state, ParamID::drive, theme::chipBlack),
-      reverb (state, ParamID::reverb, theme::chipPurple),
-      mix (state, ParamID::mix),
-      feedback (state, ParamID::feedback)
+PluginEditor::Table::Table (PluginProcessor& processor)
+    : state (processor.parameters),
+      time (state, ParamID::time, ParamID::timeOn, theme::chipBlue, "Forwards"),
+      pitch (state, ParamID::pitch, ParamID::pitchOn, theme::chipOrange),
+      drive (state, ParamID::drive, ParamID::driveOn, theme::chipBlack),
+      reverb (state, ParamID::reverb, ParamID::reverbOn, theme::chipPurple),
+      mix (state, ParamID::mix, ParamID::mixOn),
+      feedback (state, ParamID::feedback, ParamID::feedbackOn),
+      mixPattern (state, ParamID::mixPattern, ParamID::mixOn, [&processor] { return processor.getBarPosition(); }),
+      timePattern (state, ParamID::timePattern, ParamID::timeOn, [&processor] { return processor.getBarPosition(); }),
+      pitchPattern (state, ParamID::pitchPattern, ParamID::pitchOn, [&processor] { return processor.getBarPosition(); }),
+      feedbackPattern (state, ParamID::feedbackPattern, ParamID::feedbackOn, [&processor] { return processor.getBarPosition(); }),
+      drivePattern (state, ParamID::drivePattern, ParamID::driveOn, [&processor] { return processor.getBarPosition(); }),
+      reverbPattern (state, ParamID::reverbPattern, ParamID::reverbOn, [&processor] { return processor.getBarPosition(); })
 {
     presets.setTextWhenNothingSelected ("Presets");
     presets.setTitle ("Presets");
     presets.onChange = [this] { choosePreset(); };
     save.onClick = [this] { savePreset(); };
 
-    for (auto* child : std::initializer_list<juce::Component*> { &presets, &save, &time, &pitch, &mix, &feedback, &drive, &reverb })
+    for (auto* child : std::initializer_list<juce::Component*> { &presets, &save, &time, &timePattern, &pitch, &pitchPattern, &mix, &mixPattern,
+                                                                  &feedback, &feedbackPattern, &drive, &drivePattern, &reverb, &reverbPattern })
         addAndMakeVisible (child);
 
     fillPresetList();
@@ -38,7 +45,7 @@ void PluginEditor::Table::fillPresetList()
 {
     userPresets = presets::findUserPresets();
     presets.clear (juce::dontSendNotification);
-    presets.addSectionHeading ("Placeholders");
+    presets.addSectionHeading ("Factory");
 
     for (size_t i = 0; i < factoryPresets.size(); ++i)
         presets.addItem (factoryPresets[i].name, static_cast<int> (i) + 1);
@@ -118,19 +125,26 @@ void PluginEditor::Table::resized()
     presets.setBounds (286, 28, 250, 36);
     save.setBounds (548, 28, 126, 36);
 
-    constexpr int knobWidth = 200, knobHeight = 206, left = 52, top = 88, bottom = 306;
-    constexpr int right = designWidth - left - knobWidth;
-    time.setBounds (left, top, knobWidth, knobHeight);
-    pitch.setBounds (left, bottom, knobWidth, knobHeight);
-    drive.setBounds (right, top, knobWidth, knobHeight);
-    reverb.setBounds (right, bottom, knobWidth, knobHeight);
+    constexpr int width = 200, knobHeight = 166, menuHeight = 36, left = 52, right = designWidth - left - width, middle = designWidth / 2;
+    const auto place = [] (juce::Component& control, juce::Component& menu, int x, int y)
+    {
+        control.setBounds (x, y, width, knobHeight);
+        menu.setBounds (x, y + knobHeight + 2, width, menuHeight);
+    };
 
-    mix.setBounds (designWidth / 2 - 170, 82, 340, 356);
-    feedback.setBounds (designWidth / 2 - 200, 456, 400, 48);
+    place (time, timePattern, left, 84);
+    place (pitch, pitchPattern, left, 302);
+    place (drive, drivePattern, right, 84);
+    place (reverb, reverbPattern, right, 302);
+
+    mix.setBounds (middle - 150, 82, 300, 284);
+    mixPattern.setBounds (middle - width / 2, 368, width, menuHeight);
+    feedback.setBounds (middle - 224, 418, 426, 44);
+    feedbackPattern.setBounds (middle - width / 2, 470, width, menuHeight);
 }
 
 PluginEditor::PluginEditor (PluginProcessor& processorToEdit)
-    : AudioProcessorEditor (processorToEdit), owner (processorToEdit), table (processorToEdit.parameters)
+    : AudioProcessorEditor (processorToEdit), owner (processorToEdit), table (processorToEdit)
 {
     setLookAndFeel (&lookAndFeel);
     addAndMakeVisible (table);

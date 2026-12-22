@@ -34,6 +34,14 @@ public:
 
     void advance() noexcept { quarter += bpm / (60.0 * sampleRate); }
     double getQuarter() const noexcept { return quarter; }
+
+    // Position in a bar of 4/4, from 0 to 1. The nudge keeps rounding errors from landing just before a step.
+    double getBar() const noexcept
+    {
+        const auto bars = (quarter + 1.0e-6) / 4.0;
+        return bars - std::floor (bars);
+    }
+
     double getSecondsPerQuarter() const noexcept { return 60.0 / bpm; }
     double getSampleRate() const noexcept { return sampleRate; }
 
