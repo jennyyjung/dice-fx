@@ -77,11 +77,11 @@ Paste this into an assistant that can run commands on your computer, such as Cla
 ```text
 Install the Dice FX audio plugin on this Windows PC for Ableton Live.
 
-1. Find DiceFX-Windows.zip in my Downloads folder. If it isn't there, ask me where it is. Don't download it from anywhere else.
+1. Find the plugin in my Downloads, Desktop or Documents folder. It is either DiceFX-Windows.zip or an already extracted "Dice FX.vst3" folder. The name may differ, so check that it contains Contents\x86_64-win\Dice FX.vst3. If there are several, use the newest. Ignore dice-fx-main.zip and similar: that is the source code, with no plugin inside. If you find nothing, ask me where it is. Don't download it from anywhere else.
 2. Check that Ableton Live is closed. If it's open, ask me to save and close it. Don't close it yourself.
-3. Unblock the zip and extract it to a temporary folder.
+3. If it's a zip, unblock it and extract it to a temporary folder. If it's already extracted, unblock the files inside.
 4. Copy the whole "Dice FX.vst3" folder into C:\Program Files\Common Files\VST3, replacing an older Dice FX if there is one. This needs administrator rights, so ask me to approve it.
-5. Confirm that "Dice FX.vst3" is in that folder and contains Contents\x86_64-win\Dice FX.vst3.
+5. Confirm that C:\Program Files\Common Files\VST3\Dice FX.vst3\Contents\x86_64-win\Dice FX.vst3 exists and is the copy you just installed.
 6. Don't change or delete any other plugin.
 
 Then tell me how to finish in Live: Settings > Plug-Ins, turn on "Use VST3 Plug-In System Folders", press Rescan, and drag Dice FX onto an audio track.
