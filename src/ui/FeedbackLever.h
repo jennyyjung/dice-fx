@@ -4,10 +4,10 @@
 
 namespace dicefx
 {
-class WeirdLever final : public juce::Component
+class FeedbackLever final : public juce::Component
 {
 public:
-    WeirdLever (juce::AudioProcessorValueTreeState&, const juce::String& parameterID);
+    FeedbackLever (juce::AudioProcessorValueTreeState&, const juce::String& parameterID);
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -30,6 +30,7 @@ private:
         Look look;
     };
 
+    juce::String name;
     Track track;
     juce::AudioProcessorValueTreeState::SliderAttachment attachment;
 };

@@ -6,10 +6,13 @@ FetchContent_MakeAvailable(Catch2)
 
 add_executable(DiceFXTests
     AllocationDetector.cpp
+    ControlTests.cpp
     EditorTests.cpp
+    EngineTests.cpp
     LoopPlayerTests.cpp
     Main.cpp
     ProcessorTests.cpp
+    RenderPresets.cpp
     ../src/standalone/LoopPlayer.cpp)
 
 target_link_libraries(DiceFXTests PRIVATE DiceFX Catch2::Catch2)

@@ -1,5 +1,7 @@
 # Dice FX: safety architecture review
 
+> Written for the earlier multi-effect version. Dice FX is now a single reverse delay, which kept the final stage, the feedback protection and the crossfades from this review. The filter section no longer applies.
+
 21 December 2026. Question: which level-safety parts are necessary, and how should they fit together?
 
 **Verdict:** keep every protection bisu listed. Cut the look-ahead limiter from the earlier plan. Build the final stage as one small class with zero added latency.

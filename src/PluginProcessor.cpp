@@ -12,7 +12,7 @@ namespace
 {
 constexpr auto stateVersionKey = "stateVersion";
 constexpr auto editorWidthKey = "editorWidth";
-constexpr int stateVersion = 1;
+constexpr int stateVersion = 2;
 }
 
 PluginProcessor::PluginProcessor()
@@ -21,9 +21,27 @@ PluginProcessor::PluginProcessor()
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       parameters (*this, nullptr, "DiceFX", createParameterLayout())
 {
+    for (size_t i = 0; i < values.size(); ++i)
+        values[i] = parameters.getRawParameterValue (ParamID::all[i]);
 }
 
-void PluginProcessor::prepareToPlay (double, int) {}
+void PluginProcessor::prepareToPlay (double sampleRate, int maximumBlockSize)
+{
+    engine.prepare (sampleRate, juce::jmax (1, maximumBlockSize));
+}
+
+Settings PluginProcessor::readSettings() const noexcept
+{
+    const auto value = [this] (size_t index) { return values[index]->load (std::memory_order_relaxed); };
+    const auto division = juce::jlimit (0, static_cast<int> (divisions.size()) - 1, juce::roundToInt (value (1)));
+
+    return { .mix = value (0),
+             .quarterNotes = divisions[static_cast<size_t> (division)].quarterNotes,
+             .semitones = juce::roundToInt (value (2)),
+             .feedback = value (3),
+             .drive = value (4),
+             .reverb = value (5) };
+}
 
 bool PluginProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
@@ -39,6 +57,8 @@ void PluginProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
 
     for (int channel = getTotalNumInputChannels(); channel < getTotalNumOutputChannels(); ++channel)
         buffer.clear (channel, 0, buffer.getNumSamples());
+
+    engine.process (buffer, readSettings(), getPlayHead());
 }
 
 juce::AudioProcessorEditor* PluginProcessor::createEditor() { return new PluginEditor (*this); }

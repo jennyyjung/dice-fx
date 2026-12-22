@@ -9,14 +9,34 @@ namespace dicefx
 // Saved Live sets refer to these IDs. Never rename or reorder them.
 namespace ParamID
 {
-inline constexpr auto stutter = "stutter";
-inline constexpr auto filter  = "filter";
-inline constexpr auto grit    = "grit";
-inline constexpr auto space   = "space";
-inline constexpr auto weird   = "weird";
+inline constexpr auto mix      = "mix";
+inline constexpr auto time     = "time";
+inline constexpr auto pitch    = "pitch";
+inline constexpr auto feedback = "feedback";
+inline constexpr auto drive    = "drive";
+inline constexpr auto reverb   = "reverb";
 
-inline constexpr std::array all { stutter, filter, grit, space, weird };
+inline constexpr std::array all { mix, time, pitch, feedback, drive, reverb };
 }
+
+struct Division
+{
+    const char* name;
+    double quarterNotes;
+};
+
+inline constexpr std::array<Division, 7> divisions { {
+    { "1/32", 0.125 },
+    { "1/16", 0.25 },
+    { "1/8", 0.5 },
+    { "1/8 dotted", 0.75 },
+    { "1/4", 1.0 },
+    { "1/2", 2.0 },
+    { "1 bar", 4.0 },
+} };
+
+inline constexpr float maxFeedback = 0.85f;
+inline constexpr int maxPitchSemitones = 12;
 
 juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
 }

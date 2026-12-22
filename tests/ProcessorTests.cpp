@@ -38,7 +38,7 @@ TEST_CASE ("the allocation detector works")
     REQUIRE (detector.count() == 2);
 }
 
-TEST_CASE ("with all knobs at 0, output matches input and the callback never allocates")
+TEST_CASE ("with Dry/Wet at 0, output matches input and the callback never allocates")
 {
     const auto sampleRate = GENERATE (44100.0, 48000.0, 96000.0);
     const auto blockSize = GENERATE (32, 64, 128, 256, 441, 512, 1024, 2048);
@@ -46,6 +46,12 @@ TEST_CASE ("with all knobs at 0, output matches input and the callback never all
     CAPTURE (sampleRate, blockSize, channels);
 
     PluginProcessor processor;
+
+    // Everything else is turned up, so this also shows that nothing leaks into the dry signal.
+    for (auto* parameter : processor.getParameters())
+        parameter->setValueNotifyingHost (1.0f);
+
+    processor.parameters.getParameter (dicefx::ParamID::mix)->setValueNotifyingHost (0.0f);
     const auto layout = juce::AudioChannelSet::canonicalChannelSet (channels);
     REQUIRE (processor.setBusesLayout ({ { layout }, { layout } }));
     processor.setRateAndBufferSizeDetails (sampleRate, blockSize);
@@ -69,13 +75,12 @@ TEST_CASE ("with all knobs at 0, output matches input and the callback never all
     REQUIRE (allocations == 0);
 }
 
-TEST_CASE ("the host sees exactly five parameters with fixed IDs")
+TEST_CASE ("the host sees exactly six parameters with fixed IDs")
 {
     PluginProcessor processor;
     const auto& parameters = processor.getParameters();
-    REQUIRE (parameters.size() == 5);
-
-    const juce::StringArray expected { "stutter", "filter", "grit", "space", "weird" };
+    const juce::StringArray expected { "mix", "time", "pitch", "feedback", "drive", "reverb" };
+    REQUIRE (parameters.size() == expected.size());
 
     for (int i = 0; i < parameters.size(); ++i)
     {
@@ -83,12 +88,12 @@ TEST_CASE ("the host sees exactly five parameters with fixed IDs")
         REQUIRE (parameter != nullptr);
         CHECK (parameter->getParameterID() == expected[i]);
         CHECK (parameter->isAutomatable());
-        CHECK (parameter->convertFrom0to1 (0.0f) == 0.0f);
-        CHECK (parameter->convertFrom0to1 (1.0f) == 1.0f);
-        CHECK (parameter->getText (0.5f, 0) == "50%");
-        CHECK (parameter->getValueForText ("50%") == 0.5f);
-        CHECK ((i == 4 || parameter->getDefaultValue() == 0.0f));
     }
+
+    CHECK (parameters[0]->getText (1.0f, 0) == "100%");
+    CHECK (parameters[1]->getText (0.0f, 0) == "1/32");
+    CHECK (parameters[2]->getText (1.0f, 0) == "+12 st");
+    CHECK (parameters[3]->getText (1.0f, 0) == "85%");
 }
 
 TEST_CASE ("state survives a save and reload")
@@ -106,7 +111,7 @@ TEST_CASE ("state survives a save and reload")
     second.setStateInformation (state.getData(), static_cast<int> (state.getSize()));
 
     for (int i = 0; i < first.getParameters().size(); ++i)
-        CHECK (first.getParameters()[i]->getValue() == second.getParameters()[i]->getValue());
+        CHECK (std::abs (first.getParameters()[i]->getValue() - second.getParameters()[i]->getValue()) < 1.0e-6f);
 
     CHECK (second.editorWidth == 1280);
 }
@@ -120,5 +125,5 @@ TEST_CASE ("damaged state is ignored")
     processor.setStateInformation (junk.getData(), static_cast<int> (junk.getSize()));
     processor.setStateInformation (nullptr, 0);
 
-    CHECK (processor.getParameters()[0]->getValue() == 0.7f);
+    CHECK (std::abs (processor.getParameters()[0]->getValue() - 0.7f) < 1.0e-6f);
 }

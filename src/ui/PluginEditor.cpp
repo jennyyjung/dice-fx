@@ -1,33 +1,102 @@
 #include "PluginEditor.h"
 
+#include "../presets/Presets.h"
+
 namespace dicefx
 {
 namespace
 {
 constexpr int minWidth = 640;
 constexpr int maxWidth = 1920;
+constexpr int firstUserId = 1000;
 }
 
-PluginEditor::Table::Table (juce::AudioProcessorValueTreeState& state)
-    : stutter (state, ParamID::stutter, theme::chipBlue),
-      filter (state, ParamID::filter, theme::chipOrange),
-      grit (state, ParamID::grit, theme::chipBlack),
-      space (state, ParamID::space, theme::chipPurple),
-      lever (state, ParamID::weird)
+PluginEditor::Table::Table (juce::AudioProcessorValueTreeState& stateToUse)
+    : state (stateToUse),
+      time (state, ParamID::time, theme::chipBlue),
+      pitch (state, ParamID::pitch, theme::chipOrange),
+      drive (state, ParamID::drive, theme::chipBlack),
+      reverb (state, ParamID::reverb, theme::chipPurple),
+      mix (state, ParamID::mix),
+      feedback (state, ParamID::feedback)
 {
     presets.setTextWhenNothingSelected ("Presets");
-    presets.setTextWhenNoChoicesAvailable ("Presets");
     presets.setTitle ("Presets");
+    presets.onChange = [this] { choosePreset(); };
+    save.onClick = [this] { savePreset(); };
 
-    // Rolling arrives in milestone 3 and presets in milestone 4.
-    die.setEnabled (false);
-    presets.setEnabled (false);
-    save.setEnabled (false);
-
-    for (auto* child : std::initializer_list<juce::Component*> { &presets, &save, &stutter, &filter, &die, &lever, &grit, &space })
+    for (auto* child : std::initializer_list<juce::Component*> { &presets, &save, &time, &pitch, &mix, &feedback, &drive, &reverb })
         addAndMakeVisible (child);
 
+    fillPresetList();
+    showPresetName();
+    startTimerHz (5); // the host can replace the state at any time
     setOpaque (true);
+}
+
+void PluginEditor::Table::fillPresetList()
+{
+    userPresets = presets::findUserPresets();
+    presets.clear (juce::dontSendNotification);
+    presets.addSectionHeading ("Placeholders");
+
+    for (size_t i = 0; i < factoryPresets.size(); ++i)
+        presets.addItem (factoryPresets[i].name, static_cast<int> (i) + 1);
+
+    if (! userPresets.isEmpty())
+        presets.addSectionHeading ("Yours");
+
+    for (int i = 0; i < userPresets.size(); ++i)
+        presets.addItem (userPresets[i].getFileNameWithoutExtension(), firstUserId + i);
+}
+
+void PluginEditor::Table::showPresetName()
+{
+    if (const auto name = presets::currentName (state); presets.getText() != name && ! presets.isPopupActive())
+        presets.setText (name, juce::dontSendNotification);
+}
+
+void PluginEditor::Table::choosePreset()
+{
+    const auto id = presets.getSelectedId();
+
+    if (id >= firstUserId)
+    {
+        if (! presets::load (state, userPresets[id - firstUserId]))
+            message = juce::NativeMessageBox::showScopedAsync (juce::MessageBoxOptions()
+                                                   .withIconType (juce::MessageBoxIconType::WarningIcon)
+                                                   .withTitle ("Can't load this preset")
+                                                   .withMessage ("The file is missing or damaged. Your current sound hasn't changed.")
+                                                   .withButton ("OK", 0),
+                                               [] (int) {});
+    }
+    else if (id > 0)
+    {
+        presets::applyFactory (state, factoryPresets[static_cast<size_t> (id - 1)]);
+    }
+
+    showPresetName();
+}
+
+void PluginEditor::Table::savePreset()
+{
+    const auto folder = presets::userFolder();
+    folder.createDirectory();
+    chooser = std::make_unique<juce::FileChooser> ("Save preset", folder.getChildFile ("My preset.dicefx"), "*.dicefx");
+    chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles
+                              | juce::FileBrowserComponent::warnAboutOverwriting,
+                          [safe = juce::Component::SafePointer (this)] (const juce::FileChooser& result)
+                          {
+                              const auto file = result.getResult();
+
+                              if (safe == nullptr || file == juce::File())
+                                  return;
+
+                              if (presets::save (safe->state, file.withFileExtension ("dicefx")))
+                                  safe->fillPresetList();
+
+                              safe->showPresetName();
+                          });
 }
 
 void PluginEditor::Table::paint (juce::Graphics& g)
@@ -51,13 +120,13 @@ void PluginEditor::Table::resized()
 
     constexpr int knobWidth = 200, knobHeight = 206, left = 52, top = 88, bottom = 306;
     constexpr int right = designWidth - left - knobWidth;
-    stutter.setBounds (left, top, knobWidth, knobHeight);
-    filter.setBounds (left, bottom, knobWidth, knobHeight);
-    grit.setBounds (right, top, knobWidth, knobHeight);
-    space.setBounds (right, bottom, knobWidth, knobHeight);
+    time.setBounds (left, top, knobWidth, knobHeight);
+    pitch.setBounds (left, bottom, knobWidth, knobHeight);
+    drive.setBounds (right, top, knobWidth, knobHeight);
+    reverb.setBounds (right, bottom, knobWidth, knobHeight);
 
-    die.setBounds (designWidth / 2 - 150, 96, 300, 300);
-    lever.setBounds (designWidth / 2 - 200, 436, 400, 48);
+    mix.setBounds (designWidth / 2 - 170, 82, 340, 356);
+    feedback.setBounds (designWidth / 2 - 200, 456, 400, 48);
 }
 
 PluginEditor::PluginEditor (PluginProcessor& processorToEdit)

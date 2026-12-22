@@ -4,7 +4,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "macOS architectures")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-project(DiceFX VERSION 0.1.0 LANGUAGES C CXX)
+project(DiceFX VERSION 0.2.0 LANGUAGES C CXX)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
@@ -36,7 +36,7 @@ juce_add_plugin(DiceFX
     PLUGIN_MANUFACTURER_CODE Bisu
     PLUGIN_CODE DcFx
     FORMATS ${DICEFX_FORMATS}
-    VST3_CATEGORIES Fx
+    VST3_CATEGORIES Fx Delay
     AU_MAIN_TYPE kAudioUnitType_Effect
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
@@ -50,11 +50,17 @@ set_target_properties(DiceFXAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_sources(DiceFX PRIVATE
     src/Parameters.cpp
     src/PluginProcessor.cpp
-    src/ui/Die.cpp
+    src/dsp/Drive.cpp
+    src/dsp/Repeats.cpp
+    src/dsp/ReverseDelay.cpp
+    src/dsp/Reverser.cpp
+    src/dsp/SafetyStage.cpp
+    src/presets/Presets.cpp
+    src/ui/FeedbackLever.cpp
     src/ui/Knob.cpp
+    src/ui/MixDie.cpp
     src/ui/PluginEditor.cpp
-    src/ui/Theme.cpp
-    src/ui/WeirdLever.cpp)
+    src/ui/Theme.cpp)
 
 target_sources(DiceFX_Standalone PRIVATE
     src/standalone/LoopPlayer.cpp
