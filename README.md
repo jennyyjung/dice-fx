@@ -92,9 +92,38 @@ Install the RevRev audio plugin on this Windows PC for Ableton Live.
 Then tell me how to finish in Live: Settings > Plug-Ins, turn on "Use VST3 Plug-In System Folders", press Rescan, and drag RevRev onto an audio track.
 ```
 
+### Mac: copy-paste commands
+
+You need the **RevRev-Mac** artifact, which works on Apple silicon and Intel. It is made only on request: under [Actions](https://github.com/jennyyjung/dice-fx/actions), choose **Build > Run workflow** and tick **Also build on macOS**.
+
+Download it to your Downloads folder, quit Live, and paste this into Terminal. If macOS asks whether Terminal may open Downloads, choose **Allow**.
+
+```bash
+(
+  set -e
+  plugins=~/Library/Audio/Plug-Ins/VST3
+  found=$(find ~/Downloads -maxdepth 2 \( -name 'RevRev-Mac*.zip' -o -name 'RevRev*.vst3.zip' -o -name 'RevRev.vst3' \) -print0 | xargs -0 ls -td | head -1)
+  test -n "$found" || { echo "RevRev-Mac is not in your Downloads folder."; exit 1; }
+  work=$(mktemp -d)
+  case "$found" in
+    *.zip) ditto -x -k "$found" "$work" ;;
+    *) ditto "$found" "$work/RevRev.vst3" ;;
+  esac
+  inner=$(find "$work" -maxdepth 1 -name 'RevRev*.vst3.zip')
+  test -z "$inner" || ditto -x -k "$inner" "$work"
+  mkdir -p "$plugins"
+  rm -rf "$plugins/RevRev.vst3" "$plugins/Dice FX.vst3"
+  ditto "$work/RevRev.vst3" "$plugins/RevRev.vst3"
+  xattr -cr "$plugins/RevRev.vst3"
+  echo "Installed $plugins/RevRev.vst3"
+)
+```
+
+This also removes the older version called Dice FX, and clears the download flag that makes macOS block plugins without an Apple signature. Then [turn it on in Live](#turn-it-on-in-live).
+
 ### Mac: build it yourself
 
-There is no ready-made Mac build yet. You need access to this repo, Xcode and [CMake](https://cmake.org/download/). Paste this into Terminal. The last line removes the older version called Dice FX, if you have it.
+You need access to this repo, Xcode and [CMake](https://cmake.org/download/). Paste this into Terminal. The last line removes the older version called Dice FX, if you have it.
 
 ```bash
 git clone https://github.com/jennyyjung/dice-fx.git
