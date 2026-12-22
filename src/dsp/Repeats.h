@@ -5,7 +5,7 @@
 
 #include <array>
 
-namespace dicefx
+namespace revrev
 {
 // A feedback echo. The loop is darkened, stripped of DC and soft-clipped, so it can't run away.
 class Repeats

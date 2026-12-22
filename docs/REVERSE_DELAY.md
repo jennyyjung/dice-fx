@@ -1,6 +1,6 @@
 # What makes up a reverse delay
 
-22 December 2026. The research behind the current Dice FX, and how each part became a control.
+22 December 2026. The research behind the current RevRev, and how each part became a control.
 
 ## How it works
 
@@ -8,7 +8,7 @@ A normal delay plays your sound again later. A reverse delay keeps recording, an
 
 Every design has to answer four questions.
 
-| Question | What others do | Dice FX |
+| Question | What others do | RevRev |
 |---|---|---|
 | How long is a slice? | [Eventide H90](https://cdn.eventideaudio.com/manuals/h90/1.9.7/content/algorithms/delay.html): free time or synced, up to a whole note | Synced, 1/32 to 1 bar, locked to Live's beat grid |
 | How are slices joined? | H90: crossfade from 2 to 200 ms. Short is more rhythmic, long is smoother | 20 ms crossfade |
@@ -24,16 +24,16 @@ in ─┬─ Reverse + Pitch ─ Repeats ─ Drive ─ Reverb ─┐
 
 | Module | Control | What you hear | How it works |
 |---|---|---|---|
-| **Reverse** | Time (top left) | 1/32 and 1/16 stutter, 1/8 and 1/4 are rhythmic, 1/2 and 1 bar are long swells | Records all the time. On each grid line a new read point starts at "now" and runs backwards |
-| **Pitch** | Pitch (bottom left) | -12 is dark and slow, +12 is bright and shimmery | Reads the slice slower or faster, like tape |
-| **Repeats** | Feedback (slider) | More echoes, each one darker | An echo of the same length, capped at 85%, with a tone filter, DC blocker and soft clip in the loop |
-| **Drive** | Drive (top right) | Warm saturation up to about halfway, then hard distortion | One curve that gets steeper and sharper, with fixed gain compensation |
-| **Reverb** | Reverb (bottom right) | Blurs the slices into a wash | JUCE's built-in reverb. More also means a bigger room |
-| **Mix** | Dry/Wet (the die) | 0 is your untouched sound, 100 is only the effect | Keeps the level steady across the range |
+| **Reverse** | Time | 1/32 and 1/16 stutter, 1/8 and 1/4 are rhythmic, 1/2 and 1 bar are long swells | Records all the time. On each grid line a new read point starts at "now" and runs backwards |
+| **Pitch** | Pitch | -12 is dark and slow, +12 is bright and shimmery | Reads the slice slower or faster, like tape |
+| **Repeats** | Feedback | More echoes, each one darker | An echo of the same length, capped at 85%, with a tone filter, DC blocker and soft clip in the loop |
+| **Drive** | Drive | Warm saturation up to about halfway, then hard distortion | One curve that gets steeper and sharper, with fixed gain compensation |
+| **Reverb** | Reverb | Blurs the slices into a wash | JUCE's built-in reverb. More also means a bigger room |
+| **Mix** | Dry/Wet | 0 is your untouched sound, 100 is only the effect | Keeps the level steady across the range |
 
 Each module can also follow a rhythm pattern. [SPEC.md](SPEC.md#patterns) explains what that does.
 
-Saturation and distortion share one knob, because they are the same process at different strengths.
+Saturation and distortion share one control, because they are the same process at different strengths.
 
 ## Two side effects to know
 

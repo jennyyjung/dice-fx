@@ -2,7 +2,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
-namespace dicefx
+namespace revrev
 {
 // Tracks the position in quarter notes. Follows the host while it plays, and runs freely when it doesn't.
 class BeatClock

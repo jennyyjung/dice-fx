@@ -3,7 +3,7 @@
 #include "../Parameters.h"
 #include "../dsp/Patterns.h"
 
-namespace dicefx
+namespace revrev
 {
 struct FactoryPreset
 {
@@ -23,6 +23,7 @@ namespace presets
 void applyFactory (juce::AudioProcessorValueTreeState&, const FactoryPreset&);
 
 juce::File userFolder();
+juce::Array<juce::File> findPresets (const juce::File& folder);
 juce::Array<juce::File> findUserPresets();
 bool save (juce::AudioProcessorValueTreeState&, const juce::File&);
 

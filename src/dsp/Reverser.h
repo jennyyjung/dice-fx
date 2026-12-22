@@ -4,7 +4,7 @@
 
 #include <array>
 
-namespace dicefx
+namespace revrev
 {
 // Plays the most recent slice of audio backwards, or forwards one slice late. Reading faster or slower shifts the pitch, like tape.
 class Reverser

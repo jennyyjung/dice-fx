@@ -1,4 +1,4 @@
-# Dice FX: test sheet
+# RevRev: test sheet
 
 For Live 12 on Windows, with a drum loop, a vocal and a pad. Turn Warp on for the drum loop, so it follows the beat.
 
@@ -8,11 +8,12 @@ Already checked automatically: all six controls can be grabbed and dragged at th
 
 | Try this | Good | Notes |
 |---|---|---|
-| Drag each knob, the die and the Feedback slider | Smooth, no jumps, not too fast or slow | |
+| Open a set saved with Dice FX | It opens in RevRev with the same settings | |
+| Drag each paw, then press above and below it | Smooth, no jumps, not too fast or slow | |
 | Double-click each one | Goes back to its default | |
 | Make the window small, then large | Still easy to grab and read | |
 | Click the presets menu and Save current | Both respond on the first click | |
-| Click each power button, then click each knob without dragging | The module turns grey, then back | |
+| Click each power button, then click each name | The module turns grey, then back | |
 | Click ‹ and › on the presets and patterns, then click the middle of the menu | The chevrons step, the middle opens the list | |
 
 ## 2. Do the controls work while playing?
@@ -23,7 +24,7 @@ Already checked automatically: every control changes the sound, and sweeping it 
 |---|---|---|
 | Turn each control while the loop plays | You hear it change, with no clicks. **Time and Pitch wait for the next slice**, which is normal | |
 | Switch each module off and on while the loop plays | You hear it leave and return, with no clicks. With Time off, the delay plays forwards | |
-| Record a knob move as automation, then play it back | The knob moves on screen and sounds the same | |
+| Record a paw move as automation, then play it back | The paw moves on screen and sounds the same | |
 | Loop two bars, then jump around the song | Slices stay on the beat | |
 | Stop the song | The repeats and reverb fade out | |
 | Save, close and reopen the set | Every control comes back | |
@@ -57,7 +58,7 @@ There are two separate questions here.
 
 It shouldn't. The engine gives the same result at different buffer sizes for both presets. To confirm it in Live:
 
-1. Put a sample on an audio track in Arrangement View, starting on a bar line. Put Dice FX on the track, in an Audio Effect Rack if you like.
+1. Put a sample on an audio track in Arrangement View, starting on a bar line. Put RevRev on the track, in an Audio Effect Rack if you like.
 2. Select the clip and press **Ctrl+B** (Bounce to New Track). Live renders the clip with its effects to a new track and mutes the original.
 3. Unmute the original. Put Live's **Utility** on the bounced track and turn on both phase buttons (**Ø**), left and right.
 4. Play both together from the start of the clip. **Silence means they are identical.**
@@ -74,8 +75,8 @@ A real reverse reverb swells **into** a sound. A live plugin can't hear the futu
 
 | Way | How | What to expect |
 |---|---|---|
-| **A. Dice FX alone** | Dry/Wet 100%, Time 1/2, Pitch 0, Feedback 0, Drive 0, Reverb 70% | Reversed swells in a room. The room itself isn't reversed |
-| **B. Reverb first** | In the rack, put Live's Reverb before Dice FX. Dice FX as in A, but Reverb at 0 | The reverb tail is reversed too, so this is closer to the real thing |
+| **A. RevRev alone** | Dry/Wet 100%, Time 1/2, Pitch 0, Feedback 0, Drive 0, Reverb 70% | Reversed swells in a room. The room itself isn't reversed |
+| **B. Reverb first** | In the rack, put Live's Reverb before RevRev. RevRev as in A, but Reverb at 0 | The reverb tail is reversed too, so this is closer to the real thing |
 | **C. Bounce and move** | Bounce B, then drag the new clip earlier until the swell ends on the word | The classic effect: the swell leads into the sound |
 
 Use the rack for playing and trying ideas. Bounce when the swell has to land before a word.

@@ -1,6 +1,6 @@
 #include "Presets.h"
 
-namespace dicefx
+namespace revrev
 {
 namespace
 {
@@ -17,7 +17,8 @@ namespace presets
 {
 namespace
 {
-constexpr auto rootTag = "DiceFXPreset";
+constexpr auto rootTag = "RevRevPreset";
+constexpr auto oldRootTag = "DiceFXPreset"; // from before the plugin was renamed
 constexpr auto nameProperty = "presetName";
 
 void setParameter (juce::AudioProcessorValueTreeState& state, const char* id, float plainValue)
@@ -52,15 +53,19 @@ void applyFactory (juce::AudioProcessorValueTreeState& state, const FactoryPrese
 
 juce::File userFolder()
 {
-    return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("Dice FX Presets");
+    return juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("RevRev Presets");
 }
 
-juce::Array<juce::File> findUserPresets()
+juce::Array<juce::File> findPresets (const juce::File& folder)
 {
-    auto files = userFolder().findChildFiles (juce::File::findFiles, false, "*.dicefx");
+    // Presets saved under the plugin's old name sit next to the new ones, or in the old folder.
+    auto files = folder.findChildFiles (juce::File::findFiles, false, "*.revrev;*.dicefx");
+    files.addArray (folder.getSiblingFile ("Dice FX Presets").findChildFiles (juce::File::findFiles, false, "*.dicefx"));
     files.sort();
     return files;
 }
+
+juce::Array<juce::File> findUserPresets() { return findPresets (userFolder()); }
 
 bool save (juce::AudioProcessorValueTreeState& state, const juce::File& file)
 {
@@ -86,7 +91,7 @@ bool load (juce::AudioProcessorValueTreeState& state, const juce::File& file)
 {
     const auto xml = juce::parseXML (file);
 
-    if (xml == nullptr || ! xml->hasTagName (rootTag))
+    if (xml == nullptr || (! xml->hasTagName (rootTag) && ! xml->hasTagName (oldRootTag)))
         return false;
 
     for (const auto* id : ParamID::knobs)

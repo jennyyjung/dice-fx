@@ -25,9 +25,9 @@ TEST_CASE ("a file loops without a gap")
         REQUIRE (writer->writeFromAudioSampleBuffer (source, 0, length));
     }
 
-    dicefx::PluginProcessor processor;
-    processor.parameters.getParameter (dicefx::ParamID::mix)->setValueNotifyingHost (0.0f);
-    dicefx::LoopPlayer player (processor, nullptr);
+    revrev::PluginProcessor processor;
+    processor.parameters.getParameter (revrev::ParamID::mix)->setValueNotifyingHost (0.0f);
+    revrev::LoopPlayer player (processor, nullptr);
     player.prepareToPlay (512, rate);
     REQUIRE (player.load (temp.getFile()));
     player.play();
@@ -53,7 +53,7 @@ TEST_CASE ("an unreadable file is refused")
 {
     const juce::TemporaryFile temp (".wav");
     REQUIRE (temp.getFile().replaceWithText ("not audio"));
-    dicefx::PluginProcessor processor;
-    dicefx::LoopPlayer player (processor, nullptr);
+    revrev::PluginProcessor processor;
+    revrev::LoopPlayer player (processor, nullptr);
     CHECK_FALSE (player.load (temp.getFile()));
 }

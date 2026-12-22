@@ -4,7 +4,7 @@
 
 #include <array>
 
-namespace dicefx
+namespace revrev
 {
 // Saved Live sets refer to these IDs. Never rename or reorder them.
 namespace ParamID

@@ -3,7 +3,7 @@
 #include "Parameters.h"
 #include "dsp/ReverseDelay.h"
 
-namespace dicefx
+namespace revrev
 {
 class PluginProcessor final : public juce::AudioProcessor
 {
@@ -20,7 +20,7 @@ public:
     juce::AudioProcessorEditor* createEditor() override;
     bool hasEditor() const override { return true; }
 
-    const juce::String getName() const override { return "Dice FX"; }
+    const juce::String getName() const override { return "RevRev"; }
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
     double getTailLengthSeconds() const override { return engine.getTailSeconds (readSettings()); }

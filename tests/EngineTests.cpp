@@ -8,7 +8,7 @@
 
 #include <limits>
 
-using namespace dicefx;
+using namespace revrev;
 
 namespace
 {
@@ -264,7 +264,7 @@ TEST_CASE ("factory presets are in range and all different")
 
 TEST_CASE ("your own presets save, load, and survive a damaged file")
 {
-    const juce::TemporaryFile temp (".dicefx");
+    const juce::TemporaryFile temp (".revrev");
     PluginProcessor first, second;
     presets::applyFactory (first.parameters, factoryPresets[1]);
     REQUIRE (presets::save (first.parameters, temp.getFile()));
@@ -274,7 +274,7 @@ TEST_CASE ("your own presets save, load, and survive a damaged file")
         CHECK (std::abs (first.getParameters()[i]->getValue() - second.getParameters()[i]->getValue()) < 1.0e-5f);
 
     // A preset saved before patterns and switches existed plays steadily, with everything on.
-    REQUIRE (temp.getFile().replaceWithText (R"(<DiceFXPreset mix="0.5" time="4" pitch="0" feedback="0.3" drive="0" reverb="0.2"/>)"));
+    REQUIRE (temp.getFile().replaceWithText (R"(<RevRevPreset mix="0.5" time="4" pitch="0" feedback="0.3" drive="0" reverb="0.2"/>)"));
     presets::applyFactory (first.parameters, factoryPresets[0]);
     REQUIRE (presets::load (first.parameters, temp.getFile()));
     for (const auto* id : ParamID::patterns)
@@ -282,9 +282,30 @@ TEST_CASE ("your own presets save, load, and survive a damaged file")
     for (const auto* id : ParamID::switches)
         CHECK (first.parameters.getRawParameterValue (id)->load() > 0.5f);
 
-    REQUIRE (temp.getFile().replaceWithText ("<DiceFXPreset mix=\"0.1\"/>"));
+    // So does one saved under the plugin's old name.
+    REQUIRE (temp.getFile().replaceWithText (R"(<DiceFXPreset mix="0.5" time="4" pitch="0" feedback="0.3" drive="0" reverb="0.2"/>)"));
+    CHECK (presets::load (first.parameters, temp.getFile()));
+
+    REQUIRE (temp.getFile().replaceWithText ("<RevRevPreset mix=\"0.1\"/>"));
     CHECK_FALSE (presets::load (second.parameters, temp.getFile()));
     CHECK (std::abs (second.parameters.getRawParameterValue (ParamID::mix)->load() - factoryPresets[1].mix) < 1.0e-4f);
+}
+
+TEST_CASE ("presets from before the plugin was renamed stay in the list")
+{
+    const juce::TemporaryFile temp;
+    const auto documents = temp.getFile(), folder = documents.getChildFile ("RevRev Presets");
+    REQUIRE (folder.getChildFile ("New.revrev").create().wasOk());
+    REQUIRE (folder.getChildFile ("Copied.dicefx").create().wasOk());
+    REQUIRE (documents.getChildFile ("Dice FX Presets/Old.dicefx").create().wasOk());
+    REQUIRE (folder.getChildFile ("notes.txt").create().wasOk());
+
+    juce::StringArray names;
+    for (const auto& file : presets::findPresets (folder))
+        names.add (file.getFileName());
+    names.sort (false);
+    CHECK (names == juce::StringArray { "Copied.dicefx", "New.revrev", "Old.dicefx" });
+    CHECK (documents.deleteRecursively());
 }
 
 TEST_CASE ("freezing gives the same result as playing live")

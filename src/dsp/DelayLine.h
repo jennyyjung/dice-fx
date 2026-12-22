@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace dicefx
+namespace revrev
 {
 // A power-of-two ring buffer. Clearing only forgets the contents, so it is instant and safe on the audio thread.
 class DelayLine

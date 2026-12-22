@@ -1,6 +1,8 @@
-# Dice FX
+# RevRev
 
-A playful reverse delay for Ableton Live: load it, pick a preset, turn the die.
+A playful reverse delay for Ableton Live: load it, pick a preset, raise a paw.
+
+It was called Dice FX until version 0.5.
 
 **Status:** the reverse delay works, with a rhythm pattern and an on/off switch for every module. It has two factory presets, Halo and Undertow, both approved by ear.
 
@@ -13,24 +15,25 @@ A playful reverse delay for Ableton Live: load it, pick a preset, turn the die.
 
 ## How to install
 
-You need Ableton Live and the file `DiceFX-Windows.zip`. The repo is private, so either ask bisu for the zip, or, if you have access, open the newest green run under [Actions](https://github.com/jennyyjung/dice-fx/actions) and download the **DiceFX-Windows** artifact. Don't use **Code > Download ZIP**: that is the source code, with no plugin inside.
+You need Ableton Live and the file `RevRev-Windows.zip`. The repo is private, so either ask bisu for the zip, or, if you have access, open the newest green run under [Actions](https://github.com/jennyyjung/dice-fx/actions) and download the **RevRev-Windows** artifact. Don't use **Code > Download ZIP**: that is the source code, with no plugin inside.
 
 Close Live before you start, then pick one way.
 
 ### Windows: by hand
 
 1. Right-click the zip and choose **Extract All**.
-2. Copy the whole `Dice FX.vst3` folder into `C:\Program Files\Common Files\VST3`. Choose **Continue** when Windows asks for permission.
-3. [Turn it on in Live](#turn-it-on-in-live).
+2. Copy the whole `RevRev.vst3` folder into `C:\Program Files\Common Files\VST3`. Choose **Continue** when Windows asks for permission.
+3. If `Dice FX.vst3` is in that folder, delete it. It is the same plugin under its old name, and Live can't tell the two apart. Sets and presets saved with it open in RevRev.
+4. [Turn it on in Live](#turn-it-on-in-live).
 
 ### Windows: copy-paste commands
 
-Right-click the Start button, open **Terminal (Admin)**, and paste this. It finds the plugin in Downloads, Desktop or Documents, zipped or already unzipped.
+Right-click the Start button, open **Terminal (Admin)**, and paste this. It finds the plugin in Downloads, Desktop or Documents, zipped or already unzipped, and removes the older version called Dice FX.
 
 ```powershell
 & {
   $ErrorActionPreference = "Stop"
-  $target = "C:\Program Files\Common Files\VST3\Dice FX.vst3\Contents\x86_64-win\Dice FX.vst3"
+  $target = "C:\Program Files\Common Files\VST3\RevRev.vst3\Contents\x86_64-win\RevRev.vst3"
 
   $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole("Administrators")
   if (-not $admin) { throw "Open Terminal (Admin) and paste this again." }
@@ -43,28 +46,30 @@ Right-click the Start button, open **Terminal (Admin)**, and paste this. It find
 
   Add-Type -AssemblyName System.IO.Compression.FileSystem
   foreach ($file in $files) {
-    if ($file.Name -eq "Dice FX.vst3") {
+    if ($file.Name -eq "RevRev.vst3") {
       New-Item (Split-Path $target) -ItemType Directory -Force | Out-Null
       Copy-Item -LiteralPath $file.FullName $target -Force
     } elseif ($file.Extension -eq ".zip") {
       try { $zip = [IO.Compression.ZipFile]::OpenRead($file.FullName) } catch { continue }
       try {
-        $entry = $zip.Entries | Where-Object Name -eq "Dice FX.vst3" | Select-Object -First 1
+        $entry = $zip.Entries | Where-Object Name -eq "RevRev.vst3" | Select-Object -First 1
         if (-not $entry) { continue }
         New-Item (Split-Path $target) -ItemType Directory -Force | Out-Null
         [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $target, $true)
       } finally { $zip.Dispose() }
     } else { continue }
     Unblock-File -LiteralPath $target
+    $old = "C:\Program Files\Common Files\VST3\Dice FX.vst3"
+    if (Test-Path $old) { Remove-Item $old -Recurse -Force; Write-Host "Removed the older version, Dice FX" }
     Write-Host "Installed from $($file.FullName)"
     Get-Item -LiteralPath $target
     return
   }
 
   Write-Host "The plugin is not in those folders. Related files found:"
-  $files | Where-Object { $_.Name -match "dice" -or $_.Extension -in ".zip", ".crdownload", ".partial" } |
+  $files | Where-Object { $_.Name -match "revrev|dice" -or $_.Extension -in ".zip", ".crdownload", ".partial" } |
     Select-Object -First 15 | ForEach-Object { Write-Host "  $($_.FullName) ($($_.Length) bytes)" }
-  throw "Download the DiceFX-Windows artifact (about 9 MB), not Code > Download ZIP."
+  throw "Download the RevRev-Windows artifact (about 9 MB), not Code > Download ZIP."
 }
 ```
 
@@ -75,16 +80,16 @@ The output shows the installed plugin file. Then [turn it on in Live](#turn-it-o
 Paste this into an assistant that can run commands on your computer, such as Claude Code:
 
 ```text
-Install the Dice FX audio plugin on this Windows PC for Ableton Live.
+Install the RevRev audio plugin on this Windows PC for Ableton Live.
 
-1. Find DiceFX-Windows.zip in my Downloads folder. If it isn't there, ask me where it is. Don't download it from anywhere else.
+1. Find RevRev-Windows.zip in my Downloads folder. If it isn't there, ask me where it is. Don't download it from anywhere else.
 2. Check that Ableton Live is closed. If it's open, ask me to save and close it. Don't close it yourself.
 3. Unblock the zip and extract it to a temporary folder.
-4. Copy the whole "Dice FX.vst3" folder into C:\Program Files\Common Files\VST3, replacing an older Dice FX if there is one. This needs administrator rights, so ask me to approve it.
-5. Confirm that "Dice FX.vst3" is in that folder and contains Contents\x86_64-win\Dice FX.vst3.
+4. Copy the whole "RevRev.vst3" folder into C:\Program Files\Common Files\VST3, replacing an older RevRev if there is one. If "Dice FX.vst3" is there, delete it: it is the same plugin under its old name. This needs administrator rights, so ask me to approve it.
+5. Confirm that "RevRev.vst3" is in that folder and contains Contents\x86_64-win\RevRev.vst3.
 6. Don't change or delete any other plugin.
 
-Then tell me how to finish in Live: Settings > Plug-Ins, turn on "Use VST3 Plug-In System Folders", press Rescan, and drag Dice FX onto an audio track.
+Then tell me how to finish in Live: Settings > Plug-Ins, turn on "Use VST3 Plug-In System Folders", press Rescan, and drag RevRev onto an audio track.
 ```
 
 ### Mac: build it yourself
@@ -94,19 +99,19 @@ There is no ready-made Mac build yet. You need access to this repo, Xcode and [C
 ```bash
 git clone https://github.com/jennyyjung/dice-fx.git
 cd dice-fx
-cmake -S . -B build -DDICEFX_BUILD_TESTS=OFF
+cmake -S . -B build -DREVREV_BUILD_TESTS=OFF
 cmake --build build --config Release --parallel
 mkdir -p ~/Library/Audio/Plug-Ins/VST3
-cp -R "build/DiceFX_artefacts/Release/VST3/Dice FX.vst3" ~/Library/Audio/Plug-Ins/VST3/
+cp -R "build/RevRev_artefacts/Release/VST3/RevRev.vst3" ~/Library/Audio/Plug-Ins/VST3/
 ```
 
 ### Turn it on in Live
 
 1. Open Live and go to **Settings > Plug-Ins**.
 2. Turn on **Use VST3 Plug-In System Folders**, then press **Rescan**.
-3. Find **Dice FX** under **Plug-Ins** in the browser and drag it onto an audio track.
+3. Find **RevRev** under **Plug-Ins** in the browser and drag it onto an audio track.
 
-**Not showing up?** Check that `Dice FX.vst3` sits directly inside the `VST3` folder, not inside another folder, then rescan.
+**Not showing up?** Check that `RevRev.vst3` sits directly inside the `VST3` folder, not inside another folder, then rescan.
 
 ## Build from source
 
@@ -118,8 +123,8 @@ cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-The VST3 and the Standalone test player end up in `build/DiceFX_artefacts/Release`.
+The VST3 and the Standalone test player end up in `build/RevRev_artefacts/Release`.
 
-GitHub Actions builds, tests and validates a Windows version on every push. Download it from the run's **DiceFX-Windows** artifact.
+GitHub Actions builds, tests and validates a Windows version on every push. Download it from the run's **RevRev-Windows** artifact.
 
 Never enable fast-math: it removes the NaN checks that protect the output.

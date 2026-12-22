@@ -2,7 +2,7 @@
 
 #include <array>
 
-namespace dicefx
+namespace revrev
 {
 // A shape that repeats every bar of 4/4. It moves a control between nothing (0) and where its knob is set (1).
 struct Pattern

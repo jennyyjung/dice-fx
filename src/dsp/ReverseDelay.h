@@ -7,7 +7,7 @@
 #include "Reverser.h"
 #include "SafetyStage.h"
 
-namespace dicefx
+namespace revrev
 {
 struct Settings
 {

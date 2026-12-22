@@ -4,82 +4,81 @@
 
 #include <BinaryData.h>
 
-namespace dicefx::theme
+namespace revrev::theme
 {
 namespace
 {
-juce::Font makeFont (const char* data, int size, float height)
+juce::Font makeFont (const char* data, int size)
 {
-    return juce::Font { juce::FontOptions { juce::Typeface::createSystemTypefaceFor (data, static_cast<size_t> (size)) }.withHeight (height) };
+    return juce::Font { juce::FontOptions { juce::Typeface::createSystemTypefaceFor (data, static_cast<size_t> (size)) } };
 }
 
-void drawPrintedBox (juce::Graphics& g, juce::Rectangle<float> bounds, bool highlighted)
+void drawPill (juce::Graphics& g, juce::Rectangle<float> bounds, bool highlighted, bool focused)
 {
-    g.setColour (feltEdge.withAlpha (highlighted ? 0.8f : 0.5f));
-    g.fillRoundedRectangle (bounds, 6.0f);
-    g.setColour (highlighted ? print : printDim);
-    g.drawRoundedRectangle (bounds.reduced (0.75f), 6.0f, 1.5f);
+    const auto radius = bounds.getHeight() * 0.5f;
+    g.setColour (highlighted ? blush : white);
+    g.fillRoundedRectangle (bounds, radius);
+
+    if (focused)
+    {
+        g.setColour (deepPink);
+        g.drawRoundedRectangle (bounds.reduced (1.0f), radius, 2.0f);
+    }
 }
 }
 
 juce::Font display (float height)
 {
-    static const auto font = makeFont (BinaryData::AlfaSlabOneRegular_ttf, BinaryData::AlfaSlabOneRegular_ttfSize, 16.0f);
-    return font.withHeight (height);
+    static const auto font = makeFont (BinaryData::CherryBombOneRegular_ttf, BinaryData::CherryBombOneRegular_ttfSize);
+    return font.withPointHeight (height);
 }
 
 juce::Font label (float height)
 {
-    static const auto font = makeFont (BinaryData::BarlowCondensedSemiBold_ttf, BinaryData::BarlowCondensedSemiBold_ttfSize, 16.0f);
-    return font.withHeight (height);
+    static const auto font = makeFont (BinaryData::MPLUSRounded1cBold_ttf, BinaryData::MPLUSRounded1cBold_ttfSize);
+    return font.withPointHeight (height);
 }
 
-juce::Colour tone (juce::Colour colour, bool on)
+juce::Font strong (float height)
 {
-    return on ? colour : colour.withSaturation (0.0f).withMultipliedBrightness (0.8f).interpolatedWith (feltEdge, 0.45f);
-}
-
-void drawCaption (juce::Graphics& g, juce::Rectangle<int> area, const juce::String& name, const juce::String& value, juce::Font nameFont)
-{
-    constexpr int gap = 8;
-    const auto valueFont = label (22.0f);
-    const auto width = [] (const juce::Font& font, const juce::String& text) { return juce::GlyphArrangement::getStringWidthInt (font, text) + 2; };
-    const auto nameWidth = width (nameFont, name);
-    auto pair = area.withSizeKeepingCentre (nameWidth + gap + width (valueFont, value), area.getHeight());
-
-    g.setColour (print);
-    g.setFont (nameFont);
-    g.drawText (name, pair.removeFromLeft (nameWidth), juce::Justification::centredLeft, false);
-    g.setColour (print.withAlpha (0.75f));
-    g.setFont (valueFont);
-    g.drawText (value, pair.withTrimmedLeft (gap), juce::Justification::centredLeft, false);
+    static const auto font = makeFont (BinaryData::MPLUSRounded1cExtraBold_ttf, BinaryData::MPLUSRounded1cExtraBold_ttfSize);
+    return font.withPointHeight (height);
 }
 
 LookAndFeel::LookAndFeel()
 {
-    setColour (juce::ComboBox::textColourId, print);
-    setColour (juce::TextButton::textColourOffId, print);
-    setColour (juce::TextButton::textColourOnId, print);
-    setColour (juce::PopupMenu::backgroundColourId, feltEdge);
-    setColour (juce::PopupMenu::textColourId, print);
-    setColour (juce::PopupMenu::highlightedBackgroundColourId, felt);
-    setColour (juce::PopupMenu::highlightedTextColourId, ivory);
+    setColour (juce::ComboBox::textColourId, ink);
+    setColour (juce::TextButton::textColourOffId, ink);
+    setColour (juce::TextButton::textColourOnId, ink);
+    setColour (juce::PopupMenu::backgroundColourId, white);
+    setColour (juce::PopupMenu::textColourId, ink);
+    setColour (juce::PopupMenu::headerTextColourId, deepPink);
+    setColour (juce::PopupMenu::highlightedBackgroundColourId, background);
+    setColour (juce::PopupMenu::highlightedTextColourId, ink);
 }
 
-juce::Font LookAndFeel::getComboBoxFont (juce::ComboBox&) { return label (20.0f); }
-juce::Font LookAndFeel::getTextButtonFont (juce::TextButton&, int) { return label (20.0f); }
-juce::Font LookAndFeel::getPopupMenuFont() { return label (20.0f); }
+juce::Font LookAndFeel::getComboBoxFont (juce::ComboBox&) { return strong (15.0f); }
+juce::Font LookAndFeel::getTextButtonFont (juce::TextButton&, int) { return label (14.0f); }
+juce::Font LookAndFeel::getPopupMenuFont() { return label (14.0f); }
 
 void LookAndFeel::drawComboBox (juce::Graphics& g, int width, int height, bool, int, int, int, int, juce::ComboBox& box)
 {
-    const auto bounds = juce::Rectangle<int> (width, height).toFloat();
-    drawPrintedBox (g, bounds, box.isMouseOver (true) && box.isEnabled());
+    drawPill (g, juce::Rectangle<int> (width, height).toFloat(), box.isMouseOver (true) && box.isEnabled(), box.hasKeyboardFocus (true));
 }
 
 void LookAndFeel::positionComboBoxText (juce::ComboBox& box, juce::Label& text)
 {
-    text.setBounds (box.getLocalBounds().reduced (StepBox::chevronWidth, 0));
-    text.setFont (getComboBoxFont (box));
+    const auto* stepBox = dynamic_cast<StepBox*> (&box);
+    text.setBounds ((stepBox != nullptr ? stepBox->row() : box.getLocalBounds()).reduced (StepBox::chevronWidth, 0));
+    text.setFont (stepBox != nullptr ? stepBox->font() : getComboBoxFont (box));
+    text.setBorderSize ({});
+}
+
+void LookAndFeel::drawComboBoxTextWhenNothingSelected (juce::Graphics& g, juce::ComboBox& box, juce::Label& text)
+{
+    g.setColour (grey);
+    g.setFont (text.getFont());
+    g.drawText (box.getTextWhenNothingSelected(), text.getBounds(), juce::Justification::centred);
 }
 
 // The standard menu squeezes icons into a small square. Pattern curves need the width to be readable.
@@ -92,20 +91,20 @@ void LookAndFeel::drawPopupMenuItem (juce::Graphics& g, const juce::Rectangle<in
 
     if (isHighlighted || isTicked)
     {
-        g.setColour (isHighlighted ? felt.brighter (0.15f) : felt);
+        g.setColour (isHighlighted ? background : blush);
         g.fillRect (area);
     }
 
     auto content = area.reduced (12, 5);
     const auto curve = content.removeFromRight (juce::jmax (40, content.getWidth() * 45 / 100)).toFloat();
-    icon->drawWithin (g, curve, juce::RectanglePlacement::stretchToFit, isTicked || isHighlighted ? 1.0f : 0.75f);
-    g.setColour (isTicked || isHighlighted ? ivory : print);
+    icon->drawWithin (g, curve, juce::RectanglePlacement::stretchToFit, 1.0f);
+    g.setColour (isTicked ? deepPink : ink);
     g.setFont (getPopupMenuFont());
     g.drawText (text, content, juce::Justification::centredLeft);
 }
 
 void LookAndFeel::drawButtonBackground (juce::Graphics& g, juce::Button& button, const juce::Colour&, bool highlighted, bool)
 {
-    drawPrintedBox (g, button.getLocalBounds().toFloat(), highlighted && button.isEnabled());
+    drawPill (g, button.getLocalBounds().toFloat(), highlighted && button.isEnabled(), button.hasKeyboardFocus (true));
 }
 }

@@ -4,7 +4,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
-using namespace dicefx;
+using namespace revrev;
 
 namespace
 {
@@ -83,7 +83,7 @@ TEST_CASE ("every control can be grabbed at its middle and dragged both ways")
 
         slider->setValue (slider->proportionOfLengthToValue (0.5), juce::sendNotificationSync);
         const auto middle = slider->getValue();
-        const auto start = slider->isHorizontal() ? juce::Point<float> (static_cast<float> (slider->getPositionOfValue (middle)), centre.y) : centre;
+        const juce::Point<float> start { centre.x, static_cast<float> (slider->getPositionOfValue (middle)) };
 
         const auto drag = [&] (juce::Point<float> offset)
         {
@@ -98,6 +98,46 @@ TEST_CASE ("every control can be grabbed at its middle and dragged both ways")
         slider->setValue (middle, juce::sendNotificationSync);
         CHECK (drag ({ -60.0f, 60.0f }) < middle);
     }
+}
+
+TEST_CASE ("the paws follow the mouse, and come when you press their lane")
+{
+    PluginProcessor processor;
+    const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
+    std::vector<juce::Slider*> sliders;
+    collectSliders (*editor, sliders);
+
+    for (auto* slider : sliders)
+    {
+        CAPTURE (slider->getTitle());
+        const auto x = slider->getLocalBounds().toFloat().getCentreX();
+        const auto at = [&] (double proportion) { return juce::Point<float> { x, static_cast<float> (slider->getPositionOfValue (slider->proportionOfLengthToValue (proportion))) }; };
+        const auto step = juce::jmax (0.02, slider->getInterval() / (slider->getMaximum() - slider->getMinimum()));
+        const auto isAt = [&] (double proportion) { return std::abs (slider->valueToProportionOfLength (slider->getValue()) - proportion) <= step; };
+
+        // Higher means more.
+        CHECK (at (1.0).y < at (0.0).y);
+
+        slider->setValue (slider->getMinimum(), juce::sendNotificationSync);
+        slider->mouseDown (mouseAt (*slider, at (1.0), at (1.0)));
+        CHECK (isAt (1.0));
+        slider->mouseUp (mouseAt (*slider, at (1.0), at (1.0)));
+
+        // Grabbed off centre, dragged half way down.
+        const auto grab = at (1.0).translated (10.0f, 15.0f), release = at (0.5).translated (10.0f, 15.0f);
+        slider->mouseDown (mouseAt (*slider, grab, grab));
+        CHECK (isAt (1.0));
+        slider->mouseDrag (mouseAt (*slider, release, grab));
+        CHECK (isAt (0.5));
+        slider->mouseUp (mouseAt (*slider, release, grab));
+    }
+
+    // The order the sound passes through them.
+    std::vector<juce::String> order;
+    std::sort (sliders.begin(), sliders.end(), [&] (auto* a, auto* b) { return editor->getLocalPoint (a, juce::Point<int>()).x < editor->getLocalPoint (b, juce::Point<int>()).x; });
+    for (auto* slider : sliders)
+        order.push_back (slider->getTitle());
+    CHECK (order == std::vector<juce::String> { "Time", "Pitch", "Feedback", "Drive", "Reverb", "Dry/Wet" });
 }
 
 TEST_CASE ("every control changes the sound")
@@ -183,8 +223,8 @@ TEST_CASE ("every pattern menu can be clicked, and picks its pattern")
     editor->setVisible (true);
 
     std::vector<PatternMenu*> menus;
-    auto& table = *editor->getChildComponent (0);
-    for (auto* child : table.getChildren())
+    auto& chain = *editor->getChildComponent (0);
+    for (auto* child : chain.getChildren())
         if (auto* menu = dynamic_cast<PatternMenu*> (child))
             menus.push_back (menu);
 
@@ -197,7 +237,7 @@ TEST_CASE ("every pattern menu can be clicked, and picks its pattern")
         CHECK ((hit == menu || menu->isParentOf (hit)));
         CHECK (menu->getNumItems() == static_cast<int> (patterns.size()));
 
-        for (auto* other : table.getChildren())
+        for (auto* other : chain.getChildren())
             if (other != menu)
                 CHECK_FALSE (other->getBounds().intersects (menu->getBounds()));
     }
@@ -231,7 +271,7 @@ TEST_CASE ("one click switches a module off, and the next switches it back on")
         REQUIRE (slider != sliders.end());
         auto& module = *(*slider)->getParentComponent();
 
-        // The button and the name. On the knobs and the die, also the control itself.
+        // The button, and the name above the paw. A click on the paw itself must not switch anything.
         PowerButton* power = nullptr;
         for (auto* child : module.getChildren())
             if (auto* found = dynamic_cast<PowerButton*> (child))
@@ -239,26 +279,27 @@ TEST_CASE ("one click switches a module off, and the next switches it back on")
         REQUIRE (power != nullptr);
         CHECK (editor->getComponentAt (editor->getLocalPoint (power, power->getLocalBounds().toFloat().getCentre())) == power);
 
-        std::vector<juce::Component*> targets { &module };
-        if (! (*slider)->isHorizontal())
-            targets.push_back (*slider);
-
-        for (auto* target : targets)
+        const juce::Point<float> onName { 20.0f, 16.0f };
+        CHECK (editor->getComponentAt (editor->getLocalPoint (&module, onName)) == &module);
+        const auto value = (*slider)->getValue();
+        for (const auto expected : { false, true })
         {
-            const auto centre = target->getLocalBounds().toFloat().getCentre();
-            const auto value = (*slider)->getValue();
-            for (const auto expected : { false, true })
-            {
-                target->mouseDown (mouseAt (*target, centre, centre));
-                target->mouseUp (mouseAt (*target, centre, centre));
-                CHECK (isOn (id) == expected);
-            }
-            CHECK (juce::exactlyEqual (value, (*slider)->getValue()));
-
-            target->mouseDown (mouseAt (*target, centre, centre));
-            target->mouseUp (mouseAt (*target, centre.translated (0.0f, -40.0f), centre));
-            CHECK (isOn (id));
+            module.mouseDown (mouseAt (module, onName, onName));
+            module.mouseUp (mouseAt (module, onName, onName));
+            CHECK (isOn (id) == expected);
         }
+        CHECK (juce::exactlyEqual (value, (*slider)->getValue()));
+
+        module.mouseDown (mouseAt (module, onName, onName));
+        module.mouseUp (mouseAt (module, onName.translated (0.0f, 40.0f), onName));
+        CHECK (isOn (id));
+
+        // Off the middle of the paw, so a paw that jumps to the mouse would show.
+        const juce::Point<float> onPaw { (*slider)->getLocalBounds().toFloat().getCentreX(), static_cast<float> ((*slider)->getPositionOfValue (value)) + 20.0f };
+        (*slider)->mouseDown (mouseAt (**slider, onPaw, onPaw));
+        (*slider)->mouseUp (mouseAt (**slider, onPaw, onPaw));
+        CHECK (isOn (id));
+        CHECK (juce::exactlyEqual (value, (*slider)->getValue()));
 
         power->flip();
         CHECK_FALSE (isOn (id));
@@ -288,7 +329,7 @@ TEST_CASE ("chevrons step through every menu and wrap around, and the rest of th
                 (button->getTitle() == "Next" ? next : previous) = button;
         REQUIRE ((previous != nullptr && next != nullptr));
 
-        const auto at = [&] (int x) { return editor->getComponentAt (editor->getLocalPoint (menu, juce::Point<int> (x, menu->getHeight() / 2))); };
+        const auto at = [&] (int x) { return editor->getComponentAt (editor->getLocalPoint (menu, juce::Point<int> (x, menu->row().getCentreY()))); };
         CHECK (at (10) == previous);
         CHECK (at (menu->getWidth() - 10) == next);
         for (const auto x : { StepBox::chevronWidth + 5, menu->getWidth() / 2, menu->getWidth() - StepBox::chevronWidth - 5 })

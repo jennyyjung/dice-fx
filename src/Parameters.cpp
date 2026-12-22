@@ -2,7 +2,7 @@
 
 #include "dsp/Patterns.h"
 
-namespace dicefx
+namespace revrev
 {
 namespace
 {

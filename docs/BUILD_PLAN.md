@@ -1,6 +1,6 @@
-# Dice FX: build plan
+# RevRev: build plan
 
-Version 5, 22 December 2026. Implements [SPEC.md](SPEC.md).
+Version 6, 22 December 2026. Implements [SPEC.md](SPEC.md).
 
 | Step | What | Status |
 |---|---|---|
@@ -11,8 +11,9 @@ Version 5, 22 December 2026. Implements [SPEC.md](SPEC.md).
 | 5 | A rhythm pattern for every module, and named presets | Done |
 | 6 | Second listening test | Done 22 December. Patterns work. Halo suits drum loops but not pads, because its delays bleed across chord changes. Undertow suits pads, because the lower pitch leaves room for more harmonics |
 | 7 | On/off for every module, chevrons on every menu, presets cut to Halo and Undertow | Built, automated tests only |
-| 8 | **Third listening test:** the switches and chevrons in Live | Next |
-| 9 | Release check: pluginval, macOS and AU, JUCE license, code signing if needed | Last |
+| 8 | The name RevRev, a chain of vertical blocks, and cat paws for sliders | Built, automated tests only |
+| 9 | **Third listening test:** the new window, switches and chevrons in Live | Next |
+| 10 | Release check: pluginval, macOS and AU, JUCE license, code signing if needed | Last |
 
 ## What to listen for
 
@@ -29,11 +30,11 @@ bisu asked for these on 22 December, for a later version.
 
 1. **Your own patterns:** draw a pattern, or import one.
 2. **A constructed chain:** build a chain in which each module can be custom-sequenced.
-3. **A new layout for the chain:** the window changes from a grid of modules to positions along a line.
+3. **A new layout for the chain:** the modules now sit in a line, in the order of the signal. Moving them is still to come.
 
 To settle before building:
 
-- What does the line show: the order of the modules in the signal, steps over time, or both?
-- Which files can be imported: MIDI clips, ShaperBox curves, or Dice FX's own format?
+- Can the blocks be moved, so the sound passes through them in a different order?
+- Which files can be imported: MIDI clips, ShaperBox curves, or RevRev's own format?
 - Are drawn patterns stored in the Live set, in a shared folder, or both? The pattern menus are fixed lists today, and saved sets refer to a pattern by its position, so drawn ones need their own storage.
 - Can one module appear twice in the chain? Today each one exists once and has fixed automation names.

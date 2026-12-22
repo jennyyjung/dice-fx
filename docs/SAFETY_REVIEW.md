@@ -1,6 +1,6 @@
-# Dice FX: safety architecture review
+# RevRev: safety architecture review
 
-> Written for the earlier multi-effect version. Dice FX is now a single reverse delay, which kept the final stage, the feedback protection and the crossfades from this review. The filter section no longer applies.
+> Written for the earlier multi-effect version. RevRev is now a single reverse delay, which kept the final stage, the feedback protection and the crossfades from this review. The filter section no longer applies.
 
 21 December 2026. Question: which level-safety parts are necessary, and how should they fit together?
 
