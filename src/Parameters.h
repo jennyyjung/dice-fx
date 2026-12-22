@@ -16,7 +16,15 @@ inline constexpr auto feedback = "feedback";
 inline constexpr auto drive    = "drive";
 inline constexpr auto reverb   = "reverb";
 
-inline constexpr std::array all { mix, time, pitch, feedback, drive, reverb };
+inline constexpr auto mixPattern      = "mixPattern";
+inline constexpr auto timePattern     = "timePattern";
+inline constexpr auto pitchPattern    = "pitchPattern";
+inline constexpr auto feedbackPattern = "feedbackPattern";
+inline constexpr auto drivePattern    = "drivePattern";
+inline constexpr auto reverbPattern   = "reverbPattern";
+
+inline constexpr std::array knobs { mix, time, pitch, feedback, drive, reverb };
+inline constexpr std::array patterns { mixPattern, timePattern, pitchPattern, feedbackPattern, drivePattern, reverbPattern };
 }
 
 struct Division

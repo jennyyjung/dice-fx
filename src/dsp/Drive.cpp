@@ -25,24 +25,26 @@ struct Shape
 };
 }
 
-void Drive::prepare (double sampleRate, int maxBlockSize)
+void Drive::prepare (int maxBlockSize)
 {
     oversampling.initProcessing (static_cast<size_t> (maxBlockSize));
     oversampling.reset();
-    smoothed.reset (sampleRate, 0.03);
-    smoothed.setCurrentAndTargetValue (smoothed.getTargetValue());
 }
 
-void Drive::process (juce::dsp::AudioBlock<float> block) noexcept
+void Drive::process (juce::dsp::AudioBlock<float> block, const float* amounts) noexcept
 {
     auto up = oversampling.processSamplesUp (block);
     constexpr size_t factor = 1u << stages;
-    Shape shape (smoothed.getCurrentValue());
+    auto amount = amounts[0];
+    Shape shape (amount);
 
     for (size_t i = 0; i < block.getNumSamples(); ++i)
     {
-        if (smoothed.isSmoothing())
-            shape = Shape (smoothed.getNextValue());
+        if (! juce::exactlyEqual (amounts[i], amount))
+        {
+            amount = amounts[i];
+            shape = Shape (amount);
+        }
 
         for (size_t c = 0; c < up.getNumChannels(); ++c)
         {

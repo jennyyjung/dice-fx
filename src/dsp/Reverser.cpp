@@ -1,5 +1,7 @@
 #include "Reverser.h"
 
+#include <cmath>
+
 namespace dicefx
 {
 namespace
@@ -30,9 +32,9 @@ void Reverser::clear() noexcept
     fadePosition = fadeLength = 1;
 }
 
-void Reverser::startSlice (double lengthInSamples, double speed) noexcept
+void Reverser::startSlice (double lengthInSamples, double octaves) noexcept
 {
-    queued = { startAge, speed, true };
+    queued = { startAge, octaves, true };
     queuedFadeLength = std::max (1, static_cast<int> (std::min (fadeSeconds * sampleRate, lengthInSamples * 0.25)));
 }
 
@@ -44,7 +46,7 @@ std::array<float, 2> Reverser::read (const Head& head) const noexcept
     return { lines[0].at (head.age), lines[1].at (head.age) };
 }
 
-std::array<float, 2> Reverser::process (float left, float right) noexcept
+std::array<float, 2> Reverser::process (float left, float right, float bend) noexcept
 {
     lines[0].push (left);
     lines[1].push (right);
@@ -69,10 +71,10 @@ std::array<float, 2> Reverser::process (float left, float right) noexcept
         for (size_t c = 0; c < 2; ++c)
             output[c] = fadeIn * output[c] + (1.0f - fadeIn) * old[c];
 
-        previous.age += 1.0 + previous.speed;
+        previous.age += 1.0 + std::exp2 (previous.octaves * bend);
     }
 
-    current.age += 1.0 + current.speed;
+    current.age += 1.0 + std::exp2 (current.octaves * bend);
     return output;
 }
 }

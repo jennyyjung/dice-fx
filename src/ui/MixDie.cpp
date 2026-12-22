@@ -11,7 +11,7 @@ namespace
 {
 constexpr float startAngle = -0.75f * juce::MathConstants<float>::pi;
 constexpr float endAngle = 0.75f * juce::MathConstants<float>::pi;
-constexpr int captionHeight = 56;
+constexpr int captionHeight = 34;
 constexpr float cos30 = 0.8660254f;
 
 struct Cube
@@ -170,11 +170,6 @@ void MixDie::resized()
 
 void MixDie::paint (juce::Graphics& g)
 {
-    auto caption = getLocalBounds().removeFromBottom (captionHeight);
-    g.setColour (theme::print);
-    g.setFont (theme::display (24.0f));
-    g.drawText (name, caption.removeFromTop (30), juce::Justification::centred);
-    g.setFont (theme::label (24.0f));
-    g.drawText (die.getTextFromValue (die.getValue()), caption, juce::Justification::centredTop);
+    theme::drawCaption (g, getLocalBounds().removeFromBottom (captionHeight), name, die.getTextFromValue (die.getValue()), theme::display (22.0f));
 }
 }

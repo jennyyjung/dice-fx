@@ -73,7 +73,7 @@ TEST_CASE ("every control can be grabbed at its middle and dragged both ways")
 
     std::vector<juce::Slider*> sliders;
     collectSliders (*editor, sliders);
-    REQUIRE (sliders.size() == ParamID::all.size());
+    REQUIRE (sliders.size() == ParamID::knobs.size());
 
     for (auto* slider : sliders)
     {
@@ -146,4 +146,42 @@ TEST_CASE ("turning a control while playing doesn't click")
 
     CAPTURE (index, still, moving);
     CHECK (moving < still * 1.5f);
+}
+
+TEST_CASE ("every pattern menu can be clicked, and picks its pattern")
+{
+    PluginProcessor processor;
+    const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
+    const auto width = GENERATE (640, 960, 1920);
+    editor->setSize (width, width * 9 / 16);
+    editor->setVisible (true);
+
+    std::vector<PatternMenu*> menus;
+    auto& table = *editor->getChildComponent (0);
+    for (auto* child : table.getChildren())
+        if (auto* menu = dynamic_cast<PatternMenu*> (child))
+            menus.push_back (menu);
+
+    REQUIRE (menus.size() == ParamID::patterns.size());
+
+    for (auto* menu : menus)
+    {
+        CAPTURE (width, menu->getTitle());
+        const auto* hit = editor->getComponentAt (editor->getLocalPoint (menu, menu->getLocalBounds().toFloat().getCentre()));
+        CHECK ((hit == menu || menu->isParentOf (hit)));
+        CHECK (menu->getNumItems() == static_cast<int> (patterns.size()));
+
+        for (auto* other : table.getChildren())
+            if (other != menu)
+                CHECK_FALSE (other->getBounds().intersects (menu->getBounds()));
+    }
+
+    for (const auto* id : ParamID::patterns)
+    {
+        const auto* parameter = processor.parameters.getParameter (id);
+        const auto menu = std::find_if (menus.begin(), menus.end(), [&] (auto* m) { return m->getTitle() == parameter->getName (32); });
+        REQUIRE (menu != menus.end());
+        (*menu)->setSelectedItemIndex (5, juce::sendNotificationSync);
+        CHECK (juce::roundToInt (processor.parameters.getRawParameterValue (id)->load()) == 5);
+    }
 }

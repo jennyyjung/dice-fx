@@ -8,7 +8,7 @@ namespace
 {
 constexpr float startAngle = -0.75f * juce::MathConstants<float>::pi;
 constexpr float endAngle = 0.75f * juce::MathConstants<float>::pi;
-constexpr int captionHeight = 54;
+constexpr int captionHeight = 32;
 }
 
 Knob::Chip::Chip (juce::Colour chipColour) : colour (chipColour)
@@ -106,12 +106,6 @@ void Knob::resized()
 
 void Knob::paint (juce::Graphics& g)
 {
-    auto caption = getLocalBounds().removeFromBottom (captionHeight);
-    g.setColour (theme::print);
-    g.setFont (theme::label (27.0f));
-    g.drawText (name, caption.removeFromTop (29), juce::Justification::centred);
-    g.setColour (theme::print.withAlpha (0.75f));
-    g.setFont (theme::label (20.0f));
-    g.drawText (chip.getTextFromValue (chip.getValue()), caption, juce::Justification::centredTop);
+    theme::drawCaption (g, getLocalBounds().removeFromBottom (captionHeight), name, chip.getTextFromValue (chip.getValue()), theme::label (26.0f));
 }
 }

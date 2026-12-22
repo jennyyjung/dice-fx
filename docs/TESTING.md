@@ -29,18 +29,30 @@ Already checked automatically: every control changes the sound, and sweeping it 
 
 Play the same loop through each one. Score it 1 to 5 and say **keep, change or drop**. One word on why is enough: dull, harsh, muddy, too loud, too busy, lovely.
 
-| Preset | Dry/Wet | Time | Pitch | Feedback | Drive | Reverb | Drums | Vocal | Pad | Keep, change or drop |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Low Tide | 53% | 1 bar | -7 | 19% | 11% | 47% | | | | Keep (was Random 02) |
-| Glass Swell | 43% | 1/2 | +12 | 26% | 12% | 59% | | | | Keep (was Random 05) |
-| Flicker Cloud | 40% | 1/16 | +5 | 75% | 0% | 78% | | | | Keep (was Random 07) |
-| Soft Rewind | 45% | 1/4 | 0 | 8% | 0% | 42% | | | | Keep (was Random 09) |
-| Slow Bloom | 50% | 1 bar | 0 | 35% | 0% | 70% | | | |  |
-| Halo | 45% | 1 bar | +12 | 45% | 0% | 80% | | | |  |
-| Undertow | 55% | 1/2 | -12 | 40% | 20% | 60% | | | |  |
-| Fifth Light | 45% | 1/2 | +7 | 50% | 0% | 75% | | | |  |
-| Tape Drift | 60% | 1 bar | -5 | 30% | 35% | 50% | | | |  |
-| Full Reverse | 100% | 1/2 | 0 | 0% | 0% | 15% | | | |  |
+| Preset | Dry/Wet | Time | Pitch | Feedback | Drive | Reverb | Patterns | Drums | Vocal | Pad | Keep, change or drop |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Low Tide | 53% | 1 bar | -7 | 19% | 11% | 47% | None | | | | Keep (was Random 02) |
+| Glass Swell | 43% | 1/2 | +12 | 26% | 12% | 59% | None | | | | Keep (was Random 05) |
+| Flicker Cloud | 40% | 1/16 | +5 | 75% | 0% | 78% | None | | | | Keep (was Random 07) |
+| Soft Rewind | 45% | 1/4 | 0 | 8% | 0% | 42% | None | | | | Keep (was Random 09) |
+| Slow Bloom | 62% | 1 bar | 0 | 30% | 0% | 70% | Dry/Wet: Rise | | | |  |
+| Halo | 48% | 1 bar | +12 | 35% | 0% | 78% | Dry/Wet: Ripple, Reverb: Wave | | | |  |
+| Undertow | 58% | 1/2 | -12 | 35% | 12% | 55% | Dry/Wet: Pump | | | |  |
+| Fifth Light | 45% | 1/2 | +7 | 40% | 0% | 70% | Pitch: Tresillo | | | |  |
+| Tape Drift | 52% | 1 bar | -5 | 25% | 12% | 50% | Pitch: Wave, Drive: Rise | | | |  |
+| Loaded Dice | 55% | 1/4 | 0 | 30% | 10% | 50% | Dry/Wet: Tresillo, Time: Fall, Reverb: Pluck | | | |  |
+
+### Patterns
+
+Already checked automatically: every pattern changes the sound on every module, without clicks.
+
+| Try this | Good | Notes |
+|---|---|---|
+| On a pad, set Dry/Wet to 60% and go through its patterns | The effect moves in rhythm, on the beat | |
+| Set Pitch to +7 and choose Tresillo, then Wave | The pitch jumps, then glides | |
+| Set Time to 1/4 and choose Fall | Slices get shorter through the bar | |
+| Set Reverb to 70% and choose Pulse | The reverb rings on between pulses | |
+| Loop one bar | The pattern starts at the start of the loop | |
 
 ## 4. Reverse reverb: in the rack, or frozen and bounced?
 

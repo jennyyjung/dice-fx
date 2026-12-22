@@ -12,7 +12,7 @@ namespace
 {
 constexpr auto stateVersionKey = "stateVersion";
 constexpr auto editorWidthKey = "editorWidth";
-constexpr int stateVersion = 2;
+constexpr int stateVersion = 3;
 }
 
 PluginProcessor::PluginProcessor()
@@ -22,7 +22,10 @@ PluginProcessor::PluginProcessor()
       parameters (*this, nullptr, "DiceFX", createParameterLayout())
 {
     for (size_t i = 0; i < values.size(); ++i)
-        values[i] = parameters.getRawParameterValue (ParamID::all[i]);
+        values[i] = parameters.getRawParameterValue (ParamID::knobs[i]);
+
+    for (size_t i = 0; i < patternValues.size(); ++i)
+        patternValues[i] = parameters.getRawParameterValue (ParamID::patterns[i]);
 }
 
 void PluginProcessor::prepareToPlay (double sampleRate, int maximumBlockSize)
@@ -33,6 +36,8 @@ void PluginProcessor::prepareToPlay (double sampleRate, int maximumBlockSize)
 Settings PluginProcessor::readSettings() const noexcept
 {
     const auto value = [this] (size_t index) { return values[index]->load (std::memory_order_relaxed); };
+    const auto pattern = [this] (size_t index)
+    { return juce::jlimit (0, static_cast<int> (patterns.size()) - 1, juce::roundToInt (patternValues[index]->load (std::memory_order_relaxed))); };
     const auto division = juce::jlimit (0, static_cast<int> (divisions.size()) - 1, juce::roundToInt (value (1)));
 
     return { .mix = value (0),
@@ -40,7 +45,8 @@ Settings PluginProcessor::readSettings() const noexcept
              .semitones = juce::roundToInt (value (2)),
              .feedback = value (3),
              .drive = value (4),
-             .reverb = value (5) };
+             .reverb = value (5),
+             .patterns = { .mix = pattern (0), .time = pattern (1), .pitch = pattern (2), .feedback = pattern (3), .drive = pattern (4), .reverb = pattern (5) } };
 }
 
 bool PluginProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const

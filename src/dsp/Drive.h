@@ -9,15 +9,15 @@ namespace dicefx
 class Drive
 {
 public:
-    void prepare (double sampleRate, int maxBlockSize);
+    void prepare (int maxBlockSize);
     void clear() noexcept { oversampling.reset(); }
-    void setAmount (float amount) noexcept { smoothed.setTargetValue (amount); }
-    void process (juce::dsp::AudioBlock<float> block) noexcept;
+
+    // Takes one amount per sample.
+    void process (juce::dsp::AudioBlock<float> block, const float* amounts) noexcept;
 
 private:
     static constexpr int stages = 2;
 
     juce::dsp::Oversampling<float> oversampling { 2, stages, juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true };
-    juce::SmoothedValue<float> smoothed;
 };
 }

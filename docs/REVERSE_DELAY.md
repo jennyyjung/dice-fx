@@ -31,6 +31,8 @@ in ─┬─ Reverse + Pitch ─ Repeats ─ Drive ─ Reverb ─┐
 | **Reverb** | Reverb (bottom right) | Blurs the slices into a wash | JUCE's built-in reverb. More also means a bigger room |
 | **Mix** | Dry/Wet (the die) | 0 is your untouched sound, 100 is only the effect | Keeps the level steady across the range |
 
+Each module can also follow a rhythm pattern. [SPEC.md](SPEC.md#patterns) explains what that does.
+
 Saturation and distortion share one knob, because they are the same process at different strengths.
 
 ## Two side effects to know

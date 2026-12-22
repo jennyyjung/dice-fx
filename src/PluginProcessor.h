@@ -34,6 +34,8 @@ public:
     void getStateInformation (juce::MemoryBlock&) override;
     void setStateInformation (const void*, int) override;
 
+    float getBarPosition() const noexcept { return engine.getBarPosition(); }
+
     juce::AudioProcessorValueTreeState parameters;
 
     // Editor width in logical pixels, stored in the state so a reopened window keeps its size.
@@ -42,7 +44,8 @@ public:
 private:
     Settings readSettings() const noexcept;
 
-    std::array<std::atomic<float>*, ParamID::all.size()> values {};
+    std::array<std::atomic<float>*, ParamID::knobs.size()> values {};
+    std::array<std::atomic<float>*, ParamID::patterns.size()> patternValues {};
     ReverseDelay engine;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PluginProcessor)

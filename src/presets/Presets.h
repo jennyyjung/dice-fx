@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../Parameters.h"
+#include "../dsp/Patterns.h"
 
 namespace dicefx
 {
@@ -11,6 +12,7 @@ struct FactoryPreset
     int time; // index into divisions
     int semitones;
     float feedback, drive, reverb;
+    PatternChoice patterns {};
 };
 
 extern const std::array<FactoryPreset, 10> factoryPresets;

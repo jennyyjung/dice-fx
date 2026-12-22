@@ -2,18 +2,24 @@
 
 namespace dicefx
 {
-// The first four were chosen by ear. The other six are new, and lean on long slices for pads and sound design.
+namespace
+{
+// Positions in the patterns list.
+enum { steady, pulse, offbeat, pump, pluck, rise, fall, wave, ripple, stutter, tresillo, clave, stairs, build, broken };
+}
+
+// The first four were chosen by ear and stay as they were. The other six follow their style and add patterns.
 const std::array<FactoryPreset, 10> factoryPresets { {
-    { "Low Tide", 0.53f, 6, -7, 0.19f, 0.11f, 0.47f },      // 1 bar
-    { "Glass Swell", 0.43f, 5, 12, 0.26f, 0.12f, 0.59f },   // 1/2
-    { "Flicker Cloud", 0.40f, 1, 5, 0.75f, 0.00f, 0.78f },  // 1/16
-    { "Soft Rewind", 0.45f, 4, 0, 0.08f, 0.00f, 0.42f },    // 1/4
-    { "Slow Bloom", 0.50f, 6, 0, 0.35f, 0.00f, 0.70f },     // 1 bar
-    { "Halo", 0.45f, 6, 12, 0.45f, 0.00f, 0.80f },          // 1 bar
-    { "Undertow", 0.55f, 5, -12, 0.40f, 0.20f, 0.60f },     // 1/2
-    { "Fifth Light", 0.45f, 5, 7, 0.50f, 0.00f, 0.75f },    // 1/2
-    { "Tape Drift", 0.60f, 6, -5, 0.30f, 0.35f, 0.50f },    // 1 bar
-    { "Full Reverse", 1.00f, 5, 0, 0.00f, 0.00f, 0.15f },   // 1/2
+    { "Low Tide", 0.53f, 6, -7, 0.19f, 0.11f, 0.47f },     // 1 bar
+    { "Glass Swell", 0.43f, 5, 12, 0.26f, 0.12f, 0.59f },  // 1/2
+    { "Flicker Cloud", 0.40f, 1, 5, 0.75f, 0.00f, 0.78f }, // 1/16
+    { "Soft Rewind", 0.45f, 4, 0, 0.08f, 0.00f, 0.42f },   // 1/4
+    { "Slow Bloom", 0.62f, 6, 0, 0.30f, 0.00f, 0.70f, { .mix = rise } },                        // 1 bar
+    { "Halo", 0.48f, 6, 12, 0.35f, 0.00f, 0.78f, { .mix = ripple, .reverb = wave } },           // 1 bar
+    { "Undertow", 0.58f, 5, -12, 0.35f, 0.12f, 0.55f, { .mix = pump } },                        // 1/2
+    { "Fifth Light", 0.45f, 5, 7, 0.40f, 0.00f, 0.70f, { .pitch = tresillo } },                 // 1/2
+    { "Tape Drift", 0.52f, 6, -5, 0.25f, 0.12f, 0.50f, { .pitch = wave, .drive = rise } },      // 1 bar
+    { "Loaded Dice", 0.55f, 4, 0, 0.30f, 0.10f, 0.50f, { .mix = tresillo, .time = fall, .reverb = pluck } }, // 1/4
 } };
 
 namespace presets
@@ -40,6 +46,12 @@ void applyFactory (juce::AudioProcessorValueTreeState& state, const FactoryPrese
     setParameter (state, ParamID::feedback, preset.feedback);
     setParameter (state, ParamID::drive, preset.drive);
     setParameter (state, ParamID::reverb, preset.reverb);
+    setParameter (state, ParamID::mixPattern, static_cast<float> (preset.patterns.mix));
+    setParameter (state, ParamID::timePattern, static_cast<float> (preset.patterns.time));
+    setParameter (state, ParamID::pitchPattern, static_cast<float> (preset.patterns.pitch));
+    setParameter (state, ParamID::feedbackPattern, static_cast<float> (preset.patterns.feedback));
+    setParameter (state, ParamID::drivePattern, static_cast<float> (preset.patterns.drive));
+    setParameter (state, ParamID::reverbPattern, static_cast<float> (preset.patterns.reverb));
     state.state.setProperty (nameProperty, preset.name, nullptr);
 }
 
@@ -59,8 +71,11 @@ bool save (juce::AudioProcessorValueTreeState& state, const juce::File& file)
 {
     juce::XmlElement xml (rootTag);
 
-    for (const auto* id : ParamID::all)
+    for (const auto* id : ParamID::knobs)
         xml.setAttribute (id, static_cast<double> (state.getRawParameterValue (id)->load()));
+
+    for (const auto* id : ParamID::patterns)
+        xml.setAttribute (id, juce::roundToInt (state.getRawParameterValue (id)->load()));
 
     if (! file.getParentDirectory().createDirectory() || ! xml.writeTo (file))
         return false;
@@ -76,12 +91,16 @@ bool load (juce::AudioProcessorValueTreeState& state, const juce::File& file)
     if (xml == nullptr || ! xml->hasTagName (rootTag))
         return false;
 
-    for (const auto* id : ParamID::all)
+    for (const auto* id : ParamID::knobs)
         if (! xml->hasAttribute (id) || ! std::isfinite (xml->getDoubleAttribute (id)))
             return false;
 
-    for (const auto* id : ParamID::all)
+    for (const auto* id : ParamID::knobs)
         setParameter (state, id, static_cast<float> (xml->getDoubleAttribute (id)));
+
+    // Presets saved before patterns existed play steadily.
+    for (const auto* id : ParamID::patterns)
+        setParameter (state, id, static_cast<float> (juce::jlimit (0, static_cast<int> (patterns.size()) - 1, xml->getIntAttribute (id, 0))));
 
     state.state.setProperty (nameProperty, file.getFileNameWithoutExtension(), nullptr);
     return true;

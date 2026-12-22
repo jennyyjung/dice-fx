@@ -13,15 +13,16 @@ public:
     void prepare (double sampleRate, double maxSliceSeconds, double maxSpeed);
     void clear() noexcept;
 
-    // Starts a new slice at the current sample. A change of length or speed only ever takes effect here.
-    void startSlice (double lengthInSamples, double speed) noexcept;
+    // Starts a new slice at the current sample. A change of length or interval only ever takes effect here.
+    void startSlice (double lengthInSamples, double octaves) noexcept;
 
-    std::array<float, 2> process (float left, float right) noexcept;
+    // bend moves the pitch between the original (0) and the slice's own interval (1).
+    std::array<float, 2> process (float left, float right, float bend) noexcept;
 
 private:
     struct Head
     {
-        double age = 0.0, speed = 1.0;
+        double age = 0.0, octaves = 0.0;
         bool active = false;
     };
 

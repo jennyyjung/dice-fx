@@ -1,10 +1,13 @@
 #include "Parameters.h"
 
+#include "dsp/Patterns.h"
+
 namespace dicefx
 {
 namespace
 {
 constexpr int version = 1;
+constexpr int patternVersion = 2; // these arrived later, which Audio Units need to know
 
 std::unique_ptr<juce::RangedAudioParameter> makePercent (const char* id, const juce::String& name, float maximum, float defaultValue)
 {
@@ -42,6 +45,16 @@ std::unique_ptr<juce::RangedAudioParameter> makePitch()
         0,
         juce::AudioParameterIntAttributes().withStringFromValueFunction (toText).withValueFromStringFunction (fromText));
 }
+
+std::unique_ptr<juce::RangedAudioParameter> makePattern (const char* id, const juce::String& name)
+{
+    juce::StringArray names;
+
+    for (const auto& pattern : patterns)
+        names.add (pattern.name);
+
+    return std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { id, patternVersion }, name, names, 0);
+}
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
@@ -51,6 +64,12 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
              makePitch(),
              makePercent (ParamID::feedback, "Feedback", maxFeedback, 0.35f),
              makePercent (ParamID::drive, "Drive", 1.0f, 0.0f),
-             makePercent (ParamID::reverb, "Reverb", 1.0f, 0.2f) };
+             makePercent (ParamID::reverb, "Reverb", 1.0f, 0.2f),
+             makePattern (ParamID::mixPattern, "Dry/Wet pattern"),
+             makePattern (ParamID::timePattern, "Time pattern"),
+             makePattern (ParamID::pitchPattern, "Pitch pattern"),
+             makePattern (ParamID::feedbackPattern, "Feedback pattern"),
+             makePattern (ParamID::drivePattern, "Drive pattern"),
+             makePattern (ParamID::reverbPattern, "Reverb pattern") };
 }
 }

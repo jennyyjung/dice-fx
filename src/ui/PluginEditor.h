@@ -4,6 +4,7 @@
 #include "FeedbackLever.h"
 #include "Knob.h"
 #include "MixDie.h"
+#include "PatternMenu.h"
 #include "Theme.h"
 
 namespace dicefx
@@ -24,7 +25,7 @@ private:
     class Table final : public juce::Component, private juce::Timer
     {
     public:
-        explicit Table (juce::AudioProcessorValueTreeState&);
+        explicit Table (PluginProcessor&);
         void paint (juce::Graphics&) override;
         void resized() override;
 
@@ -39,6 +40,7 @@ private:
         Knob time, pitch, drive, reverb;
         MixDie mix;
         FeedbackLever feedback;
+        PatternMenu mixPattern, timePattern, pitchPattern, feedbackPattern, drivePattern, reverbPattern;
         juce::ComboBox presets;
         juce::TextButton save { "Save current" };
         juce::Array<juce::File> userPresets;
