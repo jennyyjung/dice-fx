@@ -16,6 +16,8 @@ struct Settings
     int semitones = 0;
     float feedback = 0.0f, drive = 0.0f, reverb = 0.0f;
     PatternChoice patterns {};
+    bool backwards = true; // off plays the slices forwards, like a normal delay
+    bool pitchOn = true;   // off returns to the original pitch at once, without waiting for the next slice
 };
 
 // Each control follows its own pattern: the knob sets the peak, and the pattern moves it below that.
@@ -59,6 +61,6 @@ private:
     std::atomic<float> barPosition { 0.0f };
     std::atomic<double> lastSecondsPerQuarter { 0.5 };
     double lastLength = 0.0, lastSlice = 0.0;
-    bool started = false, fresh = true;
+    bool started = false, fresh = true, lastBackwards = true;
 };
 }

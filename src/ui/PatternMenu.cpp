@@ -25,8 +25,9 @@ juce::Path makeCurve (const Pattern& pattern, juce::Rectangle<float> area)
 }
 }
 
-PatternMenu::PatternMenu (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID, std::function<float()> getBarPosition)
-    : barPosition (std::move (getBarPosition))
+PatternMenu::PatternMenu (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID, const juce::String& switchID,
+                          std::function<float()> getBarPosition)
+    : barPosition (std::move (getBarPosition)), moduleOn (*state.getRawParameterValue (switchID))
 {
     setTitle (state.getParameter (parameterID)->getName (32));
 
@@ -39,16 +40,20 @@ PatternMenu::PatternMenu (juce::AudioProcessorValueTreeState& state, const juce:
     }
 
     attachment = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (state, parameterID, *this);
+    showPower();
     startTimerHz (30);
 }
 
+void PatternMenu::showPower() { setAlpha (moduleOn.load (std::memory_order_relaxed) >= 0.5f ? 1.0f : 0.4f); }
+
 juce::Rectangle<float> PatternMenu::curveArea() const
 {
-    return getLocalBounds().toFloat().withTrimmedLeft (80.0f).withTrimmedRight (30.0f).reduced (0.0f, 7.0f);
+    return getLocalBounds().toFloat().withTrimmedLeft (94.0f).withTrimmedRight (static_cast<float> (chevronWidth)).reduced (2.0f, 7.0f);
 }
 
 void PatternMenu::timerCallback()
 {
+    showPower();
     const auto position = barPosition();
 
     if (getSelectedItemIndex() <= 0 || juce::approximatelyEqual (position, shownPosition))

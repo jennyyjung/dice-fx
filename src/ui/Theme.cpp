@@ -1,5 +1,7 @@
 #include "Theme.h"
 
+#include "StepBox.h"
+
 #include <BinaryData.h>
 
 namespace dicefx::theme
@@ -30,6 +32,11 @@ juce::Font label (float height)
 {
     static const auto font = makeFont (BinaryData::BarlowCondensedSemiBold_ttf, BinaryData::BarlowCondensedSemiBold_ttfSize, 16.0f);
     return font.withHeight (height);
+}
+
+juce::Colour tone (juce::Colour colour, bool on)
+{
+    return on ? colour : colour.withSaturation (0.0f).withMultipliedBrightness (0.8f).interpolatedWith (feltEdge, 0.45f);
 }
 
 void drawCaption (juce::Graphics& g, juce::Rectangle<int> area, const juce::String& name, const juce::String& value, juce::Font nameFont)
@@ -67,17 +74,11 @@ void LookAndFeel::drawComboBox (juce::Graphics& g, int width, int height, bool, 
 {
     const auto bounds = juce::Rectangle<int> (width, height).toFloat();
     drawPrintedBox (g, bounds, box.isMouseOver (true) && box.isEnabled());
-
-    const auto arrow = bounds.withLeft (bounds.getRight() - 28.0f).withSizeKeepingCentre (10.0f, 6.0f);
-    juce::Path path;
-    path.addTriangle (arrow.getTopLeft(), arrow.getTopRight(), { arrow.getCentreX(), arrow.getBottom() });
-    g.setColour (print.withMultipliedAlpha (box.isEnabled() ? 1.0f : 0.5f));
-    g.fillPath (path);
 }
 
 void LookAndFeel::positionComboBoxText (juce::ComboBox& box, juce::Label& text)
 {
-    text.setBounds (box.getLocalBounds().withTrimmedLeft (8).withTrimmedRight (32));
+    text.setBounds (box.getLocalBounds().reduced (StepBox::chevronWidth, 0));
     text.setFont (getComboBoxFont (box));
 }
 

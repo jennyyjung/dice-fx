@@ -41,7 +41,7 @@ private:
         MixDie mix;
         FeedbackLever feedback;
         PatternMenu mixPattern, timePattern, pitchPattern, feedbackPattern, drivePattern, reverbPattern;
-        juce::ComboBox presets;
+        StepBox presets;
         juce::TextButton save { "Save current" };
         juce::Array<juce::File> userPresets;
         std::unique_ptr<juce::FileChooser> chooser;

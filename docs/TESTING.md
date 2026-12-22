@@ -4,7 +4,7 @@ For Live 12 on Windows, with a drum loop, a vocal and a pad. Turn Warp on for th
 
 ## 1. Do the controls feel right?
 
-Already checked automatically: all six controls can be grabbed and dragged up and down at three window sizes.
+Already checked automatically: all six controls can be grabbed and dragged at three window sizes, one click switches each module off and on, and the chevrons step through every menu.
 
 | Try this | Good | Notes |
 |---|---|---|
@@ -12,6 +12,8 @@ Already checked automatically: all six controls can be grabbed and dragged up an
 | Double-click each one | Goes back to its default | |
 | Make the window small, then large | Still easy to grab and read | |
 | Click the presets menu and Save current | Both respond on the first click | |
+| Click each power button, then click each knob without dragging | The module turns grey, then back | |
+| Click ‹ and › on the presets and patterns, then click the middle of the menu | The chevrons step, the middle opens the list | |
 
 ## 2. Do the controls work while playing?
 
@@ -20,6 +22,7 @@ Already checked automatically: every control changes the sound, and sweeping it 
 | Try this | Good | Notes |
 |---|---|---|
 | Turn each control while the loop plays | You hear it change, with no clicks. **Time and Pitch wait for the next slice**, which is normal | |
+| Switch each module off and on while the loop plays | You hear it leave and return, with no clicks. With Time off, the delay plays forwards | |
 | Record a knob move as automation, then play it back | The knob moves on screen and sounds the same | |
 | Loop two bars, then jump around the song | Slices stay on the beat | |
 | Stop the song | The repeats and reverb fade out | |
@@ -31,16 +34,8 @@ Play the same loop through each one. Score it 1 to 5 and say **keep, change or d
 
 | Preset | Dry/Wet | Time | Pitch | Feedback | Drive | Reverb | Patterns | Drums | Vocal | Pad | Keep, change or drop |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Low Tide | 53% | 1 bar | -7 | 19% | 11% | 47% | None | | | | Keep (was Random 02) |
-| Glass Swell | 43% | 1/2 | +12 | 26% | 12% | 59% | None | | | | Keep (was Random 05) |
-| Flicker Cloud | 40% | 1/16 | +5 | 75% | 0% | 78% | None | | | | Keep (was Random 07) |
-| Soft Rewind | 45% | 1/4 | 0 | 8% | 0% | 42% | None | | | | Keep (was Random 09) |
-| Slow Bloom | 62% | 1 bar | 0 | 30% | 0% | 70% | Dry/Wet: Rise | | | |  |
-| Halo | 48% | 1 bar | +12 | 35% | 0% | 78% | Dry/Wet: Ripple, Reverb: Wave | | | |  |
-| Undertow | 58% | 1/2 | -12 | 35% | 12% | 55% | Dry/Wet: Pump | | | |  |
-| Fifth Light | 45% | 1/2 | +7 | 40% | 0% | 70% | Pitch: Tresillo | | | |  |
-| Tape Drift | 52% | 1 bar | -5 | 25% | 12% | 50% | Pitch: Wave, Drive: Rise | | | |  |
-| Loaded Dice | 55% | 1/4 | 0 | 30% | 10% | 50% | Dry/Wet: Tresillo, Time: Fall, Reverb: Pluck | | | |  |
+| Halo | 48% | 1 bar | +12 | 35% | 0% | 78% | Dry/Wet: Ripple, Reverb: Wave | | | | Keep, for drum loops |
+| Undertow | 58% | 1/2 | -12 | 35% | 12% | 55% | Dry/Wet: Pump | | | | Keep, for pads |
 
 ### Patterns
 
@@ -60,7 +55,7 @@ There are two separate questions here.
 
 ### Does freezing or bouncing change the sound?
 
-It shouldn't. The engine gives the same result at different buffer sizes for all ten presets. To confirm it in Live:
+It shouldn't. The engine gives the same result at different buffer sizes for both presets. To confirm it in Live:
 
 1. Put a sample on an audio track in Arrangement View, starting on a bar line. Put Dice FX on the track, in an Audio Effect Rack if you like.
 2. Select the clip and press **Ctrl+B** (Bounce to New Track). Live renders the clip with its effects to a new track and mutes the original.

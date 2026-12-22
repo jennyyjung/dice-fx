@@ -21,6 +21,9 @@ inline const juce::Colour chipPurple { 0xff7a45b8 };
 juce::Font display (float height);
 juce::Font label (float height);
 
+// A colour, or its grey version while a module is off.
+juce::Colour tone (juce::Colour, bool on);
+
 // A name with its value next to it, centred as a pair.
 void drawCaption (juce::Graphics&, juce::Rectangle<int>, const juce::String& name, const juce::String& value, juce::Font nameFont);
 

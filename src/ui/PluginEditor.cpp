@@ -13,18 +13,18 @@ constexpr int firstUserId = 1000;
 
 PluginEditor::Table::Table (PluginProcessor& processor)
     : state (processor.parameters),
-      time (state, ParamID::time, theme::chipBlue),
-      pitch (state, ParamID::pitch, theme::chipOrange),
-      drive (state, ParamID::drive, theme::chipBlack),
-      reverb (state, ParamID::reverb, theme::chipPurple),
-      mix (state, ParamID::mix),
-      feedback (state, ParamID::feedback),
-      mixPattern (state, ParamID::mixPattern, [&processor] { return processor.getBarPosition(); }),
-      timePattern (state, ParamID::timePattern, [&processor] { return processor.getBarPosition(); }),
-      pitchPattern (state, ParamID::pitchPattern, [&processor] { return processor.getBarPosition(); }),
-      feedbackPattern (state, ParamID::feedbackPattern, [&processor] { return processor.getBarPosition(); }),
-      drivePattern (state, ParamID::drivePattern, [&processor] { return processor.getBarPosition(); }),
-      reverbPattern (state, ParamID::reverbPattern, [&processor] { return processor.getBarPosition(); })
+      time (state, ParamID::time, ParamID::timeOn, theme::chipBlue, "Forwards"),
+      pitch (state, ParamID::pitch, ParamID::pitchOn, theme::chipOrange),
+      drive (state, ParamID::drive, ParamID::driveOn, theme::chipBlack),
+      reverb (state, ParamID::reverb, ParamID::reverbOn, theme::chipPurple),
+      mix (state, ParamID::mix, ParamID::mixOn),
+      feedback (state, ParamID::feedback, ParamID::feedbackOn),
+      mixPattern (state, ParamID::mixPattern, ParamID::mixOn, [&processor] { return processor.getBarPosition(); }),
+      timePattern (state, ParamID::timePattern, ParamID::timeOn, [&processor] { return processor.getBarPosition(); }),
+      pitchPattern (state, ParamID::pitchPattern, ParamID::pitchOn, [&processor] { return processor.getBarPosition(); }),
+      feedbackPattern (state, ParamID::feedbackPattern, ParamID::feedbackOn, [&processor] { return processor.getBarPosition(); }),
+      drivePattern (state, ParamID::drivePattern, ParamID::driveOn, [&processor] { return processor.getBarPosition(); }),
+      reverbPattern (state, ParamID::reverbPattern, ParamID::reverbOn, [&processor] { return processor.getBarPosition(); })
 {
     presets.setTextWhenNothingSelected ("Presets");
     presets.setTitle ("Presets");
@@ -139,7 +139,7 @@ void PluginEditor::Table::resized()
 
     mix.setBounds (middle - 150, 82, 300, 284);
     mixPattern.setBounds (middle - width / 2, 368, width, menuHeight);
-    feedback.setBounds (middle - 200, 418, 400, 44);
+    feedback.setBounds (middle - 224, 418, 426, 44);
     feedbackPattern.setBounds (middle - width / 2, 470, width, menuHeight);
 }
 

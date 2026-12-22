@@ -109,7 +109,7 @@ void ReverseDelay::process (juce::AudioBuffer<float>& buffer, const Settings& se
         feedback.pattern.snapTo (shapeAt (settings.patterns.feedback, bar));
         drive.pattern.snapTo (shapeAt (settings.patterns.drive, bar));
         reverb.pattern.snapTo (shapeAt (settings.patterns.reverb, bar));
-        bend.snapTo (shapeAt (settings.patterns.pitch, bar));
+        bend.snapTo (settings.pitchOn ? shapeAt (settings.patterns.pitch, bar) : 0.0f);
         fresh = false;
     }
 
@@ -166,14 +166,16 @@ void ReverseDelay::processChunk (float* const* channels, int numChannels, int nu
     for (int i = 0; i < numSamples; ++i)
     {
         const auto bar = clock.getBar();
-        const auto length = shorten (fullLength, shapeAt (choice.time, bar));
+        const auto length = settings.backwards ? shorten (fullLength, shapeAt (choice.time, bar)) : fullLength;
 
         // Slices start on the host's own grid, so they stay on the beat whatever the buffer size.
         const auto slice = std::floor (clock.getQuarter() / length + 1.0e-6);
 
-        if (! started || ! juce::exactlyEqual (slice, lastSlice) || ! juce::exactlyEqual (length, lastLength))
+        if (! started || ! juce::exactlyEqual (slice, lastSlice) || ! juce::exactlyEqual (length, lastLength)
+            || settings.backwards != lastBackwards)
         {
-            reverser.startSlice (length * samplesPerQuarter, octaves);
+            reverser.startSlice (length * samplesPerQuarter, octaves, settings.backwards);
+            lastBackwards = settings.backwards;
             started = true;
             lastSlice = slice;
             lastLength = length;
@@ -181,7 +183,7 @@ void ReverseDelay::processChunk (float* const* channels, int numChannels, int nu
 
         const auto left = clean (channels[0][i]);
         const auto right = numChannels > 1 ? clean (channels[1][i]) : left;
-        const auto reversed = reverser.process (left, right, bend.next (shapeAt (choice.pitch, bar)));
+        const auto reversed = reverser.process (left, right, bend.next (settings.pitchOn ? shapeAt (choice.pitch, bar) : 0.0f));
         const auto output = repeats.process (reversed, feedback.knob.getNextValue() * feedback.pattern.next (shapeAt (choice.feedback, bar)));
         wetLeft[i] = output[0];
         wetRight[i] = output[1];

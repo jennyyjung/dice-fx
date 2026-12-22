@@ -25,8 +25,17 @@ bool Knob::Chip::hitTest (int x, int y)
     return centre.getDistanceFrom ({ static_cast<float> (x), static_cast<float> (y) }) <= static_cast<float> (getHeight()) * 0.5f;
 }
 
+void Knob::Chip::mouseUp (const juce::MouseEvent& event)
+{
+    Slider::mouseUp (event);
+
+    if (event.mods.isLeftButtonDown() && ! event.mouseWasDraggedSinceMouseDown())
+        onClick();
+}
+
 void Knob::Chip::paint (juce::Graphics& g)
 {
+    const auto brass = theme::tone (theme::brass, on), ivory = theme::tone (theme::ivory, on), body = theme::tone (colour, on);
     const auto position = static_cast<float> (valueToProportionOfLength (getValue()));
     const auto angle = juce::jmap (position, startAngle, endAngle);
     const auto origin = getMinimum() < 0.0 ? 0.0f : startAngle;
@@ -45,14 +54,14 @@ void Knob::Chip::paint (juce::Graphics& g)
 
     if (! juce::approximatelyEqual (origin, angle))
     {
-        g.setColour (theme::brass);
+        g.setColour (brass);
         g.strokePath (value, stroke);
     }
 
     const auto chipRadius = outer - 11.0f;
     g.setColour (juce::Colours::black.withAlpha (0.35f));
     g.fillEllipse (ring (chipRadius).translated (0.0f, 4.0f));
-    g.setColour (isMouseOverOrDragging() ? colour.brighter (0.15f) : colour);
+    g.setColour (isMouseOverOrDragging() ? body.brighter (0.15f) : body);
     g.fillEllipse (ring (chipRadius));
 
     constexpr int numStripes = 8;
@@ -63,19 +72,19 @@ void Knob::Chip::paint (juce::Graphics& g)
         const auto stripe = angle + static_cast<float> (i) * juce::MathConstants<float>::twoPi / static_cast<float> (numStripes);
         juce::Path wedge;
         wedge.addPieSegment (ring (chipRadius), stripe - stripeHalfWidth, stripe + stripeHalfWidth, 0.78f);
-        g.setColour (i == 0 ? theme::brass : theme::ivory);
+        g.setColour (i == 0 ? brass : ivory);
         g.fillPath (wedge);
     }
 
     const auto faceRadius = chipRadius * 0.7f;
-    g.setColour (colour.darker (0.35f));
+    g.setColour (body.darker (0.35f));
     g.fillEllipse (ring (faceRadius));
-    g.setColour (theme::ivory.withAlpha (0.55f));
+    g.setColour (ivory.withAlpha (0.55f));
     g.drawEllipse (ring (faceRadius - 3.0f), 1.5f);
 
     const auto tip = centre.getPointOnCircumference (faceRadius - 8.0f, angle);
     const auto tail = centre.getPointOnCircumference (faceRadius * 0.3f, angle);
-    g.setColour (theme::ivory);
+    g.setColour (ivory);
     g.drawLine ({ tail, tip }, 4.5f);
 
     if (hasKeyboardFocus (true))
@@ -85,27 +94,45 @@ void Knob::Chip::paint (juce::Graphics& g)
     }
 }
 
-Knob::Knob (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID, juce::Colour chipColour)
+Knob::Knob (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID, const juce::String& switchID, juce::Colour chipColour,
+            const juce::String& textWhenOff)
     : name (state.getParameter (parameterID)->getName (32)),
+      offText (textWhenOff),
       chip (chipColour),
-      attachment (state, parameterID, chip)
+      attachment (state, parameterID, chip),
+      power (state, switchID, [this] { showPower(); })
 {
     chip.setTitle (name);
     const auto* parameter = state.getParameter (parameterID);
     chip.setDoubleClickReturnValue (true, static_cast<double> (parameter->convertFrom0to1 (parameter->getDefaultValue())));
     chip.onValueChange = [this] { repaint(); };
+    chip.onClick = [this] { power.flip(); };
     addAndMakeVisible (chip);
+    addAndMakeVisible (power);
+    showPower();
+}
+
+void Knob::showPower()
+{
+    chip.on = power.isOn();
+    repaint();
+}
+
+void Knob::mouseUp (const juce::MouseEvent& event)
+{
+    if (event.mods.isLeftButtonDown() && ! event.mouseWasDraggedSinceMouseDown())
+        power.flip();
 }
 
 void Knob::resized()
 {
     auto area = getLocalBounds();
-    area.removeFromBottom (captionHeight);
+    power.setBounds (area.removeFromBottom (captionHeight).removeFromLeft (captionHeight));
     chip.setBounds (area.withSizeKeepingCentre (area.getHeight(), area.getHeight()));
 }
 
 void Knob::paint (juce::Graphics& g)
 {
-    theme::drawCaption (g, getLocalBounds().removeFromBottom (captionHeight), name, chip.getTextFromValue (chip.getValue()), theme::label (26.0f));
+    theme::drawCaption (g, getLocalBounds().removeFromBottom (captionHeight).withTrimmedLeft (captionHeight), name, power.isOn() ? chip.getTextFromValue (chip.getValue()) : offText, theme::label (26.0f));
 }
 }

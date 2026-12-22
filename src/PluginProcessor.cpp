@@ -12,7 +12,7 @@ namespace
 {
 constexpr auto stateVersionKey = "stateVersion";
 constexpr auto editorWidthKey = "editorWidth";
-constexpr int stateVersion = 3;
+constexpr int stateVersion = 4;
 }
 
 PluginProcessor::PluginProcessor()
@@ -26,6 +26,9 @@ PluginProcessor::PluginProcessor()
 
     for (size_t i = 0; i < patternValues.size(); ++i)
         patternValues[i] = parameters.getRawParameterValue (ParamID::patterns[i]);
+
+    for (size_t i = 0; i < switchValues.size(); ++i)
+        switchValues[i] = parameters.getRawParameterValue (ParamID::switches[i]);
 }
 
 void PluginProcessor::prepareToPlay (double sampleRate, int maximumBlockSize)
@@ -38,15 +41,18 @@ Settings PluginProcessor::readSettings() const noexcept
     const auto value = [this] (size_t index) { return values[index]->load (std::memory_order_relaxed); };
     const auto pattern = [this] (size_t index)
     { return juce::jlimit (0, static_cast<int> (patterns.size()) - 1, juce::roundToInt (patternValues[index]->load (std::memory_order_relaxed))); };
+    const auto on = [this] (size_t index) { return switchValues[index]->load (std::memory_order_relaxed) >= 0.5f; };
     const auto division = juce::jlimit (0, static_cast<int> (divisions.size()) - 1, juce::roundToInt (value (1)));
 
-    return { .mix = value (0),
+    return { .mix = on (0) ? value (0) : 0.0f,
              .quarterNotes = divisions[static_cast<size_t> (division)].quarterNotes,
              .semitones = juce::roundToInt (value (2)),
-             .feedback = value (3),
-             .drive = value (4),
-             .reverb = value (5),
-             .patterns = { .mix = pattern (0), .time = pattern (1), .pitch = pattern (2), .feedback = pattern (3), .drive = pattern (4), .reverb = pattern (5) } };
+             .feedback = on (3) ? value (3) : 0.0f,
+             .drive = on (4) ? value (4) : 0.0f,
+             .reverb = on (5) ? value (5) : 0.0f,
+             .patterns = { .mix = pattern (0), .time = pattern (1), .pitch = pattern (2), .feedback = pattern (3), .drive = pattern (4), .reverb = pattern (5) },
+             .backwards = on (1),
+             .pitchOn = on (2) };
 }
 
 bool PluginProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const

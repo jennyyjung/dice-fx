@@ -46,6 +46,7 @@ private:
 
     std::array<std::atomic<float>*, ParamID::knobs.size()> values {};
     std::array<std::atomic<float>*, ParamID::patterns.size()> patternValues {};
+    std::array<std::atomic<float>*, ParamID::switches.size()> switchValues {};
     ReverseDelay engine;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PluginProcessor)
