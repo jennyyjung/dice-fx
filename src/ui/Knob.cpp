@@ -29,6 +29,7 @@ void Knob::Chip::paint (juce::Graphics& g)
 {
     const auto position = static_cast<float> (valueToProportionOfLength (getValue()));
     const auto angle = juce::jmap (position, startAngle, endAngle);
+    const auto origin = getMinimum() < 0.0 ? 0.0f : startAngle;
     const auto bounds = getLocalBounds().toFloat();
     const auto centre = bounds.getCentre();
     const auto outer = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f - 2.0f;
@@ -37,12 +38,12 @@ void Knob::Chip::paint (juce::Graphics& g)
 
     juce::Path track, value;
     track.addCentredArc (centre.x, centre.y, outer - 2.0f, outer - 2.0f, 0.0f, startAngle, endAngle, true);
-    value.addCentredArc (centre.x, centre.y, outer - 2.0f, outer - 2.0f, 0.0f, startAngle, angle, true);
+    value.addCentredArc (centre.x, centre.y, outer - 2.0f, outer - 2.0f, 0.0f, juce::jmin (origin, angle), juce::jmax (origin, angle), true);
     const juce::PathStrokeType stroke (4.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded);
     g.setColour (theme::feltEdge);
     g.strokePath (track, stroke);
 
-    if (position > 0.0f)
+    if (! juce::approximatelyEqual (origin, angle))
     {
         g.setColour (theme::brass);
         g.strokePath (value, stroke);
@@ -90,7 +91,8 @@ Knob::Knob (juce::AudioProcessorValueTreeState& state, const juce::String& param
       attachment (state, parameterID, chip)
 {
     chip.setTitle (name);
-    chip.setDoubleClickReturnValue (true, 0.0);
+    const auto* parameter = state.getParameter (parameterID);
+    chip.setDoubleClickReturnValue (true, static_cast<double> (parameter->convertFrom0to1 (parameter->getDefaultValue())));
     chip.onValueChange = [this] { repaint(); };
     addAndMakeVisible (chip);
 }

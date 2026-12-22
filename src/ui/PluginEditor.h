@@ -1,10 +1,10 @@
 #pragma once
 
 #include "../PluginProcessor.h"
-#include "Die.h"
+#include "FeedbackLever.h"
 #include "Knob.h"
+#include "MixDie.h"
 #include "Theme.h"
-#include "WeirdLever.h"
 
 namespace dicefx
 {
@@ -21,7 +21,7 @@ public:
 
 private:
     // Everything is laid out once at the design size, then scaled as a whole.
-    class Table final : public juce::Component
+    class Table final : public juce::Component, private juce::Timer
     {
     public:
         explicit Table (juce::AudioProcessorValueTreeState&);
@@ -29,11 +29,21 @@ private:
         void resized() override;
 
     private:
-        Knob stutter, filter, grit, space;
-        Die die;
-        WeirdLever lever;
+        void timerCallback() override { showPresetName(); }
+        void showPresetName();
+        void fillPresetList();
+        void choosePreset();
+        void savePreset();
+
+        juce::AudioProcessorValueTreeState& state;
+        Knob time, pitch, drive, reverb;
+        MixDie mix;
+        FeedbackLever feedback;
         juce::ComboBox presets;
         juce::TextButton save { "Save current" };
+        juce::Array<juce::File> userPresets;
+        std::unique_ptr<juce::FileChooser> chooser;
+        juce::ScopedMessageBox message;
     };
 
     PluginProcessor& owner;

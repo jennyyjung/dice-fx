@@ -1,13 +1,17 @@
-#include "Die.h"
+#include "MixDie.h"
 
 #include "Theme.h"
 
+#include <array>
 #include <vector>
 
 namespace dicefx
 {
 namespace
 {
+constexpr float startAngle = -0.75f * juce::MathConstants<float>::pi;
+constexpr float endAngle = 0.75f * juce::MathConstants<float>::pi;
+constexpr int captionHeight = 56;
 constexpr float cos30 = 0.8660254f;
 
 struct Cube
@@ -47,13 +51,9 @@ std::vector<juce::Point<float>> pipPositions (int value)
 
     return pips;
 }
-}
 
-Die::Die() : juce::Button ("Roll") { setTitle ("Roll the die"); }
-
-juce::Path Die::silhouette() const
+juce::Path makeSilhouette (const Cube& cube)
 {
-    const Cube cube (getLocalBounds().toFloat().reduced (10.0f));
     juce::Path path;
     path.startNewSubPath (cube.at (-1, -1, 0));
 
@@ -64,16 +64,10 @@ juce::Path Die::silhouette() const
     return path.createPathWithRoundedCorners (cube.edge * 0.14f);
 }
 
-bool Die::hitTest (int x, int y) { return silhouette().contains (static_cast<float> (x), static_cast<float> (y)); }
-
-void Die::paintButton (juce::Graphics& g, bool highlighted, bool down)
+void drawDie (juce::Graphics& g, const Cube& cube, const std::array<int, 3>& faces, juce::Colour base)
 {
-    const Cube cube (getLocalBounds().toFloat().reduced (10.0f));
-    const auto outline = silhouette();
-
-    juce::DropShadow (juce::Colours::black.withAlpha (0.45f), 22, { 0, 10 }).drawForPath (g, outline);
-
-    const auto base = theme::dieRed.brighter (highlighted && isEnabled() && ! down ? 0.12f : 0.0f);
+    const auto outline = makeSilhouette (cube);
+    juce::DropShadow (juce::Colours::black.withAlpha (0.45f), 18, { 0, 8 }).drawForPath (g, outline);
     const std::array shades { base.brighter (0.22f), base, theme::dieDark };
 
     {
@@ -109,11 +103,78 @@ void Die::paintButton (juce::Graphics& g, bool highlighted, bool down)
         g.setColour (theme::ivory.withMultipliedBrightness (i == 2 ? 0.88f : 1.0f));
         g.fillPath (pips);
     }
+}
+}
+
+MixDie::DieSlider::DieSlider()
+{
+    setSliderStyle (RotaryHorizontalVerticalDrag);
+    setTextBoxStyle (NoTextBox, true, 0, 0);
+    setMouseDragSensitivity (260);
+}
+
+bool MixDie::DieSlider::hitTest (int x, int y)
+{
+    const auto centre = getLocalBounds().toFloat().getCentre();
+    return centre.getDistanceFrom ({ static_cast<float> (x), static_cast<float> (y) }) <= static_cast<float> (getHeight()) * 0.5f;
+}
+
+void MixDie::DieSlider::paint (juce::Graphics& g)
+{
+    const auto position = static_cast<float> (valueToProportionOfLength (getValue()));
+    const auto bounds = getLocalBounds().toFloat();
+    const auto centre = bounds.getCentre();
+    const auto radius = bounds.getHeight() * 0.5f - 6.0f;
+
+    const juce::PathStrokeType stroke (8.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded);
+    juce::Path track, value;
+    track.addCentredArc (centre.x, centre.y, radius, radius, 0.0f, startAngle, endAngle, true);
+    value.addCentredArc (centre.x, centre.y, radius, radius, 0.0f, startAngle, juce::jmap (position, startAngle, endAngle), true);
+    g.setColour (theme::feltEdge);
+    g.strokePath (track, stroke);
+
+    if (position > 0.0f)
+    {
+        g.setColour (theme::brass);
+        g.strokePath (value, stroke);
+    }
+
+    const auto top = 1 + juce::jmin (5, static_cast<int> (position * 6.0f));
+    // Opposite faces of a real die add up to seven, so no visible pair may.
+    constexpr std::array<std::array<int, 2>, 6> sides { { { 2, 3 }, { 3, 1 }, { 6, 2 }, { 5, 1 }, { 1, 3 }, { 4, 5 } } };
+    const auto [leftFace, rightFace] = sides[static_cast<size_t> (top - 1)];
+    drawDie (g, Cube (bounds.reduced (34.0f)), { top, leftFace, rightFace }, theme::dieRed.brighter (isMouseOverOrDragging() ? 0.12f : 0.0f));
 
     if (hasKeyboardFocus (true))
     {
         g.setColour (theme::ivory);
-        g.strokePath (outline, juce::PathStrokeType (2.0f));
+        g.drawEllipse (juce::Rectangle<float> (radius * 2.0f - 14.0f, radius * 2.0f - 14.0f).withCentre (centre), 1.5f);
     }
+}
+
+MixDie::MixDie (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID)
+    : name (state.getParameter (parameterID)->getName (32)), attachment (state, parameterID, die)
+{
+    die.setTitle (name);
+    die.setDoubleClickReturnValue (true, static_cast<double> (state.getParameter (parameterID)->getDefaultValue()));
+    die.onValueChange = [this] { repaint(); };
+    addAndMakeVisible (die);
+}
+
+void MixDie::resized()
+{
+    auto area = getLocalBounds();
+    area.removeFromBottom (captionHeight);
+    die.setBounds (area.withSizeKeepingCentre (area.getHeight(), area.getHeight()));
+}
+
+void MixDie::paint (juce::Graphics& g)
+{
+    auto caption = getLocalBounds().removeFromBottom (captionHeight);
+    g.setColour (theme::print);
+    g.setFont (theme::display (24.0f));
+    g.drawText (name, caption.removeFromTop (30), juce::Justification::centred);
+    g.setFont (theme::label (24.0f));
+    g.drawText (die.getTextFromValue (die.getValue()), caption, juce::Justification::centredTop);
 }
 }

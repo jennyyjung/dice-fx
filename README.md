@@ -1,9 +1,10 @@
 # Dice FX
 
-A playful multi-effect for Ableton Live: load it, roll the dice, keep the happy accidents.
+A playful reverse delay for Ableton Live: load it, pick a preset, turn the die.
 
-**Status:** milestone 1 of 4. Audio passes through unchanged. The knobs and lever move and can be automated; the die and presets come later.
+**Status:** the reverse delay works. The ten presets are random placeholders that still need tuning by ear.
 
+- [What makes up a reverse delay](docs/REVERSE_DELAY.md)
 - [Spec](docs/SPEC.md)
 - [Build plan](docs/BUILD_PLAN.md)
 - [Safety review](docs/SAFETY_REVIEW.md)

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Parameters.h"
+#include "dsp/ReverseDelay.h"
 
 namespace dicefx
 {
@@ -22,7 +23,7 @@ public:
     const juce::String getName() const override { return "Dice FX"; }
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
-    double getTailLengthSeconds() const override { return 0.0; }
+    double getTailLengthSeconds() const override { return 20.0; }
 
     int getNumPrograms() override { return 1; }
     int getCurrentProgram() override { return 0; }
@@ -39,6 +40,11 @@ public:
     std::atomic<int> editorWidth { 960 };
 
 private:
+    Settings readSettings() const noexcept;
+
+    std::array<std::atomic<float>*, ParamID::all.size()> values {};
+    ReverseDelay engine;
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PluginProcessor)
 };
 }

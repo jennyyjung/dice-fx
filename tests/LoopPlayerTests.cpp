@@ -26,6 +26,7 @@ TEST_CASE ("a file loops without a gap")
     }
 
     dicefx::PluginProcessor processor;
+    processor.parameters.getParameter (dicefx::ParamID::mix)->setValueNotifyingHost (0.0f);
     dicefx::LoopPlayer player (processor, nullptr);
     player.prepareToPlay (512, rate);
     REQUIRE (player.load (temp.getFile()));

@@ -7,6 +7,7 @@ FetchContent_MakeAvailable(Catch2)
 add_executable(DiceFXTests
     AllocationDetector.cpp
     EditorTests.cpp
+    EngineTests.cpp
     LoopPlayerTests.cpp
     Main.cpp
     ProcessorTests.cpp

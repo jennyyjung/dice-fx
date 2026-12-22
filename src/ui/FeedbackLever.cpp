@@ -1,17 +1,17 @@
-#include "WeirdLever.h"
+#include "FeedbackLever.h"
 
 #include "Theme.h"
 
 namespace dicefx
 {
-WeirdLever::Track::Track()
+FeedbackLever::Track::Track()
 {
     setSliderStyle (LinearHorizontal);
     setTextBoxStyle (NoTextBox, true, 0, 0);
     setLookAndFeel (&look);
 }
 
-void WeirdLever::Track::paint (juce::Graphics& g)
+void FeedbackLever::Track::paint (juce::Graphics& g)
 {
     const auto bounds = getLocalBounds().toFloat();
     const auto inset = static_cast<float> (thumbInset);
@@ -20,7 +20,7 @@ void WeirdLever::Track::paint (juce::Graphics& g)
     const auto right = bounds.getRight() - inset;
     const auto x = juce::jmap (static_cast<float> (valueToProportionOfLength (getValue())), left, right);
 
-    // The slot widens towards WEIRD, like the range of a roll does.
+    // The slot widens as the repeats build up.
     juce::Path slot;
     slot.startNewSubPath (left, y - 2.0f);
     slot.lineTo (right, y - 9.0f);
@@ -54,20 +54,23 @@ void WeirdLever::Track::paint (juce::Graphics& g)
     }
 }
 
-WeirdLever::WeirdLever (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID)
-    : attachment (state, parameterID, track)
+FeedbackLever::FeedbackLever (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID)
+    : name (state.getParameter (parameterID)->getName (32)), attachment (state, parameterID, track)
 {
-    track.setTitle (state.getParameter (parameterID)->getName (32));
+    track.setTitle (name);
+    track.onValueChange = [this] { repaint(); };
     addAndMakeVisible (track);
 }
 
-void WeirdLever::resized() { track.setBounds (getLocalBounds().reduced (78, 0)); }
+void FeedbackLever::resized() { track.setBounds (getLocalBounds().withTrimmedLeft (92).withTrimmedRight (52)); }
 
-void WeirdLever::paint (juce::Graphics& g)
+void FeedbackLever::paint (juce::Graphics& g)
 {
     g.setColour (theme::print);
-    g.setFont (theme::display (19.0f));
-    g.drawText ("SAFE", getLocalBounds().removeFromLeft (74), juce::Justification::centredRight);
-    g.drawText ("WEIRD", getLocalBounds().removeFromRight (74), juce::Justification::centredLeft);
+    g.setFont (theme::label (27.0f));
+    g.drawText (name, getLocalBounds().removeFromLeft (88), juce::Justification::centredRight);
+    g.setColour (theme::print.withAlpha (0.75f));
+    g.setFont (theme::label (20.0f));
+    g.drawText (track.getTextFromValue (track.getValue()), getLocalBounds().removeFromRight (48), juce::Justification::centredLeft);
 }
 }
