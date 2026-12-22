@@ -267,3 +267,22 @@ TEST_CASE ("your own presets save, load, and survive a damaged file")
     CHECK_FALSE (presets::load (second.parameters, temp.getFile()));
     CHECK (std::abs (second.parameters.getRawParameterValue (ParamID::mix)->load() - factoryPresets[4].mix) < 1.0e-4f);
 }
+
+TEST_CASE ("freezing gives the same result as playing live")
+{
+    const auto preset = GENERATE (0, 1, 2, 3, 4, 5, 6, 7, 8, 9);
+    const auto& values = factoryPresets[static_cast<size_t> (preset)];
+    const Settings settings { .mix = values.mix, .quarterNotes = divisions[static_cast<size_t> (values.time)].quarterNotes,
+                              .semitones = values.semitones, .feedback = values.feedback, .drive = values.drive, .reverb = values.reverb };
+
+    // Hosts often render offline with a different buffer size than they play with.
+    const auto live = render (settings, 48000.0, 480, 4.0, noise (0.3f));
+    const auto frozen = render (settings, 48000.0, 1024, 4.0, noise (0.3f));
+
+    auto worst = 0.0f;
+    for (int i = 0; i < live.getNumSamples(); ++i)
+        worst = juce::jmax (worst, std::abs (live.getSample (0, i) - frozen.getSample (0, i)));
+
+    CAPTURE (values.name, worst);
+    CHECK (worst < 1.0e-3f);
+}

@@ -7,6 +7,7 @@ A playful reverse delay for Ableton Live: load it, pick a preset, turn the die.
 - [What makes up a reverse delay](docs/REVERSE_DELAY.md)
 - [Spec](docs/SPEC.md)
 - [Build plan](docs/BUILD_PLAN.md)
+- [Test sheet](docs/TESTING.md)
 - [Safety review](docs/SAFETY_REVIEW.md)
 - [How to install](#how-to-install)
 
