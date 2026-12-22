@@ -36,12 +36,23 @@ void ReverseDelay::clear() noexcept
 }
 
 // At very slow tempos a slice is halved until it fits the buffer, which keeps it on the beat.
-double ReverseDelay::sliceQuarters (double wanted) const noexcept
+double ReverseDelay::sliceQuarters (double wanted, double secondsPerQuarter) noexcept
 {
-    while (wanted * clock.getSecondsPerQuarter() > maxSliceSeconds)
+    while (wanted * secondsPerQuarter > maxSliceSeconds)
         wanted *= 0.5;
 
     return wanted;
+}
+
+double ReverseDelay::getTailSeconds (const Settings& settings) const noexcept
+{
+    constexpr double reverbSeconds = 8.0;
+    const auto secondsPerQuarter = lastSecondsPerQuarter.load (std::memory_order_relaxed);
+    const auto slice = sliceQuarters (settings.quarterNotes, secondsPerQuarter) * secondsPerQuarter;
+    const auto repeatsUntilSilent = settings.feedback > 0.001f ? std::log (0.001) / std::log (static_cast<double> (settings.feedback)) : 0.0;
+
+    // The last slice can still be playing the sound for one slice after it stops.
+    return slice * (2.0 + repeatsUntilSilent) + reverbSeconds;
 }
 
 void ReverseDelay::process (juce::AudioBuffer<float>& buffer, const Settings& settings, juce::AudioPlayHead* playHead) noexcept
@@ -52,6 +63,7 @@ void ReverseDelay::process (juce::AudioBuffer<float>& buffer, const Settings& se
         return;
 
     clock.beginBlock (playHead);
+    lastSecondsPerQuarter.store (clock.getSecondsPerQuarter(), std::memory_order_relaxed);
     mix.setTargetValue (settings.mix);
     feedback.setTargetValue (settings.feedback);
     drive.setAmount (settings.drive);
@@ -83,7 +95,7 @@ void ReverseDelay::process (juce::AudioBuffer<float>& buffer, const Settings& se
 
 void ReverseDelay::processChunk (float* const* channels, int numChannels, int numSamples, const Settings& settings) noexcept
 {
-    const auto length = sliceQuarters (settings.quarterNotes);
+    const auto length = sliceQuarters (settings.quarterNotes, clock.getSecondsPerQuarter());
     const auto lengthInSamples = length * clock.getSecondsPerQuarter() * clock.getSampleRate();
     const auto speed = std::exp2 (settings.semitones / 12.0);
     const auto clean = [] (float x) { return std::isfinite (x) ? x : 0.0f; };

@@ -23,10 +23,13 @@ public:
     void prepare (double sampleRate, int maxBlockSize);
     void process (juce::AudioBuffer<float>&, const Settings&, juce::AudioPlayHead*) noexcept;
 
+    // How long the sound takes to fall by 60 dB after the input stops. Safe to call from any thread.
+    double getTailSeconds (const Settings&) const noexcept;
+
 private:
     void clear() noexcept;
     void processChunk (float* const* channels, int numChannels, int numSamples, const Settings&) noexcept;
-    double sliceQuarters (double wanted) const noexcept;
+    static double sliceQuarters (double wanted, double secondsPerQuarter) noexcept;
 
     BeatClock clock;
     Reverser reverser;
@@ -37,6 +40,7 @@ private:
 
     juce::AudioBuffer<float> wet;
     juce::SmoothedValue<float> mix, feedback;
+    std::atomic<double> lastSecondsPerQuarter { 0.5 };
     double lastLength = 0.0, lastSlice = 0.0;
     bool started = false, fresh = true;
 };

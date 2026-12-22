@@ -286,3 +286,25 @@ TEST_CASE ("freezing gives the same result as playing live")
     CAPTURE (values.name, worst);
     CHECK (worst < 1.0e-3f);
 }
+
+TEST_CASE ("fully wet with every extra at 0, the level matches the input")
+{
+    const auto audio = render ({ .mix = 1.0f }, 48000.0, 512, 3.0, sine (220.0, 48000.0, 0.25f));
+    const auto change = juce::Decibels::gainToDecibels (rms (audio, 48000) / (0.25f / juce::MathConstants<float>::sqrt2));
+    CAPTURE (change);
+    CHECK (std::abs (change) < 0.5f);
+}
+
+TEST_CASE ("the reported tail covers the real one")
+{
+    const auto feedback = GENERATE (0.0f, 0.5f, maxFeedback);
+    const Settings settings { .mix = 1.0f, .quarterNotes = 1.0, .feedback = feedback, .reverb = 1.0f };
+
+    ReverseDelay engine;
+    engine.prepare (48000.0, 512);
+    const auto tail = engine.getTailSeconds (settings);
+    const auto audio = render (settings, 48000.0, 512, 2.0 + tail + 1.0, [tone = sine (300.0, 48000.0, 0.5f)] (int i) { return i < 96000 ? tone (i) : 0.0f; });
+
+    CAPTURE (feedback, tail);
+    CHECK (audio.getMagnitude (audio.getNumSamples() - 48000, 48000) < 0.5f * 0.0015f);
+}
