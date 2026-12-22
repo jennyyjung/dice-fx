@@ -19,7 +19,7 @@ C++ with JUCE and CMake. VST3 and Standalone, plus AU on macOS. Check the JUCE l
 | Top right | Drive | 0 to 100%, saturation into distortion |
 | Bottom right | Reverb | 0 to 100% |
 | Under the die | Feedback | 0 to 85% |
-| Top bar | Presets | 10 placeholders with random values, plus your own through "Save current" |
+| Top bar | Presets | 10 factory presets, plus your own through "Save current" |
 
 All six controls can be automated. The window is 16:9 and resizable. Double-click a control to reset it.
 
@@ -40,7 +40,7 @@ Signal order: **Reverse with pitch → Repeats → Drive → Reverb → Dry/Wet 
 - The build passes pluginval at strictness 5 or higher.
 - Tests pass at 44.1, 48 and 96 kHz, with buffers from 32 to 2048 samples.
 - 200 rapid preset changes cause no crashes, invalid samples or runaway feedback.
-- Thomas has tried a drum loop, a vocal and a pad, and the ten placeholders are replaced with tuned presets.
+- Thomas has tried a drum loop, a vocal and a pad, and all ten factory presets are approved by ear.
 
 ## Not in this version
 Dice rolls and locks, the other effects from version 1, free (unsynced) time, crossfade control, ducking.

@@ -24,7 +24,7 @@ TEST_CASE ("render the presets", "[.render]")
         REQUIRE (reader != nullptr);
 
         const auto length = static_cast<int> (reader->lengthInSamples);
-        const auto total = length + static_cast<int> (reader->sampleRate * 2.0);
+        const auto total = length + static_cast<int> (reader->sampleRate * 4.0);
         constexpr int blockSize = 512;
 
         for (const auto& preset : factoryPresets)

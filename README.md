@@ -2,7 +2,7 @@
 
 A playful reverse delay for Ableton Live: load it, pick a preset, turn the die.
 
-**Status:** the reverse delay works. The ten presets are random placeholders that still need tuning by ear.
+**Status:** the reverse delay works. Four of the ten presets are approved by ear. The other six are new and waiting for a listen.
 
 - [What makes up a reverse delay](docs/REVERSE_DELAY.md)
 - [Spec](docs/SPEC.md)

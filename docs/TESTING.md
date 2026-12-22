@@ -31,16 +31,16 @@ Play the same loop through each one. Score it 1 to 5 and say **keep, change or d
 
 | Preset | Dry/Wet | Time | Pitch | Feedback | Drive | Reverb | Drums | Vocal | Pad | Keep, change or drop |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Random 01 | 43% | 1/8 dotted | 0 | 73% | 24% | 72% | | | | |
-| Random 02 | 53% | 1 bar | -7 | 19% | 11% | 47% | | | | |
-| Random 03 | 34% | 1/4 | -5 | 6% | 0% | 58% | | | | |
-| Random 04 | 75% | 1/8 | 0 | 53% | 0% | 5% | | | | |
-| Random 05 | 43% | 1/2 | +12 | 26% | 12% | 59% | | | | |
-| Random 06 | 57% | 1/2 | +7 | 13% | 32% | 77% | | | | |
-| Random 07 | 40% | 1/16 | +5 | 75% | 0% | 78% | | | | |
-| Random 08 | 35% | 1/32 | -12 | 20% | 58% | 60% | | | | |
-| Random 09 | 45% | 1/4 | 0 | 8% | 0% | 42% | | | | |
-| Random 10 | 66% | 1/8 | 0 | 29% | 0% | 71% | | | | |
+| Low Tide | 53% | 1 bar | -7 | 19% | 11% | 47% | | | | Keep (was Random 02) |
+| Glass Swell | 43% | 1/2 | +12 | 26% | 12% | 59% | | | | Keep (was Random 05) |
+| Flicker Cloud | 40% | 1/16 | +5 | 75% | 0% | 78% | | | | Keep (was Random 07) |
+| Soft Rewind | 45% | 1/4 | 0 | 8% | 0% | 42% | | | | Keep (was Random 09) |
+| Slow Bloom | 50% | 1 bar | 0 | 35% | 0% | 70% | | | |  |
+| Halo | 45% | 1 bar | +12 | 45% | 0% | 80% | | | |  |
+| Undertow | 55% | 1/2 | -12 | 40% | 20% | 60% | | | |  |
+| Fifth Light | 45% | 1/2 | +7 | 50% | 0% | 75% | | | |  |
+| Tape Drift | 60% | 1 bar | -5 | 30% | 35% | 50% | | | |  |
+| Full Reverse | 100% | 1/2 | 0 | 0% | 0% | 15% | | | |  |
 
 ## 4. Reverse reverb: in the rack, or frozen and bounced?
 

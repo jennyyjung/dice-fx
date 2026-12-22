@@ -38,7 +38,7 @@ void PluginEditor::Table::fillPresetList()
 {
     userPresets = presets::findUserPresets();
     presets.clear (juce::dontSendNotification);
-    presets.addSectionHeading ("Placeholders");
+    presets.addSectionHeading ("Factory");
 
     for (size_t i = 0; i < factoryPresets.size(); ++i)
         presets.addItem (factoryPresets[i].name, static_cast<int> (i) + 1);
