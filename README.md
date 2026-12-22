@@ -94,7 +94,7 @@ Then tell me how to finish in Live: Settings > Plug-Ins, turn on "Use VST3 Plug-
 
 ### Mac: build it yourself
 
-There is no ready-made Mac build yet. You need access to this repo, Xcode and [CMake](https://cmake.org/download/). Paste this into Terminal:
+There is no ready-made Mac build yet. You need access to this repo, Xcode and [CMake](https://cmake.org/download/). Paste this into Terminal. The last line removes the older version called Dice FX, if you have it.
 
 ```bash
 git clone https://github.com/jennyyjung/dice-fx.git
@@ -103,6 +103,7 @@ cmake -S . -B build -DREVREV_BUILD_TESTS=OFF
 cmake --build build --config Release --parallel
 mkdir -p ~/Library/Audio/Plug-Ins/VST3
 cp -R "build/RevRev_artefacts/Release/VST3/RevRev.vst3" ~/Library/Audio/Plug-Ins/VST3/
+rm -rf ~/Library/Audio/Plug-Ins/VST3/"Dice FX.vst3"
 ```
 
 ### Turn it on in Live
