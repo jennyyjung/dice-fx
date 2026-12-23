@@ -2,7 +2,7 @@
 
 #include "Theme.h"
 
-namespace dicefx
+namespace revrev
 {
 StepBox::Chevron::Chevron (const juce::String& title, bool pointsRight) : juce::Button (title), right (pointsRight)
 {
@@ -18,23 +18,26 @@ void StepBox::Chevron::paintButton (juce::Graphics& g, bool highlighted, bool do
     path.startNewSubPath (centre.translated (-3.0f * side, -6.0f));
     path.lineTo (centre.translated (3.0f * side, 0.0f));
     path.lineTo (centre.translated (-3.0f * side, 6.0f));
-    g.setColour (down ? theme::brass : highlighted ? theme::ivory : theme::print.withAlpha (0.75f));
+    g.setColour (down || highlighted ? theme::deepPink : theme::grey);
     g.strokePath (path, { 2.5f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded });
 }
 
 StepBox::StepBox()
 {
+    setJustificationType (juce::Justification::centred);
     previous.onClick = [this] { step (-1); };
     next.onClick = [this] { step (1); };
     addAndMakeVisible (previous);
     addAndMakeVisible (next);
 }
 
+juce::Font StepBox::font() const { return theme::strong (15.0f); }
+
 void StepBox::resized()
 {
     ComboBox::resized();
-    previous.setBounds (getLocalBounds().removeFromLeft (chevronWidth));
-    next.setBounds (getLocalBounds().removeFromRight (chevronWidth));
+    previous.setBounds (row().removeFromLeft (chevronWidth));
+    next.setBounds (row().removeFromRight (chevronWidth));
 }
 
 void StepBox::step (int direction)

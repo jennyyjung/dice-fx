@@ -6,20 +6,21 @@
  #error "Fast-math removes the NaN checks that protect the output. Do not enable it."
 #endif
 
-namespace dicefx
+namespace revrev
 {
 namespace
 {
 constexpr auto stateVersionKey = "stateVersion";
 constexpr auto editorWidthKey = "editorWidth";
 constexpr int stateVersion = 4;
+constexpr auto stateTag = "DiceFX"; // the plugin's old name. Saved Live sets contain it, so it never changes
 }
 
 PluginProcessor::PluginProcessor()
     : AudioProcessor (BusesProperties()
                           .withInput ("Input", juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
-      parameters (*this, nullptr, "DiceFX", createParameterLayout())
+      parameters (*this, nullptr, stateTag, createParameterLayout())
 {
     for (size_t i = 0; i < values.size(); ++i)
         values[i] = parameters.getRawParameterValue (ParamID::knobs[i]);
@@ -98,4 +99,4 @@ void PluginProcessor::setStateInformation (const void* data, int size)
 }
 }
 
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new dicefx::PluginProcessor(); }
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new revrev::PluginProcessor(); }

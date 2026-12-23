@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: build-${{ github.ref }}
+  group: build-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 env:
@@ -46,18 +46,18 @@ jobs:
           7z x -opluginval pluginval.zip
           pluginval/pluginval.exe --strictness-level 5 \
             --sample-rates 44100,48000,96000 --block-sizes 32,64,128,256,512,1024,2048 \
-            --validate "build/DiceFX_artefacts/Release/VST3/Dice FX.vst3"
+            --validate "build/RevRev_artefacts/Release/VST3/RevRev.vst3"
 
       - name: Package
         run: |
           mkdir package
-          cp -r "build/DiceFX_artefacts/Release/VST3/Dice FX.vst3" package/
-          cp "build/DiceFX_artefacts/Release/Standalone/Dice FX.exe" package/
+          cp -r "build/RevRev_artefacts/Release/VST3/RevRev.vst3" package/
+          cp "build/RevRev_artefacts/Release/Standalone/RevRev.exe" package/
           cp docs/INSTALL-WINDOWS.txt package/
 
       - uses: actions/upload-artifact@v4
         with:
-          name: DiceFX-Windows
+          name: RevRev-Windows
           path: package
           if-no-files-found: error
           retention-days: 30
@@ -77,20 +77,76 @@ jobs:
           $ErrorActionPreference = "Stop"
           $downloads = "$HOME\Downloads"
           New-Item $downloads -ItemType Directory -Force | Out-Null
-          $id = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/artifacts?name=DiceFX-Windows" --jq '.artifacts[0].id'
-          cmd /c "gh api repos/%GITHUB_REPOSITORY%/actions/artifacts/$id/zip > ""$downloads\DiceFX-Windows.zip"""
+          $id = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/artifacts?name=RevRev-Windows" --jq '.artifacts[0].id'
+          cmd /c "gh api repos/%GITHUB_REPOSITORY%/actions/artifacts/$id/zip > ""$downloads\RevRev-Windows.zip"""
           if ($LASTEXITCODE) { throw "Could not download the artifact" }
           if ((Get-Content README.md -Raw) -notmatch '(?s)```powershell\r?\n(.*?)```') { throw "No install commands in README.md" }
+          $old = "C:\Program Files\Common Files\VST3\Dice FX.vst3"
+          New-Item $old -ItemType Directory -Force | Out-Null
           Invoke-Expression $Matches[1]
-          $plugin = "C:\Program Files\Common Files\VST3\Dice FX.vst3\Contents\x86_64-win\Dice FX.vst3"
+          if (Test-Path $old) { throw "The older version was not removed" }
+          $plugin = "C:\Program Files\Common Files\VST3\RevRev.vst3\Contents\x86_64-win\RevRev.vst3"
           if (-not (Test-Path $plugin -PathType Leaf)) { throw "The plugin was not installed" }
 
   macos:
     if: inputs.macos
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - run: cmake -S . -B build -G Xcode
       - run: cmake --build build --config Release --parallel
       - run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Validate the VST3
+        run: |
+          curl -sSfL -o pluginval.zip "$PLUGINVAL/pluginval_macOS.zip"
+          echo "3c4c533bda0c5059eea3ddaea752d757ee2025041f0f47e6bcb0e87f6082b29f  pluginval.zip" | shasum -a 256 -c
+          ditto -x -k pluginval.zip pluginval
+          pluginval/pluginval.app/Contents/MacOS/pluginval --strictness-level 5 \
+            --sample-rates 44100,48000,96000 --block-sizes 32,64,128,256,512,1024,2048 \
+            --validate "$PWD/build/RevRev_artefacts/Release/VST3/RevRev.vst3"
+
+      # Artifacts lose file permissions, so the plugin travels in a zip of its own.
+      - name: Package
+        run: |
+          plugin="build/RevRev_artefacts/Release/VST3/RevRev.vst3"
+          codesign --force --deep --sign - "$plugin"
+          lipo "$plugin/Contents/MacOS/RevRev" -verify_arch arm64 x86_64
+          ditto -c -k --keepParent "$plugin" RevRev.vst3.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RevRev-Mac
+          path: RevRev.vst3.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  install-macos:
+    needs: macos
+    runs-on: macos-15-intel
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      # Safari unzips a download by itself, so both forms have to work.
+      - name: Run the README install commands on the real download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          plugins=~/Library/Audio/Plug-Ins/VST3
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=RevRev-Mac" --jq '.artifacts[0].id')
+          awk '/^### Mac/ { mac = 1 } mac && /^```$/ { exit } copying { print } mac && /^```bash$/ { copying = 1 }' README.md > install.sh
+          test -s install.sh
+          mkdir -p ~/Downloads
+          for form in zipped unzipped; do
+            rm -rf ~/Downloads/RevRev* "$plugins"
+            mkdir -p "$plugins/Dice FX.vst3"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > ~/Downloads/RevRev-Mac.zip
+            xattr -w com.apple.quarantine "0081;00000000;Safari;" ~/Downloads/RevRev-Mac.zip
+            if [ $form = unzipped ]; then ditto -x -k ~/Downloads/RevRev-Mac.zip ~/Downloads && rm ~/Downloads/RevRev-Mac.zip; fi
+            zsh -i < install.sh
+            codesign --verify --deep --strict "$plugins/RevRev.vst3"
+            if xattr -r "$plugins/RevRev.vst3" | grep quarantine; then exit 1; fi
+            test ! -e "$plugins/Dice FX.vst3"
+          done

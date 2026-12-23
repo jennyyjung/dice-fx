@@ -2,7 +2,7 @@
 
 #include <juce_audio_utils/juce_audio_utils.h>
 
-namespace dicefx
+namespace revrev
 {
 namespace
 {
@@ -178,4 +178,4 @@ private:
 };
 }
 
-START_JUCE_APPLICATION (dicefx::StandaloneApp)
+START_JUCE_APPLICATION (revrev::StandaloneApp)

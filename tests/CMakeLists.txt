@@ -4,7 +4,7 @@ FetchContent_Declare(Catch2
     GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(Catch2)
 
-add_executable(DiceFXTests
+add_executable(RevRevTests
     AllocationDetector.cpp
     ControlTests.cpp
     EditorTests.cpp
@@ -15,8 +15,8 @@ add_executable(DiceFXTests
     RenderPresets.cpp
     ../src/standalone/LoopPlayer.cpp)
 
-target_link_libraries(DiceFXTests PRIVATE DiceFX Catch2::Catch2)
-target_compile_definitions(DiceFXTests PRIVATE $<TARGET_PROPERTY:DiceFX,COMPILE_DEFINITIONS>)
-target_include_directories(DiceFXTests PRIVATE $<TARGET_PROPERTY:DiceFX,INCLUDE_DIRECTORIES>)
+target_link_libraries(RevRevTests PRIVATE RevRev Catch2::Catch2)
+target_compile_definitions(RevRevTests PRIVATE $<TARGET_PROPERTY:RevRev,COMPILE_DEFINITIONS>)
+target_include_directories(RevRevTests PRIVATE $<TARGET_PROPERTY:RevRev,INCLUDE_DIRECTORIES>)
 
-add_test(NAME DiceFXTests COMMAND DiceFXTests)
+add_test(NAME RevRevTests COMMAND RevRevTests)

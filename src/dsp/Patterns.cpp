@@ -3,7 +3,7 @@
 #include <cmath>
 #include <numbers>
 
-namespace dicefx
+namespace revrev
 {
 namespace
 {

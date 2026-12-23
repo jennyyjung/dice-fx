@@ -6,7 +6,7 @@
 
 #include <iostream>
 
-using namespace dicefx;
+using namespace revrev;
 
 // Renders every WAV in ./samples through every factory preset into ./renders. Run it with "[.render]".
 TEST_CASE ("render the presets", "[.render]")

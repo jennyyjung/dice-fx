@@ -1,13 +1,11 @@
 #pragma once
 
 #include "../PluginProcessor.h"
-#include "FeedbackLever.h"
-#include "Knob.h"
-#include "MixDie.h"
 #include "PatternMenu.h"
+#include "PawSlider.h"
 #include "Theme.h"
 
-namespace dicefx
+namespace revrev
 {
 class PluginEditor final : public juce::AudioProcessorEditor
 {
@@ -22,14 +20,15 @@ public:
 
 private:
     // Everything is laid out once at the design size, then scaled as a whole.
-    class Table final : public juce::Component, private juce::Timer
+    class Chain final : public juce::Component, private juce::Timer
     {
     public:
-        explicit Table (PluginProcessor&);
+        explicit Chain (PluginProcessor&);
         void paint (juce::Graphics&) override;
         void resized() override;
 
     private:
+        static juce::Rectangle<int> cardBounds (int index);
         void timerCallback() override { showPresetName(); }
         void showPresetName();
         void fillPresetList();
@@ -37,10 +36,17 @@ private:
         void savePreset();
 
         juce::AudioProcessorValueTreeState& state;
-        Knob time, pitch, drive, reverb;
-        MixDie mix;
-        FeedbackLever feedback;
-        PatternMenu mixPattern, timePattern, pitchPattern, feedbackPattern, drivePattern, reverbPattern;
+
+        // A paw and its pattern menu, in the order the sound passes through them.
+        struct Module
+        {
+            Module (PluginProcessor&, const char* parameterID, const char* switchID, const char* patternID, const char* textWhenOff = "Off");
+
+            PawSlider paw;
+            PatternMenu pattern;
+        };
+
+        std::array<Module, 6> modules;
         StepBox presets;
         juce::TextButton save { "Save current" };
         juce::Array<juce::File> userPresets;
@@ -50,7 +56,7 @@ private:
 
     PluginProcessor& owner;
     theme::LookAndFeel lookAndFeel;
-    Table table;
+    Chain chain;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PluginEditor)
 };

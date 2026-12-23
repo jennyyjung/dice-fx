@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace dicefx
+namespace revrev
 {
 // Passes anything below the threshold untouched, then bends smoothly towards the ceiling and never exceeds it.
 struct SoftClip

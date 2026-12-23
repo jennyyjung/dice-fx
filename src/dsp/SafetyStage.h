@@ -2,7 +2,7 @@
 
 #include "SoftClip.h"
 
-namespace dicefx
+namespace revrev
 {
 // The seatbelt at the end of the chain: invalid-value guard, then limiter, then soft clipper.
 // Adds no latency, and leaves anything below -2 dBFS untouched.

@@ -1,8 +1,9 @@
 #include "PluginEditor.h"
 
 #include "../presets/Presets.h"
+#include "Cat.h"
 
-namespace dicefx
+namespace revrev
 {
 namespace
 {
@@ -11,29 +12,34 @@ constexpr int maxWidth = 1920;
 constexpr int firstUserId = 1000;
 }
 
-PluginEditor::Table::Table (PluginProcessor& processor)
+PluginEditor::Chain::Module::Module (PluginProcessor& processor, const char* parameterID, const char* switchID, const char* patternID, const char* textWhenOff)
+    : paw (processor.parameters, parameterID, switchID, textWhenOff),
+      pattern (processor.parameters, patternID, switchID, [&processor] { return processor.getBarPosition(); })
+{
+}
+
+PluginEditor::Chain::Chain (PluginProcessor& processor)
     : state (processor.parameters),
-      time (state, ParamID::time, ParamID::timeOn, theme::chipBlue, "Forwards"),
-      pitch (state, ParamID::pitch, ParamID::pitchOn, theme::chipOrange),
-      drive (state, ParamID::drive, ParamID::driveOn, theme::chipBlack),
-      reverb (state, ParamID::reverb, ParamID::reverbOn, theme::chipPurple),
-      mix (state, ParamID::mix, ParamID::mixOn),
-      feedback (state, ParamID::feedback, ParamID::feedbackOn),
-      mixPattern (state, ParamID::mixPattern, ParamID::mixOn, [&processor] { return processor.getBarPosition(); }),
-      timePattern (state, ParamID::timePattern, ParamID::timeOn, [&processor] { return processor.getBarPosition(); }),
-      pitchPattern (state, ParamID::pitchPattern, ParamID::pitchOn, [&processor] { return processor.getBarPosition(); }),
-      feedbackPattern (state, ParamID::feedbackPattern, ParamID::feedbackOn, [&processor] { return processor.getBarPosition(); }),
-      drivePattern (state, ParamID::drivePattern, ParamID::driveOn, [&processor] { return processor.getBarPosition(); }),
-      reverbPattern (state, ParamID::reverbPattern, ParamID::reverbOn, [&processor] { return processor.getBarPosition(); })
+      modules { { { processor, ParamID::time, ParamID::timeOn, ParamID::timePattern, "Forwards" },
+                  { processor, ParamID::pitch, ParamID::pitchOn, ParamID::pitchPattern },
+                  { processor, ParamID::feedback, ParamID::feedbackOn, ParamID::feedbackPattern },
+                  { processor, ParamID::drive, ParamID::driveOn, ParamID::drivePattern },
+                  { processor, ParamID::reverb, ParamID::reverbOn, ParamID::reverbPattern },
+                  { processor, ParamID::mix, ParamID::mixOn, ParamID::mixPattern } } }
 {
     presets.setTextWhenNothingSelected ("Presets");
     presets.setTitle ("Presets");
     presets.onChange = [this] { choosePreset(); };
     save.onClick = [this] { savePreset(); };
 
-    for (auto* child : std::initializer_list<juce::Component*> { &presets, &save, &time, &timePattern, &pitch, &pitchPattern, &mix, &mixPattern,
-                                                                  &feedback, &feedbackPattern, &drive, &drivePattern, &reverb, &reverbPattern })
-        addAndMakeVisible (child);
+    addAndMakeVisible (presets);
+    addAndMakeVisible (save);
+
+    for (auto& module : modules)
+    {
+        addAndMakeVisible (module.paw);
+        addAndMakeVisible (module.pattern);
+    }
 
     fillPresetList();
     showPresetName();
@@ -41,7 +47,7 @@ PluginEditor::Table::Table (PluginProcessor& processor)
     setOpaque (true);
 }
 
-void PluginEditor::Table::fillPresetList()
+void PluginEditor::Chain::fillPresetList()
 {
     userPresets = presets::findUserPresets();
     presets.clear (juce::dontSendNotification);
@@ -57,13 +63,13 @@ void PluginEditor::Table::fillPresetList()
         presets.addItem (userPresets[i].getFileNameWithoutExtension(), firstUserId + i);
 }
 
-void PluginEditor::Table::showPresetName()
+void PluginEditor::Chain::showPresetName()
 {
     if (const auto name = presets::currentName (state); presets.getText() != name && ! presets.isPopupActive())
         presets.setText (name, juce::dontSendNotification);
 }
 
-void PluginEditor::Table::choosePreset()
+void PluginEditor::Chain::choosePreset()
 {
     const auto id = presets.getSelectedId();
 
@@ -85,11 +91,11 @@ void PluginEditor::Table::choosePreset()
     showPresetName();
 }
 
-void PluginEditor::Table::savePreset()
+void PluginEditor::Chain::savePreset()
 {
     const auto folder = presets::userFolder();
     folder.createDirectory();
-    chooser = std::make_unique<juce::FileChooser> ("Save preset", folder.getChildFile ("My preset.dicefx"), "*.dicefx");
+    chooser = std::make_unique<juce::FileChooser> ("Save preset", folder.getChildFile ("My preset.revrev"), "*.revrev");
     chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles
                               | juce::FileBrowserComponent::warnAboutOverwriting,
                           [safe = juce::Component::SafePointer (this)] (const juce::FileChooser& result)
@@ -99,56 +105,56 @@ void PluginEditor::Table::savePreset()
                               if (safe == nullptr || file == juce::File())
                                   return;
 
-                              if (presets::save (safe->state, file.withFileExtension ("dicefx")))
+                              if (presets::save (safe->state, file.withFileExtension ("revrev")))
                                   safe->fillPresetList();
 
                               safe->showPresetName();
                           });
 }
 
-void PluginEditor::Table::paint (juce::Graphics& g)
+juce::Rectangle<int> PluginEditor::Chain::cardBounds (int index)
 {
-    const auto bounds = getLocalBounds().toFloat();
-    g.setGradientFill ({ theme::felt, bounds.getCentre(), theme::feltEdge, bounds.getTopLeft(), true });
-    g.fillAll();
-
-    g.setColour (theme::printDim);
-    g.drawRoundedRectangle (bounds.reduced (12.0f), 26.0f, 2.0f);
-
-    g.setColour (theme::print);
-    g.setFont (theme::display (30.0f));
-    g.drawText ("Dice FX", juce::Rectangle<int> (40, 26, 220, 40), juce::Justification::centredLeft);
+    constexpr int margin = 26, gap = 10, top = 117, width = 143, height = 404;
+    return { margin + index * (width + gap), top, width, height };
 }
 
-void PluginEditor::Table::resized()
+void PluginEditor::Chain::paint (juce::Graphics& g)
 {
-    presets.setBounds (286, 28, 250, 36);
-    save.setBounds (548, 28, 126, 36);
+    g.fillAll (theme::background);
+    g.setColour (theme::deepPink);
+    g.setFont (theme::display (46.0f));
+    g.drawText ("RevRev", juce::Rectangle<int> (26, 10, 240, 62), juce::Justification::centredLeft, false);
 
-    constexpr int width = 200, knobHeight = 166, menuHeight = 36, left = 52, right = designWidth - left - width, middle = designWidth / 2;
-    const auto place = [] (juce::Component& control, juce::Component& menu, int x, int y)
+    // The cat peeks over the third card, which hides its chin.
+    if (const juce::Rectangle<int> head (330, 0, 154, 117); g.getClipBounds().intersects (head))
+        cat::drawHead (g, { static_cast<float> (cardBounds (2).getCentreX()), 81.0f }, 0.75f);
+
+    g.setColour (theme::white);
+    for (int i = 0; i < static_cast<int> (modules.size()); ++i)
+        g.fillRoundedRectangle (cardBounds (i).toFloat(), 24.0f);
+}
+
+void PluginEditor::Chain::resized()
+{
+    save.setBounds (812, 26, 122, 38);
+    presets.setBounds (618, 26, 184, 38);
+
+    for (int i = 0; i < static_cast<int> (modules.size()); ++i)
     {
-        control.setBounds (x, y, width, knobHeight);
-        menu.setBounds (x, y + knobHeight + 2, width, menuHeight);
-    };
-
-    place (time, timePattern, left, 84);
-    place (pitch, pitchPattern, left, 302);
-    place (drive, drivePattern, right, 84);
-    place (reverb, reverbPattern, right, 302);
-
-    mix.setBounds (middle - 150, 82, 300, 284);
-    mixPattern.setBounds (middle - width / 2, 368, width, menuHeight);
-    feedback.setBounds (middle - 224, 418, 426, 44);
-    feedbackPattern.setBounds (middle - width / 2, 470, width, menuHeight);
+        constexpr int padding = 13, menuHeight = 70;
+        auto card = cardBounds (i).withTrimmedTop (8).withTrimmedBottom (8);
+        auto& [paw, pattern] = modules[static_cast<size_t> (i)];
+        pattern.setBounds (card.removeFromBottom (menuHeight).reduced (padding - PatternMenu::inset, 0));
+        paw.setBounds (card.withTrimmedBottom (4).reduced (padding, 0));
+    }
 }
 
 PluginEditor::PluginEditor (PluginProcessor& processorToEdit)
-    : AudioProcessorEditor (processorToEdit), owner (processorToEdit), table (processorToEdit)
+    : AudioProcessorEditor (processorToEdit), owner (processorToEdit), chain (processorToEdit)
 {
     setLookAndFeel (&lookAndFeel);
-    addAndMakeVisible (table);
-    table.setBounds (0, 0, designWidth, designHeight);
+    addAndMakeVisible (chain);
+    chain.setBounds (0, 0, designWidth, designHeight);
 
     const auto heightFor = [] (int width) { return width * designHeight / designWidth; };
     const auto width = juce::jlimit (minWidth, maxWidth, owner.editorWidth.load());
@@ -163,7 +169,7 @@ PluginEditor::~PluginEditor() { setLookAndFeel (nullptr); }
 
 void PluginEditor::resized()
 {
-    table.setTransform (juce::AffineTransform::scale (static_cast<float> (getWidth()) / designWidth,
+    chain.setTransform (juce::AffineTransform::scale (static_cast<float> (getWidth()) / designWidth,
                                                       static_cast<float> (getHeight()) / designHeight));
     owner.editorWidth = getWidth();
 }

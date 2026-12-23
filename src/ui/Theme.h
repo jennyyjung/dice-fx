@@ -2,30 +2,27 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace dicefx::theme
+namespace revrev::theme
 {
-inline const juce::Colour felt      { 0xff14503c };
-inline const juce::Colour feltEdge  { 0xff0a2f23 };
-inline const juce::Colour print     { 0xfff3e6c4 };
-inline const juce::Colour printDim  { 0x66f3e6c4 };
-inline const juce::Colour ivory     { 0xfffbf6e9 };
-inline const juce::Colour dieRed    { 0xffd4202f };
-inline const juce::Colour dieDark   { 0xff8c0f1f };
-inline const juce::Colour brass     { 0xffe0a93b };
+// A white ragdoll cat: white, pink and grey, with blue eyes.
+inline const juce::Colour background { 0xfffbd9e3 };
+inline const juce::Colour blush      { 0xfffce9ef };
+inline const juce::Colour tick       { 0xffedb9c8 };
+inline const juce::Colour pink       { 0xfff5a9be };
+inline const juce::Colour nose       { 0xffe77f9c };
+inline const juce::Colour deepPink   { 0xffb03a62 };
+inline const juce::Colour white      { 0xffffffff };
+inline const juce::Colour outline    { 0xffe9dce3 };
+inline const juce::Colour mask       { 0xffcfc7ce };
+inline const juce::Colour fur        { 0xffb9b0b8 };
+inline const juce::Colour grey       { 0xff6b636b };
+inline const juce::Colour ink        { 0xff4a434c };
+inline const juce::Colour eyes       { 0xff7fb2e0 };
 
-inline const juce::Colour chipBlue   { 0xff2f63c9 };
-inline const juce::Colour chipBlack  { 0xff24252b };
-inline const juce::Colour chipOrange { 0xffe2702a };
-inline const juce::Colour chipPurple { 0xff7a45b8 };
-
+// Heights are the size of the letters, as in a design tool.
 juce::Font display (float height);
 juce::Font label (float height);
-
-// A colour, or its grey version while a module is off.
-juce::Colour tone (juce::Colour, bool on);
-
-// A name with its value next to it, centred as a pair.
-void drawCaption (juce::Graphics&, juce::Rectangle<int>, const juce::String& name, const juce::String& value, juce::Font nameFont);
+juce::Font strong (float height);
 
 class LookAndFeel final : public juce::LookAndFeel_V4
 {
@@ -37,6 +34,7 @@ public:
     juce::Font getPopupMenuFont() override;
     void drawComboBox (juce::Graphics&, int, int, bool, int, int, int, int, juce::ComboBox&) override;
     void positionComboBoxText (juce::ComboBox&, juce::Label&) override;
+    void drawComboBoxTextWhenNothingSelected (juce::Graphics&, juce::ComboBox&, juce::Label&) override;
     void drawPopupMenuItem (juce::Graphics&, const juce::Rectangle<int>&, bool, bool, bool, bool, bool, const juce::String&, const juce::String&,
                             const juce::Drawable*, const juce::Colour*) override;
     void drawButtonBackground (juce::Graphics&, juce::Button&, const juce::Colour&, bool, bool) override;

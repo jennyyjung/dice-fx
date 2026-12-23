@@ -2,7 +2,7 @@
 
 #include <juce_dsp/juce_dsp.h>
 
-namespace dicefx
+namespace revrev
 {
 // Warm saturation in the lower half of the range, hard distortion at the top. The level stays roughly constant.
 // Runs at four times the sample rate to keep aliasing down. Its small delay only affects the wet signal.

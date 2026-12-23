@@ -4,7 +4,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
-using dicefx::PluginProcessor;
+using revrev::PluginProcessor;
 
 namespace
 {
@@ -51,7 +51,7 @@ TEST_CASE ("with Dry/Wet at 0, output matches input and the callback never alloc
     for (auto* parameter : processor.getParameters())
         parameter->setValueNotifyingHost (1.0f);
 
-    processor.parameters.getParameter (dicefx::ParamID::mix)->setValueNotifyingHost (0.0f);
+    processor.parameters.getParameter (revrev::ParamID::mix)->setValueNotifyingHost (0.0f);
     const auto layout = juce::AudioChannelSet::canonicalChannelSet (channels);
     REQUIRE (processor.setBusesLayout ({ { layout }, { layout } }));
     processor.setRateAndBufferSizeDetails (sampleRate, blockSize);
@@ -127,26 +127,35 @@ TEST_CASE ("a set saved before patterns and switches existed opens steady, with 
     old.getParameters()[0]->setValueNotifyingHost (0.7f);
 
     auto state = old.parameters.copyState();
-    for (const auto* id : dicefx::ParamID::patterns)
+    for (const auto* id : revrev::ParamID::patterns)
         state.removeChild (state.getChildWithProperty ("id", id), nullptr);
-    for (const auto* id : dicefx::ParamID::switches)
+    for (const auto* id : revrev::ParamID::switches)
         state.removeChild (state.getChildWithProperty ("id", id), nullptr);
-    REQUIRE (state.getNumChildren() == static_cast<int> (dicefx::ParamID::knobs.size()));
+    REQUIRE (state.getNumChildren() == static_cast<int> (revrev::ParamID::knobs.size()));
 
     juce::MemoryBlock data;
     juce::AudioProcessor::copyXmlToBinary (*state.createXml(), data);
 
-    for (const auto* id : dicefx::ParamID::patterns)
+    for (const auto* id : revrev::ParamID::patterns)
         fresh.parameters.getParameter (id)->setValueNotifyingHost (1.0f);
-    for (const auto* id : dicefx::ParamID::switches)
+    for (const auto* id : revrev::ParamID::switches)
         fresh.parameters.getParameter (id)->setValueNotifyingHost (0.0f);
     fresh.setStateInformation (data.getData(), static_cast<int> (data.getSize()));
 
     CHECK (std::abs (fresh.getParameters()[0]->getValue() - 0.7f) < 1.0e-6f);
-    for (const auto* id : dicefx::ParamID::patterns)
+    for (const auto* id : revrev::ParamID::patterns)
         CHECK (juce::roundToInt (fresh.parameters.getRawParameterValue (id)->load()) == 0);
-    for (const auto* id : dicefx::ParamID::switches)
+    for (const auto* id : revrev::ParamID::switches)
         CHECK (fresh.parameters.getRawParameterValue (id)->load() > 0.5f);
+}
+
+TEST_CASE ("a set saved under the name Dice FX still opens")
+{
+    PluginProcessor processor;
+    juce::MemoryBlock data;
+    juce::AudioProcessor::copyXmlToBinary (*juce::parseXML (R"(<DiceFX stateVersion="4"><PARAM id="mix" value="0.7"/></DiceFX>)"), data);
+    processor.setStateInformation (data.getData(), static_cast<int> (data.getSize()));
+    CHECK (std::abs (processor.getParameters()[0]->getValue() - 0.7f) < 1.0e-6f);
 }
 
 TEST_CASE ("damaged state is ignored")

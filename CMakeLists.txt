@@ -4,7 +4,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "macOS architectures")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-project(DiceFX VERSION 0.4.0 LANGUAGES C CXX)
+project(RevRev VERSION 0.5.0 LANGUAGES C CXX)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
@@ -14,7 +14,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-option(DICEFX_BUILD_TESTS "Build the test suite" ON)
+option(REVREV_BUILD_TESTS "Build the test suite" ON)
 
 include(FetchContent)
 FetchContent_Declare(JUCE
@@ -23,31 +23,33 @@ FetchContent_Declare(JUCE
     GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(JUCE)
 
-set(DICEFX_FORMATS VST3 Standalone)
+set(REVREV_FORMATS VST3 Standalone)
 if(APPLE)
-    list(APPEND DICEFX_FORMATS AU)
+    list(APPEND REVREV_FORMATS AU)
 endif()
 
 # The two four-character codes identify the plugin inside saved Live sets. Never change them.
-juce_add_plugin(DiceFX
-    PRODUCT_NAME "Dice FX"
+# DcFx dates from when the plugin was called Dice FX. Keeping it lets those sets open RevRev.
+juce_add_plugin(RevRev
+    PRODUCT_NAME "RevRev"
     COMPANY_NAME "bisu"
-    BUNDLE_ID com.bisu.dicefx
+    BUNDLE_ID com.bisu.revrev
     PLUGIN_MANUFACTURER_CODE Bisu
     PLUGIN_CODE DcFx
-    FORMATS ${DICEFX_FORMATS}
+    FORMATS ${REVREV_FORMATS}
     VST3_CATEGORIES Fx Delay
     AU_MAIN_TYPE kAudioUnitType_Effect
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE)
 
-juce_add_binary_data(DiceFXAssets SOURCES
-    assets/fonts/AlfaSlabOne-Regular.ttf
-    assets/fonts/BarlowCondensed-SemiBold.ttf)
-set_target_properties(DiceFXAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
+juce_add_binary_data(RevRevAssets SOURCES
+    assets/fonts/CherryBombOne-Regular.ttf
+    assets/fonts/MPLUSRounded1c-Bold.ttf
+    assets/fonts/MPLUSRounded1c-ExtraBold.ttf)
+set_target_properties(RevRevAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-target_sources(DiceFX PRIVATE
+target_sources(RevRev PRIVATE
     src/Parameters.cpp
     src/PluginProcessor.cpp
     src/dsp/Drive.cpp
@@ -57,37 +59,36 @@ target_sources(DiceFX PRIVATE
     src/dsp/Reverser.cpp
     src/dsp/SafetyStage.cpp
     src/presets/Presets.cpp
-    src/ui/FeedbackLever.cpp
-    src/ui/Knob.cpp
-    src/ui/MixDie.cpp
+    src/ui/Cat.cpp
+    src/ui/PawSlider.cpp
     src/ui/PatternMenu.cpp
     src/ui/PluginEditor.cpp
     src/ui/PowerButton.cpp
     src/ui/StepBox.cpp
     src/ui/Theme.cpp)
 
-target_sources(DiceFX_Standalone PRIVATE
+target_sources(RevRev_Standalone PRIVATE
     src/standalone/LoopPlayer.cpp
     src/standalone/StandaloneApp.cpp)
 
-target_include_directories(DiceFX PUBLIC src)
+target_include_directories(RevRev PUBLIC src)
 
-target_compile_definitions(DiceFX PUBLIC
+target_compile_definitions(RevRev PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_USE_CUSTOM_PLUGIN_STANDALONE_APP=1)
 
-target_link_libraries(DiceFX
+target_link_libraries(RevRev
     PRIVATE
-        DiceFXAssets
+        RevRevAssets
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags)
 
-if(DICEFX_BUILD_TESTS)
+if(REVREV_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
 endif()

@@ -2,7 +2,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
-namespace dicefx
+namespace revrev
 {
 // A menu with a chevron at each end that steps through the options, round and round. Clicking anywhere else opens the full list.
 class StepBox : public juce::ComboBox
@@ -10,6 +10,10 @@ class StepBox : public juce::ComboBox
 public:
     StepBox();
     void resized() override;
+
+    // Where the chevrons and the text go, and how the text looks.
+    virtual juce::Rectangle<int> row() const { return getLocalBounds(); }
+    virtual juce::Font font() const;
 
     static constexpr int chevronWidth = 30;
 
