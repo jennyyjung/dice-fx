@@ -131,9 +131,13 @@ cd dice-fx
 cmake -S . -B build -DREVREV_BUILD_TESTS=OFF
 cmake --build build --config Release --parallel
 mkdir -p ~/Library/Audio/Plug-Ins/VST3
+rm -rf ~/Library/Audio/Plug-Ins/VST3/RevRev.vst3
 cp -R "build/RevRev_artefacts/Release/VST3/RevRev.vst3" ~/Library/Audio/Plug-Ins/VST3/
+codesign --force --deep --sign - ~/Library/Audio/Plug-Ins/VST3/RevRev.vst3
 rm -rf ~/Library/Audio/Plug-Ins/VST3/"Dice FX.vst3"
 ```
+
+Don't skip the `codesign` line. The build adds a file after it signs the plugin, and Live leaves out a plugin whose signature doesn't match.
 
 ### Turn it on in Live
 
@@ -142,6 +146,8 @@ rm -rf ~/Library/Audio/Plug-Ins/VST3/"Dice FX.vst3"
 3. Find **RevRev** under **Plug-Ins** in the browser and drag it onto an audio track.
 
 **Not showing up?** Check that `RevRev.vst3` sits directly inside the `VST3` folder, not inside another folder, then rescan.
+
+On a Mac, Live's reason is in `~/Library/Preferences/Ableton/Live <version>/PluginScanner.txt`. If it says `a sealed resource is missing or invalid`, run the `codesign` line above and restart Live.
 
 ## Build from source
 
