@@ -1,6 +1,6 @@
 # RevRev: build plan
 
-Version 6, 22 December 2026. Implements [SPEC.md](SPEC.md).
+Version 7, 24 December 2026. Implements [SPEC.md](SPEC.md).
 
 | Step | What | Status |
 |---|---|---|
@@ -12,8 +12,9 @@ Version 6, 22 December 2026. Implements [SPEC.md](SPEC.md).
 | 6 | Second listening test | Done 22 December. Patterns work. Halo suits drum loops but not pads, because its delays bleed across chord changes. Undertow suits pads, because the lower pitch leaves room for more harmonics |
 | 7 | On/off for every module, chevrons on every menu, presets cut to Halo and Undertow | Built, automated tests only |
 | 8 | The name RevRev, a chain of vertical blocks, and cat paws for sliders | Built, automated tests only |
-| 9 | **Third listening test:** the new window, switches and chevrons in Live | Next |
-| 10 | Release check: pluginval, macOS and AU, JUCE license, code signing if needed | Last |
+| 9 | Bounce a reverse reverb: drop or catch a sound, preview it, drag the result out | Built, automated tests only |
+| 10 | **Third listening test:** the new window, switches and chevrons in Live, and dragging a sound in and out | Next |
+| 11 | Release check: pluginval, macOS and AU, JUCE license, code signing if needed | Last |
 
 ## What to listen for
 

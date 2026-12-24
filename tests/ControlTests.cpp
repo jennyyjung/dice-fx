@@ -68,7 +68,7 @@ TEST_CASE ("every control can be grabbed at its middle and dragged both ways")
     PluginProcessor processor;
     const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
     const auto width = GENERATE (640, 960, 1920);
-    editor->setSize (width, width * 9 / 16);
+    editor->setSize (width, width * PluginEditor::designHeight / PluginEditor::designWidth);
     editor->setVisible (true);
 
     std::vector<juce::Slider*> sliders;
@@ -219,7 +219,7 @@ TEST_CASE ("every pattern menu can be clicked, and picks its pattern")
     PluginProcessor processor;
     const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
     const auto width = GENERATE (640, 960, 1920);
-    editor->setSize (width, width * 9 / 16);
+    editor->setSize (width, width * PluginEditor::designHeight / PluginEditor::designWidth);
     editor->setVisible (true);
 
     std::vector<PatternMenu*> menus;

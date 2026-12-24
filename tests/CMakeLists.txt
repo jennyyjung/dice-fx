@@ -6,6 +6,7 @@ FetchContent_MakeAvailable(Catch2)
 
 add_executable(RevRevTests
     AllocationDetector.cpp
+    BounceTests.cpp
     ControlTests.cpp
     EditorTests.cpp
     EngineTests.cpp

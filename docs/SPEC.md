@@ -1,6 +1,6 @@
 # RevRev: spec
 
-For Thomas · Version 5, 22 December 2026 · called Dice FX until version 0.5
+For Thomas · Version 6, 24 December 2026 · called Dice FX until version 0.5
 
 Version 1 was a four-effect dice-roll plugin. bisu narrowed it to one effect on 22 December. The old text is in the Git history.
 
@@ -31,7 +31,7 @@ bisu chose this on 22 December: a chain of white vertical blocks, one per module
 
 The top bar has 2 factory presets, Halo (drum loops) and Undertow (pads), plus your own through "Save current". The order of the blocks is fixed.
 
-All controls, patterns and switches can be automated. The window is 16:9 and resizable. Double-click a control to reset it.
+All controls, patterns and switches can be automated. The window is resizable and keeps its shape. Double-click a control to reset it.
 
 ## Sound
 Signal order: **Reverse with pitch → Repeats → Drive → Reverb → Dry/Wet → Safety**. [REVERSE_DELAY.md](REVERSE_DELAY.md) explains each part.
@@ -50,6 +50,22 @@ Signal order: **Reverse with pitch → Repeats → Drive → Reverb → Dry/Wet 
 | Feedback, Drive, Reverb | The same as 0% |
 
 **Menus:** presets and patterns have a ‹ and › at the ends to step through the options, round and round. A click anywhere else opens the full list.
+
+## Bounce a reverse reverb
+bisu asked for this on 24 December. A live effect can't hear the future, so its swells come after the sound. A bounce can put them before it. Two rows sit below the modules and share one time axis.
+
+| Row | What it does |
+|---|---|
+| **Original** | Drop an audio file in, press **Open file**, or press **Catch** to record what plays through the track. Up to 60 seconds |
+| **Reverse** | Shows the reverse reverb of that sound, and marks where the original starts. **Preview** plays it instead of the track, as **Reverse** alone or **Both** together with the original. **Drag out**, or drag the waveform, to put it in your DAW as a WAV |
+
+- **How it's made:** the sound is turned around, played through the modules and turned around again. Every swell and echo then leads into its sound.
+- **It follows the modules:** move a paw, change a pattern or change the tempo, and it is made again.
+- **Dry/Wet:** a bounce is always the effect alone, so this paw does nothing here. Its pattern still shapes the bounce.
+- **On the grid:** the file starts 1 to 4 whole bars before the original, and lasts a whole number of bars. Put its start that many bars before your sound.
+- **Catch** starts at the first sound. If the song is already sounding, it waits for the next bar. It ends when you press Stop, when the song stops, or after 60 seconds.
+- **Files** are kept in `Music/RevRev Bounces`, because Live sets refer to them there. RevRev never deletes them.
+- The sound in the Original row isn't saved in the Live set.
 
 ## Patterns
 Inspired by Cableguys ShaperBox: a curve, locked to the song, moves each control. The paw sets the peak and the pattern moves it below that.
@@ -74,7 +90,7 @@ Shapes: Steady, Pulse, Offbeat, Pump, Pluck, Rise, Fall, Wave, Ripple, Stutter, 
 - At 0% Dry/Wet, input below -2 dBFS passes through unchanged. The plugin adds no latency.
 - Output never exceeds -1 dBFS.
 - An invalid value (NaN or infinity) mutes the output, then it recovers.
-- No memory allocation, locks or file access on the audio thread.
+- The audio thread never allocates memory, waits for a lock or touches a file.
 
 ## Done when
 - The build passes pluginval at strictness 5 or higher.

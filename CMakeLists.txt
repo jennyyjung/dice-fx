@@ -4,7 +4,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "macOS architectures")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-project(RevRev VERSION 0.5.0 LANGUAGES C CXX)
+project(RevRev VERSION 0.6.0 LANGUAGES C CXX)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
@@ -52,6 +52,10 @@ set_target_properties(RevRevAssets PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_sources(RevRev PRIVATE
     src/Parameters.cpp
     src/PluginProcessor.cpp
+    src/bounce/Bounce.cpp
+    src/bounce/Catcher.cpp
+    src/bounce/PreviewPlayer.cpp
+    src/bounce/ReverseRender.cpp
     src/dsp/Drive.cpp
     src/dsp/Patterns.cpp
     src/dsp/Repeats.cpp
@@ -59,6 +63,7 @@ target_sources(RevRev PRIVATE
     src/dsp/Reverser.cpp
     src/dsp/SafetyStage.cpp
     src/presets/Presets.cpp
+    src/ui/BouncePanel.cpp
     src/ui/Cat.cpp
     src/ui/PawSlider.cpp
     src/ui/PatternMenu.cpp

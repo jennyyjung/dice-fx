@@ -50,7 +50,20 @@ Already checked automatically: every pattern changes the sound on every module, 
 | Set Reverb to 70% and choose Pulse | The reverb rings on between pulses | |
 | Loop one bar | The pattern starts at the start of the loop | |
 
-## 4. Reverse reverb: in the rack, or frozen and bounced?
+## 4. Does the bounce fit into Live?
+
+Already checked automatically: the swell ends exactly where the sound starts, the file is a whole number of bars, Catch and Preview work, and Preview never goes over -1 dBFS. **Dragging in and out of Live has not been tried.**
+
+| Try this | Good | Notes |
+|---|---|---|
+| Drag a sample from Finder or Explorer into the Original row | Its waveform appears, and the reverse one under it | |
+| Drag a sample from Live's browser into it | The same. If nothing happens, use Catch | |
+| Press Catch, then play the track | It records from the first sound and stops with the song | |
+| Press Preview with Reverse, then with Both | The track is silent during the preview. The swell leads into the sound | |
+| Move a paw during Preview | The sound changes without a click | |
+| Drag the Reverse row onto an audio track, its start as many bars before the sound as the row says | The swell ends on the sound. If it doesn't, turn Warp off on the clip | |
+
+## 5. Reverse reverb: in the rack, or frozen and bounced?
 
 There are two separate questions here.
 
@@ -71,7 +84,7 @@ If the end sounds cut off after a bounce, drag the right edge of the new clip ou
 
 ### Which way gives the best reverse reverb?
 
-A real reverse reverb swells **into** a sound. A live plugin can't hear the future, so in the rack the swell always comes **after** the sound. Try all three on one vocal word or snare:
+A real reverse reverb swells **into** a sound. A live plugin can't hear the future, so in the rack the swell always comes **after** the sound. The two rows below the modules do that for you, see part 4. By hand, try all three on one vocal word or snare:
 
 | Way | How | What to expect |
 |---|---|---|

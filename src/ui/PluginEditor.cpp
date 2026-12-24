@@ -25,7 +25,8 @@ PluginEditor::Chain::Chain (PluginProcessor& processor)
                   { processor, ParamID::feedback, ParamID::feedbackOn, ParamID::feedbackPattern },
                   { processor, ParamID::drive, ParamID::driveOn, ParamID::drivePattern },
                   { processor, ParamID::reverb, ParamID::reverbOn, ParamID::reverbPattern },
-                  { processor, ParamID::mix, ParamID::mixOn, ParamID::mixPattern } } }
+                  { processor, ParamID::mix, ParamID::mixOn, ParamID::mixPattern } } },
+      bounce (processor.bounce)
 {
     presets.setTextWhenNothingSelected ("Presets");
     presets.setTitle ("Presets");
@@ -34,6 +35,7 @@ PluginEditor::Chain::Chain (PluginProcessor& processor)
 
     addAndMakeVisible (presets);
     addAndMakeVisible (save);
+    addAndMakeVisible (bounce);
 
     for (auto& module : modules)
     {
@@ -138,6 +140,7 @@ void PluginEditor::Chain::resized()
 {
     save.setBounds (812, 26, 122, 38);
     presets.setBounds (618, 26, 184, 38);
+    bounce.setBounds (26, 531, 908, 158);
 
     for (int i = 0; i < static_cast<int> (modules.size()); ++i)
     {

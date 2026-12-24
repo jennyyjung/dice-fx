@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Parameters.h"
+#include "bounce/Bounce.h"
 #include "dsp/ReverseDelay.h"
 
 namespace revrev
@@ -23,7 +24,7 @@ public:
     const juce::String getName() const override { return "RevRev"; }
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
-    double getTailLengthSeconds() const override { return engine.getTailSeconds (readSettings()); }
+    double getTailLengthSeconds() const override;
 
     int getNumPrograms() override { return 1; }
     int getCurrentProgram() override { return 0; }
@@ -37,12 +38,14 @@ public:
     float getBarPosition() const noexcept { return engine.getBarPosition(); }
 
     juce::AudioProcessorValueTreeState parameters;
+    Bounce bounce { [this] { return readBounceSettings(); }, [this] { return engine.getBpm(); } };
 
     // Editor width in logical pixels, stored in the state so a reopened window keeps its size.
     std::atomic<int> editorWidth { 960 };
 
 private:
     Settings readSettings() const noexcept;
+    Settings readBounceSettings() const noexcept;
 
     std::array<std::atomic<float>*, ParamID::knobs.size()> values {};
     std::array<std::atomic<float>*, ParamID::patterns.size()> patternValues {};

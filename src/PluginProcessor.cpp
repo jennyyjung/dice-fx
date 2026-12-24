@@ -35,6 +35,7 @@ PluginProcessor::PluginProcessor()
 void PluginProcessor::prepareToPlay (double sampleRate, int maximumBlockSize)
 {
     engine.prepare (sampleRate, juce::jmax (1, maximumBlockSize));
+    bounce.prepare (sampleRate);
 }
 
 Settings PluginProcessor::readSettings() const noexcept
@@ -56,6 +57,27 @@ Settings PluginProcessor::readSettings() const noexcept
              .pitchOn = on (2) };
 }
 
+// A bounce is only the effect, so the Dry/Wet paw doesn't matter. Its pattern does, because it shapes the sound.
+Settings PluginProcessor::readBounceSettings() const noexcept
+{
+    auto settings = readSettings();
+    settings.mix = 1.0f;
+
+    if (switchValues[0]->load (std::memory_order_relaxed) < 0.5f)
+        settings.patterns.mix = 0;
+
+    return settings;
+}
+
+double PluginProcessor::getTailLengthSeconds() const
+{
+    // Hosts may stop calling a plugin that has gone quiet, which would leave Preview and Catch without audio.
+    if (bounce.needsAudio())
+        return std::numeric_limits<double>::infinity();
+
+    return engine.getTailSeconds (readSettings());
+}
+
 bool PluginProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
     const auto output = layouts.getMainOutputChannelSet();
@@ -71,7 +93,9 @@ void PluginProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     for (int channel = getTotalNumInputChannels(); channel < getTotalNumOutputChannels(); ++channel)
         buffer.clear (channel, 0, buffer.getNumSamples());
 
+    bounce.capture (buffer, getPlayHead());
     engine.process (buffer, readSettings(), getPlayHead());
+    bounce.play (buffer);
 }
 
 juce::AudioProcessorEditor* PluginProcessor::createEditor() { return new PluginEditor (*this); }

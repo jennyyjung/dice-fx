@@ -10,6 +10,8 @@ namespace revrev
 class Reverser
 {
 public:
+    static constexpr double fadeSeconds = 0.02; // how long slices crossfade
+
     void prepare (double sampleRate, double maxSliceSeconds, double maxSpeed);
     void clear() noexcept;
 

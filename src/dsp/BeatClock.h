@@ -36,9 +36,11 @@ public:
     double getQuarter() const noexcept { return quarter; }
 
     // Position in a bar of 4/4, from 0 to 1. The nudge keeps rounding errors from landing just before a step.
-    double getBar() const noexcept
+    double getBar() const noexcept { return toBar (quarter); }
+
+    static double toBar (double quarters) noexcept
     {
-        const auto bars = (quarter + 1.0e-6) / 4.0;
+        const auto bars = (quarters + 1.0e-6) / 4.0;
         return bars - std::floor (bars);
     }
 

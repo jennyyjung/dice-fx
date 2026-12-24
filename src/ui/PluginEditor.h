@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../PluginProcessor.h"
+#include "BouncePanel.h"
 #include "PatternMenu.h"
 #include "PawSlider.h"
 #include "Theme.h"
@@ -16,7 +17,7 @@ public:
     void resized() override;
 
     static constexpr int designWidth = 960;
-    static constexpr int designHeight = 540;
+    static constexpr int designHeight = 708;
 
 private:
     // Everything is laid out once at the design size, then scaled as a whole.
@@ -47,6 +48,7 @@ private:
         };
 
         std::array<Module, 6> modules;
+        BouncePanel bounce;
         StepBox presets;
         juce::TextButton save { "Save current" };
         juce::Array<juce::File> userPresets;

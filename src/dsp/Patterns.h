@@ -18,6 +18,7 @@ extern const std::array<Pattern, 15> patterns;
 struct PatternChoice
 {
     int mix = 0, time = 0, pitch = 0, feedback = 0, drive = 0, reverb = 0;
+    bool operator== (const PatternChoice&) const = default;
 };
 
 // Plays one pattern, with its corners rounded over a few milliseconds so that steps don't click.

@@ -6,7 +6,6 @@ namespace revrev
 {
 namespace
 {
-constexpr double fadeSeconds = 0.02;
 constexpr double startAge = 1.0; // leaves room for the interpolator
 }
 
