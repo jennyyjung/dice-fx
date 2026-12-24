@@ -8,8 +8,9 @@ namespace
 enum { steady, pulse, offbeat, pump, pluck, rise, fall, wave, ripple, stutter, tresillo, clave, stairs, build, broken };
 }
 
-// The first two were approved by ear. The rest are placeholders that recombine their pitch, length, reverb and movement.
-const std::array<FactoryPreset, 10> factoryPresets { {
+// Init is where a new RevRev starts. The next two were approved by ear. The rest are placeholders that recombine their pitch, length, reverb and movement.
+const std::array<FactoryPreset, 11> factoryPresets { {
+    { "Init", 0.00f, 4, 0, 0.00f, 0.00f, 0.00f },                                                           // 1/4
     { "Halo", 0.48f, 6, 12, 0.35f, 0.00f, 0.78f, { .mix = ripple, .reverb = wave } },                       // 1 bar, for drum loops
     { "Undertow", 0.58f, 5, -12, 0.35f, 0.12f, 0.55f, { .mix = pump } },                                    // 1/2, for pads
     { "Sunbeam", 0.50f, 5, 12, 0.35f, 0.00f, 0.72f, { .mix = pump } },                                      // 1/2, Undertow turned upwards
@@ -38,6 +39,8 @@ void setParameter (juce::AudioProcessorValueTreeState& state, const char* id, fl
     parameter->endChangeGesture();
 }
 }
+
+void startAtInit (juce::AudioProcessorValueTreeState& state) { state.state.setProperty (nameProperty, factoryPresets[0].name, nullptr); }
 
 void applyFactory (juce::AudioProcessorValueTreeState& state, const FactoryPreset& preset)
 {

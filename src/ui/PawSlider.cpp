@@ -32,9 +32,32 @@ void PawSlider::Paw::resized()
 
 void PawSlider::Paw::mouseDown (const juce::MouseEvent& event)
 {
+    held = ! event.mods.isPopupMenu();
+
+    if (! held)
+        return;
+
     // Grabbing the paw must not move it. Pressing elsewhere brings it there.
     setSliderSnapsToMousePosition (centre().getDistanceFrom (event.position) > pawRadius);
     Slider::mouseDown (event);
+}
+
+void PawSlider::Paw::mouseDrag (const juce::MouseEvent& event)
+{
+    if (held)
+        Slider::mouseDrag (event);
+}
+
+void PawSlider::Paw::mouseUp (const juce::MouseEvent& event)
+{
+    if (std::exchange (held, false))
+        Slider::mouseUp (event);
+}
+
+void PawSlider::Paw::mouseDoubleClick (const juce::MouseEvent& event)
+{
+    if (! event.mods.isPopupMenu())
+        Slider::mouseDoubleClick (event);
 }
 
 void PawSlider::Paw::paint (juce::Graphics& g)
@@ -103,7 +126,7 @@ void PawSlider::showPower()
 
 void PawSlider::mouseUp (const juce::MouseEvent& event)
 {
-    if (power != nullptr && event.mods.isLeftButtonDown() && ! event.mouseWasDraggedSinceMouseDown())
+    if (power != nullptr && event.mods.isLeftButtonDown() && ! event.mods.isPopupMenu() && ! event.mouseWasDraggedSinceMouseDown())
         power->flip();
 }
 

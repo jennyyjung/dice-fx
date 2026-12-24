@@ -12,6 +12,12 @@ PowerButton::PowerButton (juce::AudioProcessorValueTreeState& state, const juce:
     onStateChange = std::move (onChange);
 }
 
+void PowerButton::mouseDown (const juce::MouseEvent& event)
+{
+    if (! event.mods.isPopupMenu())
+        Button::mouseDown (event);
+}
+
 void PowerButton::paintButton (juce::Graphics& g, bool highlighted, bool)
 {
     const auto circle = getLocalBounds().toFloat().withSizeKeepingCentre (24.0f, 24.0f);

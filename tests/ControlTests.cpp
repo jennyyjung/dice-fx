@@ -20,12 +20,20 @@ void collectSliders (juce::Component& parent, std::vector<juce::Slider*>& found)
     }
 }
 
-juce::MouseEvent mouseAt (juce::Component& target, juce::Point<float> position, juce::Point<float> start)
+juce::MouseEvent mouseAt (juce::Component& target, juce::Point<float> position, juce::Point<float> start,
+                          juce::ModifierKeys keys = juce::ModifierKeys::leftButtonModifier)
 {
     const auto now = juce::Time::getCurrentTime();
-    return { juce::Desktop::getInstance().getMainMouseSource(), position, juce::ModifierKeys::leftButtonModifier,
+    return { juce::Desktop::getInstance().getMainMouseSource(), position, keys,
              juce::MouseInputSource::defaultPressure, juce::MouseInputSource::defaultOrientation, juce::MouseInputSource::defaultRotation,
              juce::MouseInputSource::defaultTiltX, juce::MouseInputSource::defaultTiltY, &target, &target, now, start, now, 1, position != start };
+}
+
+// Init passes the track through, which would hide what a test listens for.
+void makeAudible (PluginProcessor& processor)
+{
+    for (const auto& [id, value] : { std::pair { ParamID::mix, 0.5f }, { ParamID::feedback, 0.35f }, { ParamID::reverb, 0.2f } })
+        processor.parameters.getParameter (id)->setValueNotifyingHost (value);
 }
 
 struct Player
@@ -145,6 +153,8 @@ TEST_CASE ("every control changes the sound")
 {
     const auto index = GENERATE (0, 1, 2, 3, 4, 5);
     PluginProcessor low, high;
+    makeAudible (low);
+    makeAudible (high);
     low.getParameters()[index]->setValueNotifyingHost (0.1f);
     high.getParameters()[index]->setValueNotifyingHost (0.9f);
     const auto a = Player (low).run (750), b = Player (high).run (750);
@@ -186,6 +196,7 @@ TEST_CASE ("with Time off, its paw and its pattern change nothing")
     for (const auto position : { 0.0f, 0.5f, 1.0f })
     {
         PluginProcessor processor;
+        makeAudible (processor);
         processor.parameters.getParameter (ParamID::feedback)->setValueNotifyingHost (0.8f);
         processor.parameters.getParameter (ParamID::pitch)->setValueNotifyingHost (0.7f);
         processor.parameters.getParameter (ParamID::timeOn)->setValueNotifyingHost (0.0f);
@@ -207,6 +218,7 @@ TEST_CASE ("turning or switching a control while playing doesn't click")
     const auto sharpestBend = [index] (const std::function<float (int)>& position)
     {
         PluginProcessor processor;
+        makeAudible (processor);
         processor.parameters.getParameter (ParamID::mix)->setValueNotifyingHost (1.0f);
         processor.parameters.getParameter (ParamID::reverb)->setValueNotifyingHost (index == 16 ? 0.5f : 0.0f);
         processor.parameters.getParameter (ParamID::drive)->setValueNotifyingHost (index == 15 ? 0.3f : 0.0f);
@@ -379,9 +391,101 @@ TEST_CASE ("the preset chevrons load the preset")
         if (auto* menu = dynamic_cast<StepBox*> (child); menu != nullptr && menu->getTitle() == "Presets")
             for (auto* part : menu->getChildren())
                 if (auto* button = dynamic_cast<juce::Button*> (part); button != nullptr && button->getTitle() == "Next")
-                    for (const auto& expected : factoryPresets)
+                {
+                    // A new plugin sits at the first one, Init.
+                    CHECK (menu->getText() == factoryPresets[0].name);
+
+                    for (size_t i = 1; i < factoryPresets.size(); ++i)
                     {
                         button->onClick();
-                        CHECK (processor.parameters.state.getProperty ("presetName").toString() == expected.name);
+                        CHECK (presets::currentName (processor.parameters) == factoryPresets[i].name);
                     }
+                }
+}
+
+TEST_CASE ("a new plugin is at Init, and lets the track through untouched")
+{
+    PluginProcessor fresh, chosen;
+    presets::applyFactory (chosen.parameters, factoryPresets[2]);
+    presets::applyFactory (chosen.parameters, factoryPresets[0]);
+    CHECK (presets::currentName (fresh.parameters) == "Init");
+
+    for (int i = 0; i < fresh.getParameters().size(); ++i)
+        CHECK (juce::exactlyEqual (fresh.getParameters()[i]->getValue(), chosen.getParameters()[i]->getValue()));
+
+    const auto value = [&] (const char* id) { return fresh.parameters.getRawParameterValue (id)->load(); };
+    for (const auto* id : { ParamID::mix, ParamID::pitch, ParamID::feedback, ParamID::drive, ParamID::reverb })
+        CHECK (juce::exactlyEqual (value (id), 0.0f));
+    CHECK (juce::String (divisions[static_cast<size_t> (value (ParamID::time))].name) == "1/4");
+
+    const auto output = Player (fresh).run (20);
+    auto worst = 0.0;
+    for (size_t i = 0; i < output.size(); ++i)
+        worst = juce::jmax (worst, std::abs (output[i] - 0.4 * std::sin (juce::MathConstants<double>::twoPi * 200.0 * static_cast<double> (i) / 48000.0)));
+    CHECK (worst < 1.0e-6);
+}
+
+TEST_CASE ("a right click anywhere on a module solos it, and another brings the rest back")
+{
+    PluginProcessor processor;
+    presets::applyFactory (processor.parameters, factoryPresets[1]);
+    const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
+    editor->setVisible (true);
+    auto& chain = *editor->getChildComponent (0);
+
+    const auto on = [&]
+    {
+        juce::String result;
+        for (const auto* id : ParamID::switches)
+            result << (processor.parameters.getRawParameterValue (id)->load() > 0.5f ? '1' : '0');
+        return result;
+    };
+
+    juce::Array<float> before;
+    for (const auto* id : ParamID::knobs)
+        before.add (processor.parameters.getRawParameterValue (id)->load());
+
+    // On a Mac, Control and a click is a right click too.
+    const auto keys = GENERATE (static_cast<int> (juce::ModifierKeys::rightButtonModifier),
+                                static_cast<int> (juce::ModifierKeys::leftButtonModifier | juce::ModifierKeys::popupMenuClickModifier));
+
+    // Clicks what is really there, and passes it on to the window like JUCE does.
+    const auto rightClick = [&] (int card, int x, int y)
+    {
+        const auto place = juce::Point<int> { 26 + card * 153 + x, 117 + y };
+        auto* target = chain.getComponentAt (place);
+        REQUIRE (target != nullptr);
+        const auto local = target->getLocalPoint (&chain, place).toFloat();
+        const auto event = mouseAt (*target, local, local, keys);
+        target->mouseDown (event);
+        if (target != &chain)
+            chain.mouseDown (event);
+        target->mouseUp (event);
+    };
+
+    // The name, the switch, the paw's lane, the value, the curve, a chevron, and the edge of the card.
+    for (const auto& [x, y] : { std::pair { 30, 25 }, { 118, 27 }, { 70, 80 }, { 70, 310 }, { 70, 345 }, { 20, 380 }, { 4, 200 } })
+    {
+        CAPTURE (x, y);
+        rightClick (4, x, y);
+        CHECK (on() == "00001");
+        rightClick (1, x, y);
+        CHECK (on() == "01000");
+        rightClick (1, x, y);
+        CHECK (on() == "11111");
+        rightClick (5, x, y); // Dry/Wet has no switch
+        CHECK (on() == "11111");
+    }
+
+    // A module that was off before goes back to off.
+    processor.parameters.getParameter (ParamID::driveOn)->setValueNotifyingHost (0.0f);
+    rightClick (3, 30, 25);
+    CHECK (on() == "00010");
+    rightClick (3, 30, 25);
+    CHECK (on() == "11101");
+
+    for (int i = 0; i < before.size(); ++i)
+        CHECK (juce::exactlyEqual (before[i], processor.parameters.getRawParameterValue (ParamID::knobs[static_cast<size_t> (i)])->load()));
+    for (const auto* id : { ParamID::timePattern, ParamID::pitchPattern, ParamID::drivePattern })
+        CHECK (juce::roundToInt (processor.parameters.getRawParameterValue (id)->load()) == 0);
 }

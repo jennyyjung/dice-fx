@@ -24,6 +24,7 @@ Already checked automatically: every control changes the sound, and sweeping it 
 |---|---|---|
 | Turn each control while the loop plays | You hear it change, with no clicks. **Time and Pitch wait for the next slice**, which is normal | |
 | Switch each module off and on while the loop plays | You hear it leave and return, with no clicks. With Time off, nothing is reversed and the effect follows the track closely | |
+| Right-click a module, then right-click it again | The others switch off, then come back | |
 | Record a paw move as automation, then play it back | The paw moves on screen and sounds the same | |
 | Loop two bars, then jump around the song | Slices stay on the beat | |
 | Stop the song | The repeats and reverb fade out | |

@@ -41,13 +41,53 @@ PluginEditor::Chain::Chain (PluginProcessor& processor)
     {
         addAndMakeVisible (module.paw);
         addAndMakeVisible (module.pattern);
+        module.paw.addMouseListener (this, true);
+        module.pattern.addMouseListener (this, true);
     }
 
+    onBeforeSolo.fill (true);
     fillPresetList();
     showPresetName();
     sway.startTimerHz (20);
     startTimerHz (5); // the host can replace the state at any time
     setOpaque (true);
+}
+
+void PluginEditor::Chain::mouseDown (const juce::MouseEvent& event)
+{
+    if (! event.mods.isPopupMenu())
+        return;
+
+    // The switches are in the order of the cards. Dry/Wet comes last and has none, so there is nothing to solo.
+    for (size_t i = 0; i < ParamID::switches.size(); ++i)
+        if (cardBounds (static_cast<int> (i)).contains (event.getEventRelativeTo (this).getPosition()))
+            solo (i);
+}
+
+void PluginEditor::Chain::solo (size_t switchIndex)
+{
+    std::array<bool, ParamID::switches.size()> on {}, only {};
+    only[switchIndex] = true;
+
+    for (size_t i = 0; i < on.size(); ++i)
+        on[i] = state.getRawParameterValue (ParamID::switches[i])->load() >= 0.5f;
+
+    // Going from one solo to the next keeps what was on before the first.
+    if (std::count (on.begin(), on.end(), true) > 1)
+        onBeforeSolo = on;
+
+    const auto& wanted = on == only ? onBeforeSolo : only;
+
+    for (size_t i = 0; i < on.size(); ++i)
+    {
+        if (on[i] == wanted[i])
+            continue;
+
+        auto* parameter = state.getParameter (ParamID::switches[i]);
+        parameter->beginChangeGesture();
+        parameter->setValueNotifyingHost (wanted[i] ? 1.0f : 0.0f);
+        parameter->endChangeGesture();
+    }
 }
 
 void PluginEditor::Chain::fillPresetList()

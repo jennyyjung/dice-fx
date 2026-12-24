@@ -26,7 +26,7 @@ TEST_CASE ("the window keeps its shape and its size")
 TEST_CASE ("render the window to a picture", "[.screenshot]")
 {
     PluginProcessor processor;
-    presets::applyFactory (processor.parameters, factoryPresets[0]);
+    presets::applyFactory (processor.parameters, factoryPresets[1]);
 
     processor.parameters.getParameter (ParamID::driveOn)->setValueNotifyingHost (0.0f);
 

@@ -10,6 +10,12 @@ StepBox::Chevron::Chevron (const juce::String& title, bool pointsRight) : juce::
     setWantsKeyboardFocus (false); // the arrow keys already step through a focused menu
 }
 
+void StepBox::Chevron::mouseDown (const juce::MouseEvent& event)
+{
+    if (! event.mods.isPopupMenu())
+        Button::mouseDown (event);
+}
+
 void StepBox::Chevron::paintButton (juce::Graphics& g, bool highlighted, bool down)
 {
     const auto centre = getLocalBounds().toFloat().getCentre();

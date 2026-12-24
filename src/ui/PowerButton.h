@@ -13,6 +13,8 @@ public:
     bool isOn() const { return getToggleState(); }
     void flip() { setToggleState (! getToggleState(), juce::sendNotificationSync); }
 
+    void mouseDown (const juce::MouseEvent&) override;
+
 private:
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
 

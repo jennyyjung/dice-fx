@@ -26,12 +26,13 @@ bisu chose this on 22 December: a chain of white vertical blocks, one per module
 | In every block | What it does |
 |---|---|
 | On/off, next to the name (not on Dry/Wet) | One click. Off turns the module grey and keeps its settings |
+| Solo | Right-click anywhere on a module to switch all the others off. Right-click it again to bring them back. Dry/Wet can't be soloed, and stays as it is |
 | Paw | Drag it, or press anywhere in its lane to bring it there |
 | Pattern | One of 15 shapes, one bar long. Steady leaves the paw's value alone |
 
-The top bar has 10 factory presets, plus your own through "Save current". Halo (drum loops) and Undertow (pads) are approved by ear. bisu asked for 8 placeholders that combine them in other ways: Sunbeam, Moonwell, Paper Kite, Deep End, Fifth Cloud, Slow Tide, Skylark and Cat Nap. The order of the blocks is fixed.
+The top bar has Init and 10 factory presets, plus your own through "Save current". A new RevRev starts at Init: Time at 1/4, everything else at 0, every module on and every pattern on Steady. With Dry/Wet at 0 the track passes through untouched. Halo (drum loops) and Undertow (pads) are approved by ear. bisu asked for 8 placeholders that combine them in other ways: Sunbeam, Moonwell, Paper Kite, Deep End, Fifth Cloud, Slow Tide, Skylark and Cat Nap. The order of the blocks is fixed.
 
-All controls, patterns and switches can be automated. The window is resizable and keeps its shape. Double-click a control to reset it.
+All controls, patterns and switches can be automated. The window is resizable and keeps its shape. Double-click a control to reset it to Init.
 
 ## Sound
 Signal order: **Reverse with pitch → Repeats → Drive → Reverb → Dry/Wet → Safety**. [REVERSE_DELAY.md](REVERSE_DELAY.md) explains each part.

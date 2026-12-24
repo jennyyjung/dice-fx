@@ -417,7 +417,7 @@ TEST_CASE ("render the window with a bounce to a picture", "[.screenshot]")
     const auto source = juce::File::getCurrentWorkingDirectory().getChildFile ("Vocal chop.wav");
     writeWav (source, makeClip (bar, [] (int i) { return hit (i % 24000) * (i < 72000 ? 1.0f : 0.5f); })->audio);
     PluginProcessor processor;
-    presets::applyFactory (processor.parameters, factoryPresets[1]);
+    presets::applyFactory (processor.parameters, factoryPresets[2]);
     processor.prepareToPlay (rate, 512);
     processor.bounce.load (source);
     REQUIRE (waitUntil ([&] { return processor.bounce.isUpToDate(); }));

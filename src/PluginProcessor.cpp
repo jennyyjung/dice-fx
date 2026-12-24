@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 
+#include "presets/Presets.h"
 #include "ui/PluginEditor.h"
 
 #if defined(__FAST_MATH__) || defined(_M_FP_FAST)
@@ -30,6 +31,8 @@ PluginProcessor::PluginProcessor()
 
     for (size_t i = 0; i < switchValues.size(); ++i)
         switchValues[i] = parameters.getRawParameterValue (ParamID::switches[i]);
+
+    presets::startAtInit (parameters);
 }
 
 void PluginProcessor::prepareToPlay (double sampleRate, int maximumBlockSize)
