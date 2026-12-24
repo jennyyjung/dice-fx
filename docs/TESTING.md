@@ -37,6 +37,14 @@ Play the same loop through each one. Score it 1 to 5 and say **keep, change or d
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Halo | 48% | 1 bar | +12 | 35% | 0% | 78% | Dry/Wet: Ripple, Reverb: Wave | | | | Keep, for drum loops |
 | Undertow | 58% | 1/2 | -12 | 35% | 12% | 55% | Dry/Wet: Pump | | | | Keep, for pads |
+| Sunbeam | 50% | 1/2 | +12 | 35% | 0% | 72% | Dry/Wet: Pump | | | | |
+| Moonwell | 55% | 1 bar | -12 | 30% | 6% | 78% | Dry/Wet: Ripple, Reverb: Wave | | | | |
+| Paper Kite | 46% | 1/4 | +12 | 45% | 0% | 65% | Dry/Wet: Tresillo, Reverb: Wave | | | | |
+| Deep End | 60% | 1 bar | -12 | 40% | 18% | 60% | Dry/Wet: Rise, Drive: Wave | | | | |
+| Fifth Cloud | 48% | 1/2 | +7 | 38% | 0% | 80% | Dry/Wet: Ripple, Feedback: Wave | | | | |
+| Slow Tide | 56% | 1 bar | -5 | 32% | 10% | 66% | Dry/Wet: Wave, Reverb: Rise | | | | |
+| Skylark | 45% | 1/8 dotted | +12 | 50% | 0% | 70% | Dry/Wet: Pluck, Reverb: Ripple | | | | |
+| Cat Nap | 54% | 1/2 | -12 | 28% | 8% | 70% | Dry/Wet: Pump, Pitch: Stairs | | | | |
 
 ### Patterns
 
@@ -58,6 +66,7 @@ Already checked automatically: the swell ends exactly where the sound starts, th
 |---|---|---|
 | Drag a sample from Finder or Explorer onto the window | Its waveform appears, and the reverse one under it | |
 | Drag a downloaded sample from the Splice app onto it | The same | |
+| Consolidate a clip in Live, then drag the new file onto it | The same | |
 | Drag one of your own samples from Live's browser onto it | The same. If nothing happens, use Catch. Splice sounds in Live's browser can't be dropped on plugins | |
 | Press Catch, then play the track | It records from the first sound and stops with the song | |
 | Press Preview with Reverse, then with Both | The track is silent during the preview. The swell leads into the sound | |

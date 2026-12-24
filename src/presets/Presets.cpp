@@ -8,9 +8,18 @@ namespace
 enum { steady, pulse, offbeat, pump, pluck, rise, fall, wave, ripple, stutter, tresillo, clave, stairs, build, broken };
 }
 
-const std::array<FactoryPreset, 2> factoryPresets { {
-    { "Halo", 0.48f, 6, 12, 0.35f, 0.00f, 0.78f, { .mix = ripple, .reverb = wave } }, // 1 bar, for drum loops
-    { "Undertow", 0.58f, 5, -12, 0.35f, 0.12f, 0.55f, { .mix = pump } },              // 1/2, for pads
+// The first two were approved by ear. The rest are placeholders that recombine their pitch, length, reverb and movement.
+const std::array<FactoryPreset, 10> factoryPresets { {
+    { "Halo", 0.48f, 6, 12, 0.35f, 0.00f, 0.78f, { .mix = ripple, .reverb = wave } },                       // 1 bar, for drum loops
+    { "Undertow", 0.58f, 5, -12, 0.35f, 0.12f, 0.55f, { .mix = pump } },                                    // 1/2, for pads
+    { "Sunbeam", 0.50f, 5, 12, 0.35f, 0.00f, 0.72f, { .mix = pump } },                                      // 1/2, Undertow turned upwards
+    { "Moonwell", 0.55f, 6, -12, 0.30f, 0.06f, 0.78f, { .mix = ripple, .reverb = wave } },                  // 1 bar, Halo turned downwards
+    { "Paper Kite", 0.46f, 4, 12, 0.45f, 0.00f, 0.65f, { .mix = tresillo, .reverb = wave } },               // 1/4
+    { "Deep End", 0.60f, 6, -12, 0.40f, 0.18f, 0.60f, { .mix = rise, .drive = wave } },                     // 1 bar
+    { "Fifth Cloud", 0.48f, 5, 7, 0.38f, 0.00f, 0.80f, { .mix = ripple, .feedback = wave } },               // 1/2
+    { "Slow Tide", 0.56f, 6, -5, 0.32f, 0.10f, 0.66f, { .mix = wave, .reverb = rise } },                    // 1 bar
+    { "Skylark", 0.45f, 3, 12, 0.50f, 0.00f, 0.70f, { .mix = pluck, .reverb = ripple } },                   // 1/8 dotted
+    { "Cat Nap", 0.54f, 5, -12, 0.28f, 0.08f, 0.70f, { .mix = pump, .pitch = stairs } },                    // 1/2
 } };
 
 namespace presets

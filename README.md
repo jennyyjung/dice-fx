@@ -4,7 +4,7 @@ A playful reverse delay for Ableton Live: load it, pick a preset, raise a paw.
 
 It was called Dice FX until version 0.5.
 
-**Status:** the reverse delay works, with a rhythm pattern for every module and an on/off switch for every module but Dry/Wet. You can also drop a sound in and drag its [reverse reverb](docs/SPEC.md#bounce-a-reverse-reverb) out as an audio file. It has two factory presets, Halo and Undertow, both approved by ear.
+**Status:** the reverse delay works, with a rhythm pattern for every module and an on/off switch for every module but Dry/Wet. You can also drop a sound in and drag its [reverse reverb](docs/SPEC.md#bounce-a-reverse-reverb) out as an audio file. It has ten factory presets: Halo and Undertow, approved by ear, and eight placeholders in their style.
 
 - [What makes up a reverse delay](docs/REVERSE_DELAY.md)
 - [Spec](docs/SPEC.md)

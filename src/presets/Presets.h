@@ -15,7 +15,7 @@ struct FactoryPreset
     PatternChoice patterns {};
 };
 
-extern const std::array<FactoryPreset, 2> factoryPresets;
+extern const std::array<FactoryPreset, 10> factoryPresets;
 
 // Message thread only.
 namespace presets

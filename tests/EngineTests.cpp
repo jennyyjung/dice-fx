@@ -310,7 +310,7 @@ TEST_CASE ("presets from before the plugin was renamed stay in the list")
 
 TEST_CASE ("freezing gives the same result as playing live")
 {
-    const auto preset = GENERATE (0, 1);
+    const auto preset = GENERATE (range (0, 10));
     const auto& values = factoryPresets[static_cast<size_t> (preset)];
     const Settings settings { .mix = values.mix, .quarterNotes = divisions[static_cast<size_t> (values.time)].quarterNotes,
                               .semitones = values.semitones, .feedback = values.feedback, .drive = values.drive, .reverb = values.reverb, .patterns = values.patterns };

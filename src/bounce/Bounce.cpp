@@ -1,38 +1,11 @@
 #include "Bounce.h"
 
+#include "SoundFile.h"
+
 #include <juce_audio_formats/juce_audio_formats.h>
 
 namespace revrev
 {
-namespace
-{
-std::shared_ptr<const Clip> readClip (const juce::File& file)
-{
-    juce::AudioFormatManager formats;
-    formats.registerBasicFormats();
-    const std::unique_ptr<juce::AudioFormatReader> reader (formats.createReaderFor (file));
-
-    if (reader == nullptr || reader->lengthInSamples <= 0 || reader->sampleRate <= 0.0)
-        return {};
-
-    auto clip = std::make_shared<Clip>();
-    const auto length = static_cast<int> (juce::jmin (static_cast<double> (reader->lengthInSamples), Bounce::maxSeconds * reader->sampleRate));
-    clip->name = file.getFileNameWithoutExtension();
-    clip->sampleRate = reader->sampleRate;
-    clip->audio.setSize (2, length);
-    clip->wasCut = length < reader->lengthInSamples;
-
-    if (! reader->read (&clip->audio, 0, length, 0, true, true))
-        return {};
-
-    if (reader->numChannels == 1)
-        clip->audio.copyFrom (1, 0, clip->audio, 0, 0, length);
-
-    clip->peaks = findPeaks (clip->audio, clip->sampleRate);
-    return clip;
-}
-}
-
 Bounce::Bounce (std::function<Settings()> getSettings, std::function<double()> getBpm)
     : currentSettings (std::move (getSettings)), currentBpm (std::move (getBpm))
 {
@@ -68,9 +41,10 @@ void Bounce::load (const juce::File& file)
 
     getWorker().addJob ([this, file, request = ++lastRequest]
                         {
-                            auto loaded = shouldStop ? nullptr : readClip (file);
+                            auto loaded = readSound (file, maxSeconds, [&] { return shouldStop || request != lastRequest; });
                             const std::scoped_lock scoped (results.mutex);
-                            results.clip = std::move (loaded);
+                            results.clip = std::move (loaded.clip);
+                            results.problem = std::move (loaded.problem);
                             results.clipRequest = request;
                             results.clipDone = true;
                         });
@@ -190,6 +164,7 @@ void Bounce::timerCallback()
     {
         std::shared_ptr<const Clip> newClip;
         std::shared_ptr<const Reverse> newReverse;
+        juce::String newProblem;
         bool clipDone = false, reverseDone = false;
 
         {
@@ -197,6 +172,7 @@ void Bounce::timerCallback()
             clipDone = std::exchange (results.clipDone, false) && results.clipRequest == lastRequest;
             reverseDone = std::exchange (results.reverseDone, false);
             newClip = std::move (results.clip);
+            newProblem = std::move (results.problem);
             newReverse = std::move (results.reverse);
         }
 
@@ -207,7 +183,7 @@ void Bounce::timerCallback()
             if (newClip != nullptr)
                 setClip (std::move (newClip));
             else
-                problem = "Can't read that file. Try a WAV or AIFF.";
+                problem = newProblem;
         }
 
         if (reverseDone)

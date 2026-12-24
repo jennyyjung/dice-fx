@@ -1,4 +1,5 @@
 #include "PluginProcessor.h"
+#include "presets/Presets.h"
 #include "ui/PluginEditor.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -176,6 +177,25 @@ TEST_CASE ("switching a module off is the same as turning it to nothing")
 
     CAPTURE (index, worst);
     CHECK (worst < 1.0e-6f);
+}
+
+TEST_CASE ("with Time off, its paw and its pattern change nothing")
+{
+    std::vector<std::vector<float>> results;
+
+    for (const auto position : { 0.0f, 0.5f, 1.0f })
+    {
+        PluginProcessor processor;
+        processor.parameters.getParameter (ParamID::feedback)->setValueNotifyingHost (0.8f);
+        processor.parameters.getParameter (ParamID::pitch)->setValueNotifyingHost (0.7f);
+        processor.parameters.getParameter (ParamID::timeOn)->setValueNotifyingHost (0.0f);
+        processor.parameters.getParameter (ParamID::time)->setValueNotifyingHost (position);
+        processor.parameters.getParameter (ParamID::timePattern)->setValueNotifyingHost (position);
+        results.push_back (Player (processor).run (750));
+    }
+
+    CHECK (results[0] == results[1]);
+    CHECK (results[0] == results[2]);
 }
 
 TEST_CASE ("turning or switching a control while playing doesn't click")
@@ -359,9 +379,9 @@ TEST_CASE ("the preset chevrons load the preset")
         if (auto* menu = dynamic_cast<StepBox*> (child); menu != nullptr && menu->getTitle() == "Presets")
             for (auto* part : menu->getChildren())
                 if (auto* button = dynamic_cast<juce::Button*> (part); button != nullptr && button->getTitle() == "Next")
-                    for (const auto* expected : { "Halo", "Undertow" })
+                    for (const auto& expected : factoryPresets)
                     {
                         button->onClick();
-                        CHECK (processor.parameters.state.getProperty ("presetName").toString() == expected);
+                        CHECK (processor.parameters.state.getProperty ("presetName").toString() == expected.name);
                     }
 }

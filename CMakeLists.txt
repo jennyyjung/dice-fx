@@ -4,7 +4,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "macOS architectures")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-project(RevRev VERSION 0.7.0 LANGUAGES C CXX)
+project(RevRev VERSION 0.7.1 LANGUAGES C CXX)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
@@ -56,6 +56,7 @@ target_sources(RevRev PRIVATE
     src/bounce/Catcher.cpp
     src/bounce/PreviewPlayer.cpp
     src/bounce/ReverseRender.cpp
+    src/bounce/SoundFile.cpp
     src/dsp/Drive.cpp
     src/dsp/Patterns.cpp
     src/dsp/Repeats.cpp

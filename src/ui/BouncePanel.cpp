@@ -1,5 +1,6 @@
 #include "BouncePanel.h"
 
+#include "../bounce/SoundFile.h"
 #include "Theme.h"
 
 namespace revrev
@@ -120,8 +121,9 @@ juce::File BouncePanel::findSound (const juce::StringArray& files)
     }();
 
     for (const auto& path : files)
-        if (juce::File::isAbsolutePath (path) && juce::File (path).hasFileExtension (extensions))
-            return juce::File (path);
+        if (juce::File::isAbsolutePath (path))
+            if (const auto file = soundFor (juce::File (path)); file.hasFileExtension (extensions))
+                return file;
 
     return {};
 }

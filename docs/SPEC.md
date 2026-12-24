@@ -29,7 +29,7 @@ bisu chose this on 22 December: a chain of white vertical blocks, one per module
 | Paw | Drag it, or press anywhere in its lane to bring it there |
 | Pattern | One of 15 shapes, one bar long. Steady leaves the paw's value alone |
 
-The top bar has 2 factory presets, Halo (drum loops) and Undertow (pads), plus your own through "Save current". The order of the blocks is fixed.
+The top bar has 10 factory presets, plus your own through "Save current". Halo (drum loops) and Undertow (pads) are approved by ear. bisu asked for 8 placeholders that combine them in other ways: Sunbeam, Moonwell, Paper Kite, Deep End, Fifth Cloud, Slow Tide, Skylark and Cat Nap. The order of the blocks is fixed.
 
 All controls, patterns and switches can be automated. The window is resizable and keeps its shape. Double-click a control to reset it.
 
@@ -44,7 +44,7 @@ Signal order: **Reverse with pitch → Repeats → Drive → Reverb → Dry/Wet 
 
 | Module | When it's off |
 |---|---|
-| Time | Slices play forwards, like a normal delay with the same time. Its pattern rests |
+| Time | Slices play forwards, like a normal delay of 1/4. The paw and its pattern change nothing |
 | Pitch | Original pitch, at once |
 | Feedback, Drive, Reverb | The same as 0% |
 
@@ -62,6 +62,7 @@ bisu asked for this on 24 December. A live effect can't hear the future, so its 
 - **It follows the modules:** move a paw, change a pattern or change the tempo, and it is made again.
 - **Dry/Wet:** a bounce is always the effect alone, so this paw does nothing here. Its pattern still shapes the bounce.
 - **On the grid:** the file starts 1 to 4 whole bars before the original, and lasts a whole number of bars. Put its start that many bars before your sound.
+- **Files a DAW has just made**, such as a clip consolidated in Live, may not be finished on disk. RevRev reads what is there, and keeps trying for about 3 seconds.
 - **Splice:** drag a downloaded sample from the Splice app. Splice sounds in Live's own browser can't be dropped on any plugin, [a limit of Live](https://help.ableton.com/hc/en-us/articles/22060471916316-Splice-integration-in-Ableton-Live-FAQ). Put those on the track and use Catch.
 - **Catch** starts at the first sound. If the song is already sounding, it waits for the next bar. It ends when you press Stop, when the song stops, or after 60 seconds.
 - **Files** are kept in `Music/RevRev Bounces`, because Live sets refer to them there. RevRev never deletes them.

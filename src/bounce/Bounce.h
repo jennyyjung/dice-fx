@@ -81,12 +81,13 @@ private:
     {
         std::mutex mutex;
         std::shared_ptr<const Clip> clip;
+        juce::String problem;
         std::shared_ptr<const Reverse> reverse;
         bool clipDone = false, reverseDone = false;
         int clipRequest = 0;
     } results;
 
-    int lastRequest = 0;
+    std::atomic<int> lastRequest { 0 };
     std::atomic<bool> shouldStop { false };
     std::unique_ptr<juce::ThreadPool> worker; // made on first use. Last, so it ends before what it uses
 

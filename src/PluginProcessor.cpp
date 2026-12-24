@@ -47,12 +47,12 @@ Settings PluginProcessor::readSettings() const noexcept
     const auto division = juce::jlimit (0, static_cast<int> (divisions.size()) - 1, juce::roundToInt (value (1)));
 
     return { .mix = value (0),
-             .quarterNotes = divisions[static_cast<size_t> (division)].quarterNotes,
+             .quarterNotes = on (0) ? divisions[static_cast<size_t> (division)].quarterNotes : quarterNotesWithoutTime,
              .semitones = juce::roundToInt (value (2)),
              .feedback = on (2) ? value (3) : 0.0f,
              .drive = on (3) ? value (4) : 0.0f,
              .reverb = on (4) ? value (5) : 0.0f,
-             .patterns = { .mix = pattern (0), .time = pattern (1), .pitch = pattern (2), .feedback = pattern (3), .drive = pattern (4), .reverb = pattern (5) },
+             .patterns = { .mix = pattern (0), .time = on (0) ? pattern (1) : 0, .pitch = pattern (2), .feedback = pattern (3), .drive = pattern (4), .reverb = pattern (5) },
              .backwards = on (0),
              .pitchOn = on (1) };
 }

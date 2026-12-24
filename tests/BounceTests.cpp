@@ -5,6 +5,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
+#include <catch2/generators/catch_generators_range.hpp>
 #include <juce_audio_formats/juce_audio_formats.h>
 
 using namespace revrev;
@@ -482,4 +483,125 @@ TEST_CASE ("a sound can be dropped anywhere on the window, as a file or as the p
     REQUIRE (waitUntil ([&] { return processor.bounce.isUpToDate(); }));
     CHECK (processor.bounce.getClip()->name == file.getFileNameWithoutExtension());
     folder.deleteRecursively();
+}
+
+TEST_CASE ("a sound loads from a WAV that the DAW hasn't finished, and from Live's .asd next to it")
+{
+    // Sizes that are missing, unknown or too large are what a program leaves behind until it closes the file.
+    const auto size = GENERATE (juce::uint32 { 0 }, juce::uint32 { 0xffffffff }, juce::uint32 { 5000000 });
+    CAPTURE (size);
+    const auto folder = juce::File::createTempFile ("consolidate");
+    REQUIRE (folder.createDirectory());
+    const auto file = folder.getChildFile ("1-Audio [2026-12-24 225801].wav");
+    const auto original = makeClip (30000, hit);
+    writeWav (file, original->audio);
+    REQUIRE (folder.getChildFile (file.getFileName() + ".asd").replaceWithText ("analysis"));
+
+    juce::MemoryBlock bytes;
+    REQUIRE (file.loadFileAsData (bytes));
+    auto* data = static_cast<char*> (bytes.getData());
+    const auto findTag = [&] (const char* tag) { return static_cast<int> (std::search (data, data + bytes.getSize(), tag, tag + 4) - data); };
+    const auto little = juce::ByteOrder::swapIfBigEndian (size);
+    std::memcpy (data + 4, &little, 4);
+    std::memcpy (data + findTag ("data") + 4, &little, 4);
+    REQUIRE (file.replaceWithData (data, bytes.getSize()));
+
+    // Otherwise this test proves nothing.
+    juce::AudioFormatManager formats;
+    formats.registerBasicFormats();
+    const std::unique_ptr<juce::AudioFormatReader> strict (formats.createReaderFor (file));
+    CHECK ((strict == nullptr || strict->lengthInSamples == 0));
+
+    PluginProcessor processor;
+    processor.prepareToPlay (rate, 512);
+    const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
+    auto* target = dynamic_cast<juce::FileDragAndDropTarget*> (editor->getChildComponent (0));
+    REQUIRE (target != nullptr);
+    const juce::StringArray dragged { file.getFullPathName() + ".asd" };
+    REQUIRE (target->isInterestedInFileDrag (dragged));
+    target->filesDropped (dragged, 10, 10);
+
+    REQUIRE (waitUntil ([&] { return processor.bounce.isUpToDate(); }));
+    const auto clip = processor.bounce.getClip();
+    CHECK (clip->name == file.getFileNameWithoutExtension());
+    REQUIRE (clip->audio.getNumSamples() == original->audio.getNumSamples());
+
+    auto worst = 0.0f;
+    for (int i = 0; i < clip->audio.getNumSamples(); ++i)
+        worst = juce::jmax (worst, std::abs (clip->audio.getSample (1, i) - original->audio.getSample (1, i)));
+    CHECK (worst < 1.0e-6f);
+    folder.deleteRecursively();
+}
+
+TEST_CASE ("a sound loads when its name says another format, and a problem says what is wrong")
+{
+    const juce::TemporaryFile temp (".aif");
+    writeWav (temp.getFile(), makeClip (30000, hit)->audio);
+    PluginProcessor processor;
+    processor.prepareToPlay (rate, 512);
+    processor.bounce.load (temp.getFile());
+    REQUIRE (waitUntil ([&] { return processor.bounce.getClip() != nullptr; }));
+
+    processor.bounce.load (temp.getFile().getSiblingFile ("gone.wav"));
+    REQUIRE (waitUntil ([&] { return processor.bounce.getProblem().isNotEmpty(); }));
+    CHECK (processor.bounce.getProblem().contains ("moved"));
+}
+
+TEST_CASE ("with Time on, the track always comes back backwards, one slice later")
+{
+    const auto index = GENERATE (range (0, 7));
+    const auto startQuarter = GENERATE (0.0, 2.37);
+    PluginProcessor processor;
+    const auto set = [&] (const char* id, float value) { auto* p = processor.parameters.getParameter (id); p->setValueNotifyingHost (p->convertTo0to1 (value)); };
+    set (ParamID::mix, 1.0f);
+    set (ParamID::time, static_cast<float> (index));
+    for (const auto* id : { ParamID::feedback, ParamID::drive, ParamID::reverb, ParamID::pitch })
+        set (id, 0.0f);
+
+    Song song;
+    processor.setPlayHead (&song);
+    processor.setRateAndBufferSizeDetails (rate, 512);
+    processor.prepareToPlay (rate, 512);
+
+    juce::Random random (5);
+    std::vector<float> input, output;
+    juce::AudioBuffer<float> block (2, 512);
+    juce::MidiBuffer midi;
+    auto smooth = 0.0f;
+
+    for (int start = 0; start < 4 * bar; start += 512)
+    {
+        song.quarter = startQuarter + start / static_cast<double> (beat);
+        for (int i = 0; i < 512; ++i)
+        {
+            smooth += 0.1f * (random.nextFloat() - 0.5f - smooth);
+            input.push_back (smooth);
+            block.setSample (0, i, smooth);
+            block.setSample (1, i, smooth);
+        }
+        processor.processBlock (block, midi);
+        output.insert (output.end(), block.getReadPointer (0), block.getReadPointer (0) + 512);
+    }
+
+    const auto quarters = divisions[static_cast<size_t> (index)].quarterNotes;
+    const auto slice = static_cast<int> (quarters * beat);
+    const auto number = std::ceil ((startQuarter + 5.0) / quarters);
+    const auto edge = juce::roundToInt ((number * quarters - startQuarter) * beat);
+
+    auto best = 0.0;
+    for (int late = -20; late <= 20; ++late)
+    {
+        double product = 0.0, energy = 0.0, reference = 0.0;
+        for (int k = 1100; k < slice; ++k) // after the crossfade
+        {
+            const double x = input[static_cast<size_t> (edge - k + late)], y = output[static_cast<size_t> (edge + k)];
+            product += x * y;
+            energy += y * y;
+            reference += x * x;
+        }
+        best = juce::jmax (best, product / std::sqrt (energy * reference));
+    }
+
+    CAPTURE (index, startQuarter, best);
+    CHECK (best > 0.95);
 }
