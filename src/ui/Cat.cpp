@@ -74,6 +74,33 @@ void drawHead (juce::Graphics& g, juce::Point<float> centre, float scale)
     g.fillPath (nose, place);
 }
 
+void drawCloud (juce::Graphics& g, juce::Point<float> centre, float scale)
+{
+    static const auto shape = []
+    {
+        juce::Path path;
+        path.addRoundedRectangle (-60.0f, -2.0f, 120.0f, 32.0f, 16.0f);
+        path.addPath (ellipse (-30.0f, -2.0f, 21.0f, 20.0f));
+        path.addPath (ellipse (4.0f, -10.0f, 27.0f, 26.0f));
+        path.addPath (ellipse (34.0f, 4.0f, 18.0f, 17.0f));
+        return path;
+    }();
+    static const auto shade = svg ("M-60,14 C-46,24 -30,16 -16,20 C0,26 18,14 34,20 C46,24 54,20 60,14 V30 H-60 Z");
+
+    const auto place = juce::AffineTransform::scale (scale).translated (centre);
+    g.setColour (theme::outline);
+    g.strokePath (shape, { 5.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded }, place);
+    g.setColour (theme::white);
+    g.fillPath (shape, place);
+
+    const juce::Graphics::ScopedSaveState saved (g);
+    auto outline = shape;
+    outline.applyTransform (place);
+    g.reduceClipRegion (outline);
+    g.setColour (theme::paleSky);
+    g.fillPath (shade, place);
+}
+
 void drawPaw (juce::Graphics& g, juce::Point<float> centre, float scale, float armBottom, bool highlighted)
 {
     static const auto palm = svg ("M-40,8 C-40,-22 40,-22 40,8 C40,34 30,46 0,46 C-30,46 -40,34 -40,8 Z");
@@ -105,7 +132,7 @@ void drawPaw (juce::Graphics& g, juce::Point<float> centre, float scale, float a
 
     g.setColour (theme::white);
     g.fillPath (cuff, place);
-    g.setColour (highlighted ? theme::pink : theme::outline);
+    g.setColour (highlighted ? theme::sky : theme::outline);
     g.strokePath (shape, { 4.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded }, place);
     g.setColour (theme::white);
     g.fillPath (shape, place);

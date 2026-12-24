@@ -18,7 +18,7 @@ void StepBox::Chevron::paintButton (juce::Graphics& g, bool highlighted, bool do
     path.startNewSubPath (centre.translated (-3.0f * side, -6.0f));
     path.lineTo (centre.translated (3.0f * side, 0.0f));
     path.lineTo (centre.translated (-3.0f * side, 6.0f));
-    g.setColour (down || highlighted ? theme::deepPink : theme::grey);
+    g.setColour (down || highlighted ? theme::deepSky : theme::grey);
     g.strokePath (path, { 2.5f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded });
 }
 

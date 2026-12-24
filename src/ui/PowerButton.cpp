@@ -16,9 +16,9 @@ void PowerButton::paintButton (juce::Graphics& g, bool highlighted, bool)
 {
     const auto circle = getLocalBounds().toFloat().withSizeKeepingCentre (24.0f, 24.0f);
     const auto centre = circle.getCentre();
-    g.setColour (isOn() ? (highlighted ? theme::deepPink.brighter (0.2f) : theme::deepPink) : highlighted ? theme::blush : theme::white);
+    g.setColour (isOn() ? (highlighted ? theme::deepSky.brighter (0.2f) : theme::deepSky) : highlighted ? theme::paleSky : theme::white);
     g.fillEllipse (circle);
-    g.setColour (hasKeyboardFocus (true) ? theme::ink : isOn() ? theme::deepPink : theme::grey);
+    g.setColour (hasKeyboardFocus (true) ? theme::ink : isOn() ? theme::deepSky : theme::grey);
     g.drawEllipse (circle.reduced (0.75f), 1.5f);
 
     constexpr float gap = 0.7f;

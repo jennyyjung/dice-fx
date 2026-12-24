@@ -62,6 +62,23 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Make the installer
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $compiler)) { choco install innosetup --version 6.4.0 -y --no-progress }
+          $version = [regex]::Match((Get-Content CMakeLists.txt -Raw), 'project\(RevRev VERSION ([\d.]+)').Groups[1].Value
+          & $compiler "/DVersion=$version" "/DPlugin=$PWD\build\RevRev_artefacts\Release\VST3\RevRev.vst3" installer\RevRev.iss
+          if ($LASTEXITCODE) { throw "The installer was not made" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RevRev-Windows-Installer
+          path: build/installer/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
   install:
     needs: windows
     runs-on: windows-latest
@@ -87,6 +104,34 @@ jobs:
           if (Test-Path $old) { throw "The older version was not removed" }
           $plugin = "C:\Program Files\Common Files\VST3\RevRev.vst3\Contents\x86_64-win\RevRev.vst3"
           if (-not (Test-Path $plugin -PathType Leaf)) { throw "The plugin was not installed" }
+
+      # Runs over the copy from the step above, like an update on a tester's computer.
+      - uses: actions/download-artifact@v4
+        with:
+          name: RevRev-Windows-Installer
+          path: installer-download
+
+      - name: Run the installer, then uninstall
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          $folder = "C:\Program Files\Common Files\VST3"
+          $plugin = "$folder\RevRev.vst3\Contents\x86_64-win\RevRev.vst3"
+          $before = (Get-FileHash $plugin).Hash
+          Set-Content $plugin "an older version"
+          New-Item "$folder\Dice FX.vst3" -ItemType Directory -Force | Out-Null
+          New-Item "$folder\Another plugin.vst3" -ItemType Directory -Force | Out-Null
+
+          $setup = Get-Item installer-download\*.exe
+          $run = Start-Process $setup.FullName "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
+          if ($run.ExitCode) { throw "The installer failed with $($run.ExitCode)" }
+          if ((Get-FileHash $plugin).Hash -ne $before) { throw "The plugin was not replaced" }
+          if (Test-Path "$folder\Dice FX.vst3") { throw "The older version was not removed" }
+
+          $run = Start-Process "C:\Program Files\RevRev\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
+          if ($run.ExitCode) { throw "Uninstalling failed with $($run.ExitCode)" }
+          if (Test-Path "$folder\RevRev.vst3") { throw "The plugin was not uninstalled" }
+          if (-not (Test-Path "$folder\Another plugin.vst3")) { throw "Another plugin was touched" }
 
   macos:
     if: inputs.macos

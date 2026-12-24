@@ -45,6 +45,7 @@ PluginEditor::Chain::Chain (PluginProcessor& processor)
 
     fillPresetList();
     showPresetName();
+    sway.startTimerHz (20);
     startTimerHz (5); // the host can replace the state at any time
     setOpaque (true);
 }
@@ -114,6 +115,25 @@ void PluginEditor::Chain::savePreset()
                           });
 }
 
+const std::array<PluginEditor::Chain::Cloud, 5> PluginEditor::Chain::clouds { {
+    { 258.0f, 50.0f, 0.95f, 11.0f },
+    { 545.0f, 42.0f, 0.8f, 9.0f },
+    { 112.0f, 94.0f, 0.5f, 13.0f },
+    { 510.0f, 95.0f, 0.42f, 12.0f },
+    { 806.0f, 91.0f, 0.55f, 10.0f },
+} };
+
+juce::Point<float> PluginEditor::Chain::Cloud::position() const
+{
+    const auto phase = juce::MathConstants<double>::twoPi * (juce::Time::getMillisecondCounterHiRes() / 1000.0 / secondsPerSway) + static_cast<double> (x);
+    return { x + 6.0f * static_cast<float> (std::sin (phase)), y + 2.5f * static_cast<float> (std::sin (phase * 0.7)) };
+}
+
+juce::Rectangle<int> PluginEditor::Chain::Cloud::reach() const
+{
+    return juce::Rectangle<float> (126.0f * scale + 14.0f, 74.0f * scale + 8.0f).withCentre ({ x, y - 3.0f * scale }).getSmallestIntegerContainer();
+}
+
 juce::Rectangle<int> PluginEditor::Chain::cardBounds (int index)
 {
     constexpr int margin = 26, gap = 10, top = 117, width = 143, height = 404;
@@ -123,7 +143,12 @@ juce::Rectangle<int> PluginEditor::Chain::cardBounds (int index)
 void PluginEditor::Chain::paint (juce::Graphics& g)
 {
     g.fillAll (theme::background);
-    g.setColour (theme::deepPink);
+
+    for (const auto& cloud : clouds)
+        if (g.getClipBounds().intersects (cloud.reach()))
+            cat::drawCloud (g, cloud.position(), cloud.scale);
+
+    g.setColour (theme::deepSky);
     g.setFont (theme::display (46.0f));
     g.drawText ("RevRev", juce::Rectangle<int> (26, 10, 240, 62), juce::Justification::centredLeft, false);
 

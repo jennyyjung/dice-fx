@@ -11,7 +11,7 @@ One thing done well: a reverse delay for Ableton Live that is quick to dial in a
 C++ with JUCE and CMake. VST3 and Standalone, plus AU on macOS. Check the JUCE license terms before release.
 
 ## Look
-bisu chose this on 22 December: a chain of white vertical blocks, one per module, in the order the sound passes through them. Each slider is a cat paw that you raise and lower. The cat is a white ragdoll, so everything is white, pink and grey, with blue eyes.
+bisu chose this on 22 December: a chain of white vertical blocks, one per module, in the order the sound passes through them. Each slider is a cat paw that you raise and lower. The cat is a white ragdoll, so everything is white, pink and grey, with blue eyes. On 24 December bisu made the highlights sky blue and asked for clouds floating at the top: whatever is lit, playing or under the mouse is blue, and the cat and the background stay pink.
 
 ## Controls
 | Block, left to right | Range |

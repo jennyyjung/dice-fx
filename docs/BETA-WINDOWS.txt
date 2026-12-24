@@ -1,0 +1,21 @@
+RevRev beta
+
+TURN IT ON IN LIVE
+
+1. Open Live and go to Settings > Plug-Ins.
+2. Switch on "Use VST3 Plug-In System Folders", then press Rescan.
+3. Find RevRev under Plug-Ins in the browser and drop it on an audio track.
+
+WHAT TO TRY
+
+1. Drag a sample from Explorer or the Splice app onto the RevRev window.
+   Splice sounds in Live's own browser can't be dropped on plugins. Put those
+   on the track, press Catch in RevRev and play the track.
+2. Press play in the Reverse row, with Reverse and then with Both.
+3. Move a few paws and listen to how the reverse reverb changes.
+4. Drag the pink waveform onto an audio track. Start it as many bars before
+   your sound as the row says. If the timing is off, turn Warp off on the clip.
+
+Please report crashes, clicks, wrong timing, and anything that didn't accept
+a drag: which app it came from, and your Live and Windows versions.
+RevRev keeps its bounced files in Music\RevRev Bounces.

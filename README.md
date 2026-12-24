@@ -19,6 +19,10 @@ You need Ableton Live and the file `RevRev-Windows.zip`. The repo is private, so
 
 Close Live before you start, then pick one way.
 
+### Windows: installer
+
+The **RevRev-Windows-Installer** artifact of the same run holds a setup program for beta testers. It puts the plugin in the right folder and removes the older version called Dice FX. It isn't signed, so Windows may warn you: choose **More info**, then **Run anyway**. Then [turn it on in Live](#turn-it-on-in-live).
+
 ### Windows: by hand
 
 1. Right-click the zip and choose **Extract All**.

@@ -18,16 +18,16 @@ void BouncePanel::Pill::paintButton (juce::Graphics& g, bool highlighted, bool)
     const auto bounds = getLocalBounds().toFloat();
     const auto radius = bounds.getHeight() * 0.5f;
     const auto lit = getToggleState();
-    g.setColour (lit ? theme::deepPink : highlighted ? theme::background : theme::blush);
+    g.setColour (lit ? theme::sky : highlighted ? theme::paleSky : theme::blush);
     g.fillRoundedRectangle (bounds, radius);
 
     if (hasKeyboardFocus (true))
     {
-        g.setColour (lit ? theme::ink : theme::deepPink);
+        g.setColour (theme::deepSky);
         g.drawRoundedRectangle (bounds.reduced (1.0f), radius, 2.0f);
     }
 
-    g.setColour (lit ? theme::white : theme::ink);
+    g.setColour (theme::ink);
     g.setFont (theme::label (13.0f));
     g.drawText (getButtonText(), getLocalBounds(), juce::Justification::centred, false);
 }
@@ -36,7 +36,7 @@ void BouncePanel::PlayButton::paintButton (juce::Graphics& g, bool highlighted, 
 {
     const auto circle = getLocalBounds().toFloat().withSizeKeepingCentre (38.0f, 38.0f);
     const auto centre = circle.getCentre();
-    g.setColour (! isEnabled() ? theme::mask : highlighted ? theme::deepPink.brighter (0.2f) : theme::deepPink);
+    g.setColour (! isEnabled() ? theme::mask : highlighted ? theme::deepSky.brighter (0.2f) : theme::deepSky);
     g.fillEllipse (circle);
 
     if (hasKeyboardFocus (true))
@@ -285,7 +285,7 @@ void BouncePanel::paintDragHint (juce::Graphics& g) const
     const auto tag = waveBounds (1).withWidth (158).withSizeKeepingCentre (158, 24).translated (8, 0);
     g.setColour (theme::white);
     g.fillRoundedRectangle (tag.toFloat(), 12.0f);
-    g.setColour (theme::deepPink);
+    g.setColour (theme::ink);
     g.setFont (theme::label (12.0f));
     g.drawText ("Drag me into your track", tag, juce::Justification::centred, false);
 }
@@ -321,7 +321,7 @@ void BouncePanel::paint (juce::Graphics& g)
 
     if (dropping)
     {
-        g.setColour (theme::deepPink);
+        g.setColour (theme::deepSky);
         g.drawRoundedRectangle (waveBounds (0).toFloat().reduced (1.0f), 10.0f, 2.0f);
         paintMessage (g, 0, "Drop it here");
     }
@@ -334,17 +334,17 @@ void BouncePanel::paint (juce::Graphics& g)
 
     if (reverse != nullptr)
     {
-        paintWave (g, 1, reverse->peaks, 0.0, totalSeconds, theme::pink);
+        paintWave (g, 1, reverse->peaks, 0.0, totalSeconds, theme::sky);
         paintLine (g, 1, leadSeconds / totalSeconds, theme::grey);
         paintDragHint (g);
 
         if (shownPlaying)
         {
             const auto place = juce::jlimit (0.0, 1.0, bounce.getPreview().getSeconds() / totalSeconds);
-            paintLine (g, 1, place, theme::deepPink);
+            paintLine (g, 1, place, theme::deepSky);
 
             if (bounce.getPreview().isBoth())
-                paintLine (g, 0, place, theme::deepPink);
+                paintLine (g, 0, place, theme::deepSky);
         }
     }
     else

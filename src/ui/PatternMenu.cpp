@@ -35,7 +35,7 @@ PatternMenu::PatternMenu (juce::AudioProcessorValueTreeState& state, const juce:
     {
         auto icon = std::make_unique<juce::DrawablePath>();
         icon->setPath (makeCurve (patterns[i], { 0.0f, 0.0f, 48.0f, 24.0f }));
-        icon->setFill (theme::pink);
+        icon->setFill (theme::sky);
         getRootMenu()->addItem (static_cast<int> (i) + 1, patterns[i].name, true, false, std::move (icon));
     }
 
@@ -87,19 +87,19 @@ void PatternMenu::paint (juce::Graphics& g)
     {
         const juce::Graphics::ScopedSaveState saved (g);
         g.reduceClipRegion (strip);
-        g.setColour (shownOn ? theme::pink : theme::mask);
+        g.setColour (shownOn ? theme::sky : theme::mask);
         g.fillPath (makeCurve (patterns[static_cast<size_t> (index)], area.withTrimmedTop (4.0f)));
 
         if (index > 0 && shownOn)
         {
-            g.setColour (theme::deepPink);
+            g.setColour (theme::deepSky);
             g.fillRect (juce::Rectangle<float> (2.0f, area.getHeight()).withCentre ({ area.getX() + shownPosition * area.getWidth(), area.getCentreY() }));
         }
     }
 
     if (isMouseOver (true) || hasKeyboardFocus (true))
     {
-        g.setColour (hasKeyboardFocus (true) ? theme::deepPink : theme::pink);
+        g.setColour (hasKeyboardFocus (true) ? theme::deepSky : theme::sky);
         g.drawRoundedRectangle (area.reduced (0.75f), 8.0f, 1.5f);
     }
 }

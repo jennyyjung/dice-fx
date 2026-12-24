@@ -16,12 +16,12 @@ juce::Font makeFont (const char* data, int size)
 void drawPill (juce::Graphics& g, juce::Rectangle<float> bounds, bool highlighted, bool focused)
 {
     const auto radius = bounds.getHeight() * 0.5f;
-    g.setColour (highlighted ? blush : white);
+    g.setColour (highlighted ? paleSky : white);
     g.fillRoundedRectangle (bounds, radius);
 
     if (focused)
     {
-        g.setColour (deepPink);
+        g.setColour (deepSky);
         g.drawRoundedRectangle (bounds.reduced (1.0f), radius, 2.0f);
     }
 }
@@ -52,8 +52,8 @@ LookAndFeel::LookAndFeel()
     setColour (juce::TextButton::textColourOnId, ink);
     setColour (juce::PopupMenu::backgroundColourId, white);
     setColour (juce::PopupMenu::textColourId, ink);
-    setColour (juce::PopupMenu::headerTextColourId, deepPink);
-    setColour (juce::PopupMenu::highlightedBackgroundColourId, background);
+    setColour (juce::PopupMenu::headerTextColourId, deepSky);
+    setColour (juce::PopupMenu::highlightedBackgroundColourId, paleSky);
     setColour (juce::PopupMenu::highlightedTextColourId, ink);
 }
 
@@ -91,14 +91,14 @@ void LookAndFeel::drawPopupMenuItem (juce::Graphics& g, const juce::Rectangle<in
 
     if (isHighlighted || isTicked)
     {
-        g.setColour (isHighlighted ? background : blush);
+        g.setColour (isHighlighted ? paleSky : blush);
         g.fillRect (area);
     }
 
     auto content = area.reduced (12, 5);
     const auto curve = content.removeFromRight (juce::jmax (40, content.getWidth() * 45 / 100)).toFloat();
     icon->drawWithin (g, curve, juce::RectanglePlacement::stretchToFit, 1.0f);
-    g.setColour (isTicked ? deepPink : ink);
+    g.setColour (isTicked ? deepSky : ink);
     g.setFont (getPopupMenuFont());
     g.drawText (text, content, juce::Justification::centredLeft);
 }

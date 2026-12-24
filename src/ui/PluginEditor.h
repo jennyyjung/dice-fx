@@ -43,6 +43,18 @@ private:
 
     private:
         static juce::Rectangle<int> cardBounds (int index);
+
+        // The clouds sway around their places, which keep clear of the logo and the menus.
+        struct Cloud
+        {
+            float x, y, scale, secondsPerSway;
+
+            juce::Point<float> position() const;
+            juce::Rectangle<int> reach() const; // everywhere it can get to
+        };
+
+        static const std::array<Cloud, 5> clouds;
+        juce::TimedCallback sway { [this] { for (const auto& cloud : clouds) repaint (cloud.reach()); } };
         void timerCallback() override { showPresetName(); }
         void showPresetName();
         void fillPresetList();

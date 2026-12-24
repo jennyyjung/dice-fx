@@ -69,7 +69,7 @@ void PawSlider::Paw::paint (juce::Graphics& g)
 
     if (hasKeyboardFocus (true))
     {
-        g.setColour (theme::deepPink);
+        g.setColour (theme::deepSky);
         g.drawRoundedRectangle (bounds.reduced (1.0f), radius - 1.0f, 2.0f);
     }
 }
