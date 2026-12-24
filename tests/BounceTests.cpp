@@ -428,3 +428,16 @@ TEST_CASE ("render the window with a bounce to a picture", "[.screenshot]")
     juce::FileOutputStream stream (file);
     REQUIRE (juce::PNGImageFormat().writeImageToStream (image, stream));
 }
+
+TEST_CASE ("Catch keeps a sound that is only in one channel")
+{
+    const auto channel = GENERATE (0, 1);
+    Catcher catcher;
+    juce::AudioBuffer<float> block (2, 512);
+    block.clear();
+    juce::FloatVectorOperations::fill (block.getWritePointer (channel), 0.5f, 512);
+    catcher.arm (rate, 1.0);
+    catcher.capture (block, nullptr);
+    catcher.stop();
+    CHECK (catcher.take().getNumSamples() == 512);
+}

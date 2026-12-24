@@ -4,7 +4,7 @@ For Live 12 on Windows, with a drum loop, a vocal and a pad. Turn Warp on for th
 
 ## 1. Do the controls feel right?
 
-Already checked automatically: all six controls can be grabbed and dragged at three window sizes, one click switches each module off and on, and the chevrons step through every menu.
+Already checked automatically: all six controls can be grabbed and dragged at three window sizes, one click switches each module but Dry/Wet off and on, and the chevrons step through every menu.
 
 | Try this | Good | Notes |
 |---|---|---|
@@ -13,7 +13,7 @@ Already checked automatically: all six controls can be grabbed and dragged at th
 | Double-click each one | Goes back to its default | |
 | Make the window small, then large | Still easy to grab and read | |
 | Click the presets menu and Save current | Both respond on the first click | |
-| Click each power button, then click each name | The module turns grey, then back | |
+| Click each power button (Dry/Wet has none), then click each name | The module turns grey, then back | |
 | Click ‹ and › on the presets and patterns, then click the middle of the menu | The chevrons step, the middle opens the list | |
 
 ## 2. Do the controls work while playing?

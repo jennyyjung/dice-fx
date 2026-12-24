@@ -158,15 +158,15 @@ TEST_CASE ("every control changes the sound")
 
 TEST_CASE ("switching a module off is the same as turning it to nothing")
 {
-    // Dry/Wet, Pitch, Feedback, Drive and Reverb. Time is different: it plays forwards, which has its own test.
-    const auto index = GENERATE (0, 2, 3, 4, 5);
+    // Pitch, Feedback, Drive and Reverb. Time is different: it plays forwards, which has its own test.
+    const auto index = GENERATE (2, 3, 4, 5);
     PluginProcessor off, atNothing;
 
     for (auto* processor : { &off, &atNothing })
         for (const auto* id : ParamID::knobs)
             processor->parameters.getParameter (id)->setValueNotifyingHost (0.7f);
 
-    off.parameters.getParameter (ParamID::switches[static_cast<size_t> (index)])->setValueNotifyingHost (0.0f);
+    off.parameters.getParameter (ParamID::switches[static_cast<size_t> (index - 1)])->setValueNotifyingHost (0.0f);
     atNothing.parameters.getParameter (ParamID::knobs[static_cast<size_t> (index)])->setValueNotifyingHost (index == 2 ? 0.5f : 0.0f);
     const auto a = Player (off).run (375), b = Player (atNothing).run (375);
 
@@ -181,16 +181,16 @@ TEST_CASE ("switching a module off is the same as turning it to nothing")
 TEST_CASE ("turning or switching a control while playing doesn't click")
 {
     // The knobs, then the switches.
-    const auto index = GENERATE (0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17);
+    const auto index = GENERATE (0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16);
 
     // The sharpest bend in the waveform. A click bends far more sharply than the sound around it.
     const auto sharpestBend = [index] (const std::function<float (int)>& position)
     {
         PluginProcessor processor;
         processor.parameters.getParameter (ParamID::mix)->setValueNotifyingHost (1.0f);
-        processor.parameters.getParameter (ParamID::reverb)->setValueNotifyingHost (index == 17 ? 0.5f : 0.0f);
-        processor.parameters.getParameter (ParamID::drive)->setValueNotifyingHost (index == 16 ? 0.3f : 0.0f);
-        processor.parameters.getParameter (ParamID::pitch)->setValueNotifyingHost (index == 14 ? 0.8f : 0.5f);
+        processor.parameters.getParameter (ParamID::reverb)->setValueNotifyingHost (index == 16 ? 0.5f : 0.0f);
+        processor.parameters.getParameter (ParamID::drive)->setValueNotifyingHost (index == 15 ? 0.3f : 0.0f);
+        processor.parameters.getParameter (ParamID::pitch)->setValueNotifyingHost (index == 13 ? 0.8f : 0.5f);
         auto* parameter = processor.getParameters()[index];
         Player player (processor);
         player.run (375, [&] (int) { parameter->setValueNotifyingHost (position (0)); });
@@ -262,10 +262,11 @@ TEST_CASE ("one click switches a module off, and the next switches it back on")
     std::vector<juce::Slider*> sliders;
     collectSliders (*editor, sliders);
 
-    for (size_t i = 0; i < ParamID::knobs.size(); ++i)
+    // Dry/Wet, the first one, has no switch.
+    for (size_t i = 1; i < ParamID::knobs.size(); ++i)
     {
         const auto name = processor.parameters.getParameter (ParamID::knobs[i])->getName (32);
-        const auto* id = ParamID::switches[i];
+        const auto* id = ParamID::switches[i - 1];
         CAPTURE (name);
         const auto slider = std::find_if (sliders.begin(), sliders.end(), [&] (auto* s) { return s->getTitle() == name; });
         REQUIRE (slider != sliders.end());

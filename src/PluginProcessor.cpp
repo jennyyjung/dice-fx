@@ -46,15 +46,15 @@ Settings PluginProcessor::readSettings() const noexcept
     const auto on = [this] (size_t index) { return switchValues[index]->load (std::memory_order_relaxed) >= 0.5f; };
     const auto division = juce::jlimit (0, static_cast<int> (divisions.size()) - 1, juce::roundToInt (value (1)));
 
-    return { .mix = on (0) ? value (0) : 0.0f,
+    return { .mix = value (0),
              .quarterNotes = divisions[static_cast<size_t> (division)].quarterNotes,
              .semitones = juce::roundToInt (value (2)),
-             .feedback = on (3) ? value (3) : 0.0f,
-             .drive = on (4) ? value (4) : 0.0f,
-             .reverb = on (5) ? value (5) : 0.0f,
+             .feedback = on (2) ? value (3) : 0.0f,
+             .drive = on (3) ? value (4) : 0.0f,
+             .reverb = on (4) ? value (5) : 0.0f,
              .patterns = { .mix = pattern (0), .time = pattern (1), .pitch = pattern (2), .feedback = pattern (3), .drive = pattern (4), .reverb = pattern (5) },
-             .backwards = on (1),
-             .pitchOn = on (2) };
+             .backwards = on (0),
+             .pitchOn = on (1) };
 }
 
 // A bounce is only the effect, so the Dry/Wet paw doesn't matter. Its pattern does, because it shapes the sound.
@@ -62,10 +62,6 @@ Settings PluginProcessor::readBounceSettings() const noexcept
 {
     auto settings = readSettings();
     settings.mix = 1.0f;
-
-    if (switchValues[0]->load (std::memory_order_relaxed) < 0.5f)
-        settings.patterns.mix = 0;
-
     return settings;
 }
 

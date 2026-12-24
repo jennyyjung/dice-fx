@@ -6,10 +6,11 @@ namespace revrev
 {
 // One module of the chain: its name and switch, a cat paw to raise and lower, and the value below.
 // Drag the paw, or press anywhere in its lane to bring it there. A click on the name or value switches the module on or off.
+// Without a switchID the module is always on and has no switch.
 class PawSlider final : public juce::Component
 {
 public:
-    PawSlider (juce::AudioProcessorValueTreeState&, const juce::String& parameterID, const juce::String& switchID,
+    PawSlider (juce::AudioProcessorValueTreeState&, const juce::String& parameterID, const char* switchID,
                const juce::String& textWhenOff = "Off");
 
     void paint (juce::Graphics&) override;
@@ -18,6 +19,7 @@ public:
 
 private:
     void showPower();
+    bool isOn() const { return power == nullptr || power->isOn(); }
 
     class Paw final : public juce::Slider
     {
@@ -46,6 +48,6 @@ private:
     juce::String name, offText;
     Paw paw;
     juce::AudioProcessorValueTreeState::SliderAttachment attachment;
-    PowerButton power;
+    std::unique_ptr<PowerButton> power;
 };
 }

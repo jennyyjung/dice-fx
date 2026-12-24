@@ -77,7 +77,6 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
              makePattern (ParamID::feedbackPattern, "Feedback pattern"),
              makePattern (ParamID::drivePattern, "Drive pattern"),
              makePattern (ParamID::reverbPattern, "Reverb pattern"),
-             makeSwitch (ParamID::mixOn, "Dry/Wet on"),
              makeSwitch (ParamID::timeOn, "Time on"),
              makeSwitch (ParamID::pitchOn, "Pitch on"),
              makeSwitch (ParamID::feedbackOn, "Feedback on"),

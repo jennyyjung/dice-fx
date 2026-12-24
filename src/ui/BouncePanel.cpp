@@ -97,11 +97,6 @@ BouncePanel::BouncePanel (Bounce& bounceToShow) : bounce (bounceToShow)
 juce::Rectangle<int> BouncePanel::rowBounds (int row) { return { 0, row * (rowHeight + rowGap), 908, rowHeight }; }
 juce::Rectangle<int> BouncePanel::waveBounds (int row) { return rowBounds (row).reduced (0, 10).withX (waveLeft).withWidth (waveWidth); }
 
-juce::Rectangle<int> BouncePanel::handleBounds()
-{
-    return rowBounds (1).withX (controlsLeft + controlsWidth - 86).withWidth (86).withSizeKeepingCentre (86, 38);
-}
-
 void BouncePanel::resized()
 {
     const auto top = rowBounds (0).withX (controlsLeft).withWidth (controlsWidth).withSizeKeepingCentre (controlsWidth, 38);
@@ -111,9 +106,8 @@ void BouncePanel::resized()
     auto bottom = rowBounds (1).withX (controlsLeft).withWidth (controlsWidth).withSizeKeepingCentre (controlsWidth, 38);
     playButton.setBounds (bottom.removeFromLeft (38));
     bottom.removeFromLeft (8);
-    reverseOnly.setBounds (bottom.removeFromLeft (68).reduced (0, 4));
-    bottom.removeFromLeft (4);
-    both.setBounds (bottom.removeFromLeft (50).reduced (0, 4));
+    reverseOnly.setBounds (bottom.removeFromLeft (106));
+    both.setBounds (bottom.removeFromRight (106));
 }
 
 bool BouncePanel::isInterestedInFileDrag (const juce::StringArray& files) { return files.size() == 1 && ! draggingOut; }
@@ -146,7 +140,7 @@ void BouncePanel::chooseFile()
 
 bool BouncePanel::isDragZone (juce::Point<int> position) const
 {
-    return bounce.getReverse() != nullptr && (handleBounds().contains (position) || waveBounds (1).contains (position));
+    return bounce.getReverse() != nullptr && waveBounds (1).contains (position);
 }
 
 juce::MouseCursor BouncePanel::getMouseCursor()
@@ -254,6 +248,17 @@ void BouncePanel::paintLine (juce::Graphics& g, int row, double proportion, juce
     g.fillRect (juce::Rectangle<float> (2.0f, area.getHeight()).withCentre ({ inner.getX() + static_cast<float> (proportion) * inner.getWidth(), area.getCentreY() }));
 }
 
+// Sits at the start of the file, which is usually its quietest part.
+void BouncePanel::paintDragHint (juce::Graphics& g) const
+{
+    const auto tag = waveBounds (1).withWidth (158).withSizeKeepingCentre (158, 24).translated (8, 0);
+    g.setColour (theme::white);
+    g.fillRoundedRectangle (tag.toFloat(), 12.0f);
+    g.setColour (theme::deepPink);
+    g.setFont (theme::label (12.0f));
+    g.drawText ("Drag me into your track", tag, juce::Justification::centred, false);
+}
+
 void BouncePanel::paintMessage (juce::Graphics& g, int row, const juce::String& text) const
 {
     g.setColour (theme::ink);
@@ -300,6 +305,7 @@ void BouncePanel::paint (juce::Graphics& g)
     {
         paintWave (g, 1, reverse->peaks, 0.0, totalSeconds, theme::pink);
         paintLine (g, 1, leadSeconds / totalSeconds, theme::grey);
+        paintDragHint (g);
 
         if (shownPlaying)
         {
@@ -312,13 +318,5 @@ void BouncePanel::paint (juce::Graphics& g)
     }
     else
         paintMessage (g, 1, clip == nullptr ? "Its reverse reverb shows up here" : "Making the reverse reverb");
-
-    const auto handle = handleBounds().toFloat();
-    const auto lit = reverse != nullptr;
-    g.setColour (lit ? theme::pink : theme::blush);
-    g.fillRoundedRectangle (handle, handle.getHeight() * 0.5f);
-    g.setColour (lit ? theme::ink : theme::grey);
-    g.setFont (theme::strong (13.0f));
-    g.drawText ("Drag out", handleBounds(), juce::Justification::centred, false);
 }
 }

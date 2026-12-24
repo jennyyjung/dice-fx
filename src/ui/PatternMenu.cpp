@@ -25,9 +25,9 @@ juce::Path makeCurve (const Pattern& pattern, juce::Rectangle<float> area)
 }
 }
 
-PatternMenu::PatternMenu (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID, const juce::String& switchID,
+PatternMenu::PatternMenu (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID, const char* switchID,
                           std::function<float()> getBarPosition)
-    : barPosition (std::move (getBarPosition)), moduleOn (*state.getRawParameterValue (switchID))
+    : barPosition (std::move (getBarPosition)), moduleOn (switchID != nullptr ? state.getRawParameterValue (switchID) : nullptr)
 {
     setTitle (state.getParameter (parameterID)->getName (32));
 
@@ -48,7 +48,7 @@ juce::Font PatternMenu::font() const { return theme::label (14.0f); }
 
 void PatternMenu::showPower()
 {
-    const auto on = moduleOn.load (std::memory_order_relaxed) >= 0.5f;
+    const auto on = moduleOn == nullptr || moduleOn->load (std::memory_order_relaxed) >= 0.5f;
 
     if (on == shownOn)
         return;

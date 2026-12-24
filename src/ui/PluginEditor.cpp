@@ -25,7 +25,7 @@ PluginEditor::Chain::Chain (PluginProcessor& processor)
                   { processor, ParamID::feedback, ParamID::feedbackOn, ParamID::feedbackPattern },
                   { processor, ParamID::drive, ParamID::driveOn, ParamID::drivePattern },
                   { processor, ParamID::reverb, ParamID::reverbOn, ParamID::reverbPattern },
-                  { processor, ParamID::mix, ParamID::mixOn, ParamID::mixPattern } } },
+                  { processor, ParamID::mix, nullptr, ParamID::mixPattern } } },
       bounce (processor.bounce)
 {
     presets.setTextWhenNothingSelected ("Presets");

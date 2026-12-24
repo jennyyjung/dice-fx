@@ -75,13 +75,13 @@ TEST_CASE ("with Dry/Wet at 0, output matches input and the callback never alloc
     REQUIRE (allocations == 0);
 }
 
-TEST_CASE ("the host sees exactly eighteen parameters with fixed IDs")
+TEST_CASE ("the host sees exactly seventeen parameters with fixed IDs")
 {
     PluginProcessor processor;
     const auto& parameters = processor.getParameters();
     const juce::StringArray expected { "mix", "time", "pitch", "feedback", "drive", "reverb",
                                        "mixPattern", "timePattern", "pitchPattern", "feedbackPattern", "drivePattern", "reverbPattern",
-                                       "mixOn", "timeOn", "pitchOn", "feedbackOn", "driveOn", "reverbOn" };
+                                       "timeOn", "pitchOn", "feedbackOn", "driveOn", "reverbOn" };
     REQUIRE (parameters.size() == expected.size());
 
     for (int i = 0; i < parameters.size(); ++i)
@@ -153,9 +153,17 @@ TEST_CASE ("a set saved under the name Dice FX still opens")
 {
     PluginProcessor processor;
     juce::MemoryBlock data;
-    juce::AudioProcessor::copyXmlToBinary (*juce::parseXML (R"(<DiceFX stateVersion="4"><PARAM id="mix" value="0.7"/></DiceFX>)"), data);
+    juce::AudioProcessor::copyXmlToBinary (*juce::parseXML (R"(<DiceFX stateVersion="4"><PARAM id="mix" value="0.7"/><PARAM id="mixOn" value="0"/></DiceFX>)"), data);
     processor.setStateInformation (data.getData(), static_cast<int> (data.getSize()));
     CHECK (std::abs (processor.getParameters()[0]->getValue() - 0.7f) < 1.0e-6f);
+
+    // Dry/Wet had a switch then. It is gone, so it can't keep the effect silent.
+    processor.prepareToPlay (48000.0, 512);
+    auto audio = makeNoise (2, 512);
+    const auto input = audio;
+    juce::MidiBuffer midi;
+    processor.processBlock (audio, midi);
+    CHECK_FALSE (identical (audio, input));
 }
 
 TEST_CASE ("damaged state is ignored")

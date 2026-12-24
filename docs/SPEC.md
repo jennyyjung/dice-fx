@@ -25,7 +25,7 @@ bisu chose this on 22 December: a chain of white vertical blocks, one per module
 
 | In every block | What it does |
 |---|---|
-| On/off, next to the name | One click. Off turns the module grey and keeps its settings |
+| On/off, next to the name (not on Dry/Wet) | One click. Off turns the module grey and keeps its settings |
 | Paw | Drag it, or press anywhere in its lane to bring it there |
 | Pattern | One of 15 shapes, one bar long. Steady leaves the paw's value alone |
 
@@ -40,11 +40,10 @@ Signal order: **Reverse with pitch → Repeats → Drive → Reverb → Dry/Wet 
 - All repeats stay reversed.
 - At very slow tempos, a slice longer than 6 seconds is halved so it stays on the beat.
 
-**On/off:** click the power button, the name or the value. Off means:
+**On/off:** click the power button, the name or the value. Dry/Wet has no switch, because its paw at 0% does the same. Off means:
 
 | Module | When it's off |
 |---|---|
-| Dry/Wet | You hear only your dry sound |
 | Time | Slices play forwards, like a normal delay with the same time. Its pattern rests |
 | Pitch | Original pitch, at once |
 | Feedback, Drive, Reverb | The same as 0% |
@@ -57,7 +56,7 @@ bisu asked for this on 24 December. A live effect can't hear the future, so its 
 | Row | What it does |
 |---|---|
 | **Original** | Drop an audio file in, press **Open file**, or press **Catch** to record what plays through the track. Up to 60 seconds |
-| **Reverse** | Shows the reverse reverb of that sound, and marks where the original starts. **Preview** plays it instead of the track, as **Reverse** alone or **Both** together with the original. **Drag out**, or drag the waveform, to put it in your DAW as a WAV |
+| **Reverse** | Shows the reverse reverb of that sound, and marks where the original starts. **Preview** plays it instead of the track, as **Reverse** alone or **Both** together with the original. Drag the waveform into your DAW to get it as a WAV |
 
 - **How it's made:** the sound is turned around, played through the modules and turned around again. Every swell and echo then leads into its sound.
 - **It follows the modules:** move a paw, change a pattern or change the tempo, and it is made again.

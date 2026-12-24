@@ -54,11 +54,11 @@ private:
 
     static juce::Rectangle<int> rowBounds (int row);
     static juce::Rectangle<int> waveBounds (int row);
-    static juce::Rectangle<int> handleBounds();
 
     void paintTitle (juce::Graphics&, int row, const juce::String& title, const juce::String& detail) const;
     void paintWave (juce::Graphics&, int row, const std::vector<float>& peaks, double startSeconds, double totalSeconds, juce::Colour) const;
     void paintLine (juce::Graphics&, int row, double proportion, juce::Colour) const;
+    void paintDragHint (juce::Graphics&) const;
     void paintMessage (juce::Graphics&, int row, const juce::String&) const;
 
     Bounce& bounce;
