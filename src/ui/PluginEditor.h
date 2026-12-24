@@ -21,12 +21,25 @@ public:
 
 private:
     // Everything is laid out once at the design size, then scaled as a whole.
-    class Chain final : public juce::Component, private juce::Timer
+    class Chain final : public juce::Component,
+                        public juce::FileDragAndDropTarget,
+                        public juce::TextDragAndDropTarget,
+                        private juce::Timer
     {
     public:
         explicit Chain (PluginProcessor&);
         void paint (juce::Graphics&) override;
         void resized() override;
+
+        // A sound can be dropped anywhere on the window.
+        bool isInterestedInFileDrag (const juce::StringArray& files) override { return bounce.canTake (files); }
+        void fileDragEnter (const juce::StringArray&, int, int) override { bounce.setDropping (true); }
+        void fileDragExit (const juce::StringArray&) override { bounce.setDropping (false); }
+        void filesDropped (const juce::StringArray& files, int, int) override { bounce.take (files); }
+        bool isInterestedInTextDrag (const juce::String& text) override { return bounce.canTake (BouncePanel::filesInText (text)); }
+        void textDragEnter (const juce::String&, int, int) override { bounce.setDropping (true); }
+        void textDragExit (const juce::String&) override { bounce.setDropping (false); }
+        void textDropped (const juce::String& text, int, int) override { bounce.take (BouncePanel::filesInText (text)); }
 
     private:
         static juce::Rectangle<int> cardBounds (int index);

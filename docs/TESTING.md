@@ -52,12 +52,13 @@ Already checked automatically: every pattern changes the sound on every module, 
 
 ## 4. Does the bounce fit into Live?
 
-Already checked automatically: the swell ends exactly where the sound starts, the file is a whole number of bars, Catch and Preview work, and Preview never goes over -1 dBFS. **Dragging in and out of Live has not been tried.**
+Already checked automatically: the swell ends exactly where the sound starts, the file is a whole number of bars, Catch and Preview work, and Preview never goes over -1 dBFS. bisu dragged a bounce into a Live track on a Mac on 24 December. **Dragging samples in, and all of this on Windows, has not been tried.**
 
 | Try this | Good | Notes |
 |---|---|---|
-| Drag a sample from Finder or Explorer into the Original row | Its waveform appears, and the reverse one under it | |
-| Drag a sample from Live's browser into it | The same. If nothing happens, use Catch | |
+| Drag a sample from Finder or Explorer onto the window | Its waveform appears, and the reverse one under it | |
+| Drag a downloaded sample from the Splice app onto it | The same | |
+| Drag one of your own samples from Live's browser onto it | The same. If nothing happens, use Catch. Splice sounds in Live's browser can't be dropped on plugins | |
 | Press Catch, then play the track | It records from the first sound and stops with the song | |
 | Press Preview with Reverse, then with Both | The track is silent during the preview. The swell leads into the sound | |
 | Move a paw during Preview | The sound changes without a click | |

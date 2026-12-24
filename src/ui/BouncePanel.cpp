@@ -110,13 +110,44 @@ void BouncePanel::resized()
     both.setBounds (bottom.removeFromRight (106));
 }
 
-bool BouncePanel::isInterestedInFileDrag (const juce::StringArray& files) { return files.size() == 1 && ! draggingOut; }
+juce::File BouncePanel::findSound (const juce::StringArray& files)
+{
+    static const auto extensions = []
+    {
+        juce::AudioFormatManager formats;
+        formats.registerBasicFormats();
+        return formats.getWildcardForAllFormats().removeCharacters ("*");
+    }();
 
-void BouncePanel::filesDropped (const juce::StringArray& files, int, int)
+    for (const auto& path : files)
+        if (juce::File::isAbsolutePath (path) && juce::File (path).hasFileExtension (extensions))
+            return juce::File (path);
+
+    return {};
+}
+
+juce::StringArray BouncePanel::filesInText (const juce::String& text)
+{
+    juce::StringArray files;
+
+    for (const auto& line : juce::StringArray::fromLines (text))
+    {
+        const auto place = line.trim().unquoted();
+        files.add (place.startsWithIgnoreCase ("file:") ? juce::URL (place).getLocalFile().getFullPathName() : place);
+    }
+
+    return files;
+}
+
+void BouncePanel::take (const juce::StringArray& files)
 {
     setDropping (false);
-    dragProblem.clear();
-    bounce.load (juce::File (files[0]));
+
+    if (const auto file = findSound (files); file != juce::File())
+    {
+        dragProblem.clear();
+        bounce.load (file);
+    }
 }
 
 void BouncePanel::setDropping (bool isDropping)
@@ -134,7 +165,7 @@ void BouncePanel::chooseFile()
                           [safe = juce::Component::SafePointer (this)] (const juce::FileChooser& result)
                           {
                               if (safe != nullptr && result.getResult().existsAsFile())
-                                  safe->filesDropped ({ result.getResult().getFullPathName() }, 0, 0);
+                                  safe->take ({ result.getResult().getFullPathName() });
                           });
 }
 

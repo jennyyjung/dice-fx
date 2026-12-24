@@ -441,3 +441,45 @@ TEST_CASE ("Catch keeps a sound that is only in one channel")
     catcher.stop();
     CHECK (catcher.take().getNumSamples() == 512);
 }
+
+TEST_CASE ("a sound can be dropped anywhere on the window, as a file or as the place where it is")
+{
+    const auto asText = GENERATE (false, true);
+    CAPTURE (asText);
+    const auto folder = juce::File::createTempFile ("splice samples");
+    REQUIRE (folder.createDirectory());
+    const auto file = folder.getChildFile ("Kick & snare #1 100%.wav");
+    writeWav (file, makeClip (30000, hit)->audio);
+
+    PluginProcessor processor;
+    processor.prepareToPlay (rate, 512);
+    const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
+    editor->setVisible (true);
+    auto* files = dynamic_cast<juce::FileDragAndDropTarget*> (editor->getChildComponent (0));
+    auto* text = dynamic_cast<juce::TextDragAndDropTarget*> (editor->getChildComponent (0));
+    REQUIRE ((files != nullptr && text != nullptr));
+
+    CHECK_FALSE (files->isInterestedInFileDrag ({ folder.getChildFile ("cover.png").getFullPathName() }));
+    CHECK_FALSE (text->isInterestedInTextDrag ("https://splice.com/sounds/sample.wav"));
+    CHECK_FALSE (text->isInterestedInTextDrag ("just words"));
+
+    if (asText)
+    {
+        const auto address = juce::URL (file).toString (false);
+        CAPTURE (address);
+        REQUIRE (text->isInterestedInTextDrag (file.getFullPathName()));
+        REQUIRE (text->isInterestedInTextDrag (address + "\r\n"));
+        text->textDropped (address + "\r\n", 10, 10);
+    }
+    else
+    {
+        // A pack can bring its cover along.
+        const juce::StringArray dragged { folder.getChildFile ("cover.png").getFullPathName(), file.getFullPathName() };
+        REQUIRE (files->isInterestedInFileDrag (dragged));
+        files->filesDropped (dragged, 10, 10);
+    }
+
+    REQUIRE (waitUntil ([&] { return processor.bounce.isUpToDate(); }));
+    CHECK (processor.bounce.getClip()->name == file.getFileNameWithoutExtension());
+    folder.deleteRecursively();
+}

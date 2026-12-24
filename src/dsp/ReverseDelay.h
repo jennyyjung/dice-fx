@@ -24,7 +24,9 @@ struct Settings
     bool mirrorBars = false;  // reads the patterns from the end of the bar to its start
     double sliceShift = 0.0;  // moves the slices, but not the patterns, by this many quarter notes
 
+    JUCE_BEGIN_IGNORE_WARNINGS_GCC_LIKE ("-Wfloat-equal") // the smallest change counts
     bool operator== (const Settings&) const = default;
+    JUCE_END_IGNORE_WARNINGS_GCC_LIKE
 };
 
 // Each control follows its own pattern: the knob sets the peak, and the pattern moves it below that.

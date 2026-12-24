@@ -13,7 +13,7 @@ Version 7, 24 December 2026. Implements [SPEC.md](SPEC.md).
 | 7 | On/off for every module, chevrons on every menu, presets cut to Halo and Undertow | Built, automated tests only |
 | 8 | The name RevRev, a chain of vertical blocks, and cat paws for sliders | Built, automated tests only |
 | 9 | Bounce a reverse reverb: drop or catch a sound, preview it, drag the result out | Built, automated tests only |
-| 10 | **Third listening test:** the new window, switches and chevrons in Live, and dragging a sound in and out | Next |
+| 10 | **Third listening test:** the new window, switches and chevrons in Live, and  dragging a sound in and out | Next |
 | 11 | Release check: pluginval, macOS and AU, JUCE license, code signing if needed | Last |
 
 ## What to listen for

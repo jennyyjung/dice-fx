@@ -10,7 +10,6 @@ namespace revrev
 // Two rows below the modules. The top one takes a sound in. The bottom one shows its reverse reverb, previews it,
 // and lets you drag it out as an audio file. Both rows share one time axis, so you can see the swell lead into the sound.
 class BouncePanel final : public juce::Component,
-                          public juce::FileDragAndDropTarget,
                           private juce::Timer
 {
 public:
@@ -19,10 +18,16 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
 
-    bool isInterestedInFileDrag (const juce::StringArray&) override;
-    void fileDragEnter (const juce::StringArray&, int, int) override { setDropping (true); }
-    void fileDragExit (const juce::StringArray&) override { setDropping (false); }
-    void filesDropped (const juce::StringArray&, int, int) override;
+    // The whole window takes drops and hands them over here.
+    bool canTake (const juce::StringArray& files) const { return ! draggingOut && findSound (files) != juce::File(); }
+    void take (const juce::StringArray& files);
+    void setDropping (bool);
+
+    // The first of these that looks like a sound file, or an empty File.
+    static juce::File findSound (const juce::StringArray& files);
+
+    // Some apps drag the location of a file as text: a path, or an address that starts with file://
+    static juce::StringArray filesInText (const juce::String&);
 
     juce::MouseCursor getMouseCursor() override;
     void mouseDrag (const juce::MouseEvent&) override;
@@ -47,7 +52,6 @@ private:
     };
 
     void timerCallback() override;
-    void setDropping (bool);
     void chooseFile();
     void dragOut();
     bool isDragZone (juce::Point<int>) const;

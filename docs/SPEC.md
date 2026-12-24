@@ -55,13 +55,14 @@ bisu asked for this on 24 December. A live effect can't hear the future, so its 
 
 | Row | What it does |
 |---|---|
-| **Original** | Drop an audio file in, press **Open file**, or press **Catch** to record what plays through the track. Up to 60 seconds |
+| **Original** | Drop an audio file anywhere on the window, press **Open file**, or press **Catch** to record what plays through the track. Up to 60 seconds |
 | **Reverse** | Shows the reverse reverb of that sound, and marks where the original starts. **Preview** plays it instead of the track, as **Reverse** alone or **Both** together with the original. Drag the waveform into your DAW to get it as a WAV |
 
 - **How it's made:** the sound is turned around, played through the modules and turned around again. Every swell and echo then leads into its sound.
 - **It follows the modules:** move a paw, change a pattern or change the tempo, and it is made again.
 - **Dry/Wet:** a bounce is always the effect alone, so this paw does nothing here. Its pattern still shapes the bounce.
 - **On the grid:** the file starts 1 to 4 whole bars before the original, and lasts a whole number of bars. Put its start that many bars before your sound.
+- **Splice:** drag a downloaded sample from the Splice app. Splice sounds in Live's own browser can't be dropped on any plugin, [a limit of Live](https://help.ableton.com/hc/en-us/articles/22060471916316-Splice-integration-in-Ableton-Live-FAQ). Put those on the track and use Catch.
 - **Catch** starts at the first sound. If the song is already sounding, it waits for the next bar. It ends when you press Stop, when the song stops, or after 60 seconds.
 - **Files** are kept in `Music/RevRev Bounces`, because Live sets refer to them there. RevRev never deletes them.
 - The sound in the Original row isn't saved in the Live set.
