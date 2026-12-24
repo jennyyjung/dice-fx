@@ -71,7 +71,7 @@ std::unique_ptr<juce::InputStream> repairWav (const juce::File& file, double max
         const auto next = input->getPosition() + length + (length & 1);
 
         if (isTag (tag, "fmt ") && length <= 64)
-            input->readIntoMemoryBlock (format, static_cast<ssize_t> (length));
+            input->readIntoMemoryBlock (format, static_cast<juce::pointer_sized_int> (length));
 
         input->setPosition (next);
     }
