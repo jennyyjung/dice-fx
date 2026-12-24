@@ -13,7 +13,7 @@ WHAT TO TRY
    on the track, press Catch in RevRev and play the track.
 2. Press play in the Reverse row, with Reverse and then with Both.
 3. Move a few paws and listen to how the reverse reverb changes.
-4. Drag the pink waveform onto an audio track. Start it as many bars before
+4. Drag the blue waveform onto an audio track. Start it as many bars before
    your sound as the row says. If the timing is off, turn Warp off on the clip.
 
 Please report crashes, clicks, wrong timing, and anything that didn't accept
