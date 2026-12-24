@@ -46,13 +46,13 @@ void drawHead (juce::Graphics& g, juce::Point<float> centre, float scale)
 
     g.setColour (theme::fur);
     fillBothSides (g, ear, place);
-    g.setColour (theme::pink);
+    g.setColour (theme::powder);
     fillBothSides (g, innerEar, place);
     g.setColour (theme::white);
     g.fillPath (head, place);
     g.setColour (theme::mask);
     fillBothSides (g, mask, place);
-    g.setColour (theme::pink);
+    g.setColour (theme::powder);
     fillBothSides (g, ellipse (-56.0f, 30.0f, 12.0f, 7.0f), place);
 
     g.setColour (theme::eyes);
@@ -136,7 +136,7 @@ void drawPaw (juce::Graphics& g, juce::Point<float> centre, float scale, float a
     g.strokePath (shape, { 4.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded }, place);
     g.setColour (theme::white);
     g.fillPath (shape, place);
-    g.setColour (highlighted ? theme::nose : theme::pink);
+    g.setColour (highlighted ? theme::nose : theme::powder);
     g.fillPath (pads, place);
 }
 }

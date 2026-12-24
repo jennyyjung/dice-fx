@@ -91,7 +91,7 @@ void LookAndFeel::drawPopupMenuItem (juce::Graphics& g, const juce::Rectangle<in
 
     if (isHighlighted || isTicked)
     {
-        g.setColour (isHighlighted ? paleSky : blush);
+        g.setColour (isHighlighted ? paleSky : mist);
         g.fillRect (area);
     }
 

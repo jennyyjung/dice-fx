@@ -18,7 +18,7 @@ void BouncePanel::Pill::paintButton (juce::Graphics& g, bool highlighted, bool)
     const auto bounds = getLocalBounds().toFloat();
     const auto radius = bounds.getHeight() * 0.5f;
     const auto lit = getToggleState();
-    g.setColour (lit ? theme::sky : highlighted ? theme::paleSky : theme::blush);
+    g.setColour (lit ? theme::sky : highlighted ? theme::paleSky : theme::mist);
     g.fillRoundedRectangle (bounds, radius);
 
     if (hasKeyboardFocus (true))
@@ -306,7 +306,7 @@ void BouncePanel::paint (juce::Graphics& g)
     {
         g.setColour (theme::white);
         g.fillRoundedRectangle (rowBounds (row).toFloat(), 20.0f);
-        g.setColour (theme::blush);
+        g.setColour (theme::mist);
         g.fillRoundedRectangle (waveBounds (row).toFloat(), 10.0f);
     }
 

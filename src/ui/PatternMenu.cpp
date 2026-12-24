@@ -81,7 +81,7 @@ void PatternMenu::paint (juce::Graphics& g)
     const auto area = curveArea();
     juce::Path strip;
     strip.addRoundedRectangle (area, 8.0f);
-    g.setColour (theme::blush);
+    g.setColour (theme::mist);
     g.fillPath (strip);
 
     {

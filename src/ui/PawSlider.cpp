@@ -43,7 +43,7 @@ void PawSlider::Paw::paint (juce::Graphics& g)
     constexpr float radius = 19.0f;
     juce::Path lane;
     lane.addRoundedRectangle (bounds, radius);
-    g.setColour (theme::blush);
+    g.setColour (theme::mist);
     g.fillPath (lane);
 
     constexpr int ticks = 7;
