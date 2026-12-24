@@ -6,7 +6,7 @@
 
 namespace revrev
 {
-// Plays the most recent slice of audio backwards, or forwards one slice late. Reading faster or slower shifts the pitch, like tape.
+// Plays the most recent slice of audio backwards, or the sound forwards after a predelay. Reading faster or slower shifts the pitch, like tape.
 class Reverser
 {
 public:
@@ -16,7 +16,10 @@ public:
     void clear() noexcept;
 
     // Starts a new slice at the current sample. A change of length or interval only ever takes effect here.
-    void startSlice (double lengthInSamples, double octaves, bool backwards) noexcept;
+    void startSlice (double lengthInSamples, double octaves) noexcept;
+
+    // The same, but forwards. At the original pitch, one slice carries on seamlessly from the one before.
+    void startForwards (double lengthInSamples, double octaves, double predelayInSamples) noexcept;
 
     // bend moves the pitch between the original (0) and the slice's own interval (1).
     std::array<float, 2> process (float left, float right, float bend) noexcept;
@@ -30,6 +33,7 @@ private:
         void advance (float bend) noexcept;
     };
 
+    void queue (double age, double lengthInSamples, double octaves, bool backwards) noexcept;
     std::array<float, 2> read (const Head&) const noexcept;
 
     std::array<DelayLine, 2> lines;

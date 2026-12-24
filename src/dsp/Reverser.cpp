@@ -31,14 +31,19 @@ void Reverser::clear() noexcept
     fadePosition = fadeLength = 1;
 }
 
-void Reverser::startSlice (double lengthInSamples, double octaves, bool backwards) noexcept
+void Reverser::queue (double age, double lengthInSamples, double octaves, bool backwards) noexcept
 {
-    queued = { startAge, octaves, backwards, true };
+    queued = { startAge + age, octaves, backwards, true };
     queuedFadeLength = std::max (1, static_cast<int> (std::min (fadeSeconds * sampleRate, lengthInSamples * 0.25)));
+}
 
-    // Forwards, a raised pitch catches up with the present. Starting a little earlier leaves room for the crossfades.
-    if (! backwards)
-        queued.age += lengthInSamples + 2.0 * queuedFadeLength * std::max (0.0, std::exp2 (octaves) - 1.0);
+void Reverser::startSlice (double lengthInSamples, double octaves) noexcept { queue (0.0, lengthInSamples, octaves, true); }
+
+void Reverser::startForwards (double lengthInSamples, double octaves, double predelayInSamples) noexcept
+{
+    // A raised pitch catches up with the present, so it starts further back. That includes the crossfades.
+    const auto catchUp = std::max (0.0, std::exp2 (octaves) - 1.0) * (lengthInSamples + 2.0 * fadeSeconds * sampleRate);
+    queue (predelayInSamples + catchUp, lengthInSamples, octaves, false);
 }
 
 void Reverser::Head::advance (float bend) noexcept

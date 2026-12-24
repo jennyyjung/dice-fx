@@ -52,7 +52,7 @@ inline constexpr std::array<Division, 7> divisions { {
     { "1 bar", 4.0 },
 } };
 
-// Used while Time is off, so that its paw has no influence.
+// Sets the echoes while Time is off, so that its paw has no influence.
 inline constexpr double quarterNotesWithoutTime = 1.0;
 
 inline constexpr float maxFeedback = 0.85f;

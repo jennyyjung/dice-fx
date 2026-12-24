@@ -9,6 +9,10 @@ constexpr double maxSpeed = 2.0;
 constexpr double rampSeconds = 0.03;
 constexpr double shortestSlice = 0.125; // 1/32
 
+// Forwards, in quarter notes.
+constexpr double predelay = 0.125;     // 1/32
+constexpr double forwardsSlice = 0.25; // 1/16, only heard when the pitch is shifted
+
 float shapeAt (int pattern, double bar) noexcept { return patterns[static_cast<size_t> (pattern)].shape (bar); }
 
 // Shapes only accept positions below 1.
@@ -153,6 +157,7 @@ void ReverseDelay::processChunk (float* const* channels, int numChannels, int nu
 {
     const auto fullLength = sliceQuarters (settings.quarterNotes, clock.getSecondsPerQuarter());
     const auto samplesPerQuarter = clock.getSecondsPerQuarter() * clock.getSampleRate();
+    const auto forwards = sliceQuarters (forwardsSlice, clock.getSecondsPerQuarter());
     const auto octaves = settings.semitones / 12.0;
     const auto& choice = settings.patterns;
     const auto clean = [] (float x) { return std::isfinite (x) ? x : 0.0f; };
@@ -170,7 +175,7 @@ void ReverseDelay::processChunk (float* const* channels, int numChannels, int nu
     {
         const auto bar = barFor (settings, clock.getBar());
         const auto sliceQuarter = clock.getQuarter() - settings.sliceShift;
-        const auto length = settings.backwards ? shorten (fullLength, shapeAt (choice.time, barFor (settings, BeatClock::toBar (sliceQuarter)))) : fullLength;
+        const auto length = settings.backwards ? shorten (fullLength, shapeAt (choice.time, barFor (settings, BeatClock::toBar (sliceQuarter)))) : forwards;
 
         // Slices start on the host's own grid, so they stay on the beat whatever the buffer size.
         const auto slice = std::floor (sliceQuarter / length + 1.0e-6);
@@ -178,7 +183,11 @@ void ReverseDelay::processChunk (float* const* channels, int numChannels, int nu
         if (! started || ! juce::exactlyEqual (slice, lastSlice) || ! juce::exactlyEqual (length, lastLength)
             || settings.backwards != lastBackwards)
         {
-            reverser.startSlice (length * samplesPerQuarter, octaves, settings.backwards);
+            if (settings.backwards)
+                reverser.startSlice (length * samplesPerQuarter, octaves);
+            else
+                reverser.startForwards (length * samplesPerQuarter, octaves, sliceQuarters (predelay, clock.getSecondsPerQuarter()) * samplesPerQuarter);
+
             lastBackwards = settings.backwards;
             started = true;
             lastSlice = slice;

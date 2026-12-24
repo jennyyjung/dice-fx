@@ -44,7 +44,7 @@ Signal order: **Reverse with pitch → Repeats → Drive → Reverb → Dry/Wet 
 
 | Module | When it's off |
 |---|---|
-| Time | Slices play forwards, like a normal delay of 1/4. The paw and its pattern change nothing |
+| Time | Nothing is reversed. The track plays straight through the other modules after a predelay of 1/32, and Feedback's echoes come every 1/4. The paw and its pattern change nothing |
 | Pitch | Original pitch, at once |
 | Feedback, Drive, Reverb | The same as 0% |
 

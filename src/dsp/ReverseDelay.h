@@ -16,7 +16,7 @@ struct Settings
     int semitones = 0;
     float feedback = 0.0f, drive = 0.0f, reverb = 0.0f;
     PatternChoice patterns {};
-    bool backwards = true; // off plays the slices forwards, like a normal delay
+    bool backwards = true; // off plays the sound forwards after a short predelay. quarterNotes then only sets the echoes
     bool pitchOn = true;   // off returns to the original pitch at once, without waiting for the next slice
 
     // Only for rendering a sound that has been turned around, see ReverseRender.

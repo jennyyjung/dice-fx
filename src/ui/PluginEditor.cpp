@@ -20,7 +20,7 @@ PluginEditor::Chain::Module::Module (PluginProcessor& processor, const char* par
 
 PluginEditor::Chain::Chain (PluginProcessor& processor)
     : state (processor.parameters),
-      modules { { { processor, ParamID::time, ParamID::timeOn, ParamID::timePattern, "Forwards" },
+      modules { { { processor, ParamID::time, ParamID::timeOn, ParamID::timePattern, "Predelay" },
                   { processor, ParamID::pitch, ParamID::pitchOn, ParamID::pitchPattern },
                   { processor, ParamID::feedback, ParamID::feedbackOn, ParamID::feedbackPattern },
                   { processor, ParamID::drive, ParamID::driveOn, ParamID::drivePattern },
