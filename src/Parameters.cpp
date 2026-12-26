@@ -63,21 +63,21 @@ std::unique_ptr<juce::RangedAudioParameter> makeSwitch (const char* id, const ju
 }
 }
 
+// The defaults are the Init preset. A new RevRev leaves the track as it is until Dry/Wet goes up.
 juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
 {
-    return { makePercent (ParamID::mix, "Dry/Wet", 1.0f, 0.5f),
+    return { makePercent (ParamID::mix, "Dry/Wet", 1.0f, 0.0f),
              makeTime(),
              makePitch(),
-             makePercent (ParamID::feedback, "Feedback", maxFeedback, 0.35f),
+             makePercent (ParamID::feedback, "Feedback", maxFeedback, 0.0f),
              makePercent (ParamID::drive, "Drive", 1.0f, 0.0f),
-             makePercent (ParamID::reverb, "Reverb", 1.0f, 0.2f),
+             makePercent (ParamID::reverb, "Reverb", 1.0f, 0.0f),
              makePattern (ParamID::mixPattern, "Dry/Wet pattern"),
              makePattern (ParamID::timePattern, "Time pattern"),
              makePattern (ParamID::pitchPattern, "Pitch pattern"),
              makePattern (ParamID::feedbackPattern, "Feedback pattern"),
              makePattern (ParamID::drivePattern, "Drive pattern"),
              makePattern (ParamID::reverbPattern, "Reverb pattern"),
-             makeSwitch (ParamID::mixOn, "Dry/Wet on"),
              makeSwitch (ParamID::timeOn, "Time on"),
              makeSwitch (ParamID::pitchOn, "Pitch on"),
              makeSwitch (ParamID::feedbackOn, "Feedback on"),

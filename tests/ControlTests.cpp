@@ -1,4 +1,5 @@
 #include "PluginProcessor.h"
+#include "presets/Presets.h"
 #include "ui/PluginEditor.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -19,12 +20,20 @@ void collectSliders (juce::Component& parent, std::vector<juce::Slider*>& found)
     }
 }
 
-juce::MouseEvent mouseAt (juce::Component& target, juce::Point<float> position, juce::Point<float> start)
+juce::MouseEvent mouseAt (juce::Component& target, juce::Point<float> position, juce::Point<float> start,
+                          juce::ModifierKeys keys = juce::ModifierKeys::leftButtonModifier)
 {
     const auto now = juce::Time::getCurrentTime();
-    return { juce::Desktop::getInstance().getMainMouseSource(), position, juce::ModifierKeys::leftButtonModifier,
+    return { juce::Desktop::getInstance().getMainMouseSource(), position, keys,
              juce::MouseInputSource::defaultPressure, juce::MouseInputSource::defaultOrientation, juce::MouseInputSource::defaultRotation,
              juce::MouseInputSource::defaultTiltX, juce::MouseInputSource::defaultTiltY, &target, &target, now, start, now, 1, position != start };
+}
+
+// Init passes the track through, which would hide what a test listens for.
+void makeAudible (PluginProcessor& processor)
+{
+    for (const auto& [id, value] : { std::pair { ParamID::mix, 0.5f }, { ParamID::feedback, 0.35f }, { ParamID::reverb, 0.2f } })
+        processor.parameters.getParameter (id)->setValueNotifyingHost (value);
 }
 
 struct Player
@@ -68,7 +77,7 @@ TEST_CASE ("every control can be grabbed at its middle and dragged both ways")
     PluginProcessor processor;
     const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
     const auto width = GENERATE (640, 960, 1920);
-    editor->setSize (width, width * 9 / 16);
+    editor->setSize (width, width * PluginEditor::designHeight / PluginEditor::designWidth);
     editor->setVisible (true);
 
     std::vector<juce::Slider*> sliders;
@@ -144,6 +153,8 @@ TEST_CASE ("every control changes the sound")
 {
     const auto index = GENERATE (0, 1, 2, 3, 4, 5);
     PluginProcessor low, high;
+    makeAudible (low);
+    makeAudible (high);
     low.getParameters()[index]->setValueNotifyingHost (0.1f);
     high.getParameters()[index]->setValueNotifyingHost (0.9f);
     const auto a = Player (low).run (750), b = Player (high).run (750);
@@ -158,15 +169,15 @@ TEST_CASE ("every control changes the sound")
 
 TEST_CASE ("switching a module off is the same as turning it to nothing")
 {
-    // Dry/Wet, Pitch, Feedback, Drive and Reverb. Time is different: it plays forwards, which has its own test.
-    const auto index = GENERATE (0, 2, 3, 4, 5);
+    // Pitch, Feedback, Drive and Reverb. Time is different: it plays forwards, which has its own test.
+    const auto index = GENERATE (2, 3, 4, 5);
     PluginProcessor off, atNothing;
 
     for (auto* processor : { &off, &atNothing })
         for (const auto* id : ParamID::knobs)
             processor->parameters.getParameter (id)->setValueNotifyingHost (0.7f);
 
-    off.parameters.getParameter (ParamID::switches[static_cast<size_t> (index)])->setValueNotifyingHost (0.0f);
+    off.parameters.getParameter (ParamID::switches[static_cast<size_t> (index - 1)])->setValueNotifyingHost (0.0f);
     atNothing.parameters.getParameter (ParamID::knobs[static_cast<size_t> (index)])->setValueNotifyingHost (index == 2 ? 0.5f : 0.0f);
     const auto a = Player (off).run (375), b = Player (atNothing).run (375);
 
@@ -178,19 +189,40 @@ TEST_CASE ("switching a module off is the same as turning it to nothing")
     CHECK (worst < 1.0e-6f);
 }
 
+TEST_CASE ("with Time off, its paw and its pattern change nothing")
+{
+    std::vector<std::vector<float>> results;
+
+    for (const auto position : { 0.0f, 0.5f, 1.0f })
+    {
+        PluginProcessor processor;
+        makeAudible (processor);
+        processor.parameters.getParameter (ParamID::feedback)->setValueNotifyingHost (0.8f);
+        processor.parameters.getParameter (ParamID::pitch)->setValueNotifyingHost (0.7f);
+        processor.parameters.getParameter (ParamID::timeOn)->setValueNotifyingHost (0.0f);
+        processor.parameters.getParameter (ParamID::time)->setValueNotifyingHost (position);
+        processor.parameters.getParameter (ParamID::timePattern)->setValueNotifyingHost (position);
+        results.push_back (Player (processor).run (750));
+    }
+
+    CHECK (results[0] == results[1]);
+    CHECK (results[0] == results[2]);
+}
+
 TEST_CASE ("turning or switching a control while playing doesn't click")
 {
     // The knobs, then the switches.
-    const auto index = GENERATE (0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16, 17);
+    const auto index = GENERATE (0, 1, 2, 3, 4, 5, 12, 13, 14, 15, 16);
 
     // The sharpest bend in the waveform. A click bends far more sharply than the sound around it.
     const auto sharpestBend = [index] (const std::function<float (int)>& position)
     {
         PluginProcessor processor;
+        makeAudible (processor);
         processor.parameters.getParameter (ParamID::mix)->setValueNotifyingHost (1.0f);
-        processor.parameters.getParameter (ParamID::reverb)->setValueNotifyingHost (index == 17 ? 0.5f : 0.0f);
-        processor.parameters.getParameter (ParamID::drive)->setValueNotifyingHost (index == 16 ? 0.3f : 0.0f);
-        processor.parameters.getParameter (ParamID::pitch)->setValueNotifyingHost (index == 14 ? 0.8f : 0.5f);
+        processor.parameters.getParameter (ParamID::reverb)->setValueNotifyingHost (index == 16 ? 0.5f : 0.0f);
+        processor.parameters.getParameter (ParamID::drive)->setValueNotifyingHost (index == 15 ? 0.3f : 0.0f);
+        processor.parameters.getParameter (ParamID::pitch)->setValueNotifyingHost (index == 13 ? 0.8f : 0.5f);
         auto* parameter = processor.getParameters()[index];
         Player player (processor);
         player.run (375, [&] (int) { parameter->setValueNotifyingHost (position (0)); });
@@ -219,7 +251,7 @@ TEST_CASE ("every pattern menu can be clicked, and picks its pattern")
     PluginProcessor processor;
     const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
     const auto width = GENERATE (640, 960, 1920);
-    editor->setSize (width, width * 9 / 16);
+    editor->setSize (width, width * PluginEditor::designHeight / PluginEditor::designWidth);
     editor->setVisible (true);
 
     std::vector<PatternMenu*> menus;
@@ -262,10 +294,11 @@ TEST_CASE ("one click switches a module off, and the next switches it back on")
     std::vector<juce::Slider*> sliders;
     collectSliders (*editor, sliders);
 
-    for (size_t i = 0; i < ParamID::knobs.size(); ++i)
+    // Dry/Wet, the first one, has no switch.
+    for (size_t i = 1; i < ParamID::knobs.size(); ++i)
     {
         const auto name = processor.parameters.getParameter (ParamID::knobs[i])->getName (32);
-        const auto* id = ParamID::switches[i];
+        const auto* id = ParamID::switches[i - 1];
         CAPTURE (name);
         const auto slider = std::find_if (sliders.begin(), sliders.end(), [&] (auto* s) { return s->getTitle() == name; });
         REQUIRE (slider != sliders.end());
@@ -358,9 +391,101 @@ TEST_CASE ("the preset chevrons load the preset")
         if (auto* menu = dynamic_cast<StepBox*> (child); menu != nullptr && menu->getTitle() == "Presets")
             for (auto* part : menu->getChildren())
                 if (auto* button = dynamic_cast<juce::Button*> (part); button != nullptr && button->getTitle() == "Next")
-                    for (const auto* expected : { "Halo", "Undertow" })
+                {
+                    // A new plugin sits at the first one, Init.
+                    CHECK (menu->getText() == factoryPresets[0].name);
+
+                    for (size_t i = 1; i < factoryPresets.size(); ++i)
                     {
                         button->onClick();
-                        CHECK (processor.parameters.state.getProperty ("presetName").toString() == expected);
+                        CHECK (presets::currentName (processor.parameters) == factoryPresets[i].name);
                     }
+                }
+}
+
+TEST_CASE ("a new plugin is at Init, and lets the track through untouched")
+{
+    PluginProcessor fresh, chosen;
+    presets::applyFactory (chosen.parameters, factoryPresets[2]);
+    presets::applyFactory (chosen.parameters, factoryPresets[0]);
+    CHECK (presets::currentName (fresh.parameters) == "Init");
+
+    for (int i = 0; i < fresh.getParameters().size(); ++i)
+        CHECK (juce::exactlyEqual (fresh.getParameters()[i]->getValue(), chosen.getParameters()[i]->getValue()));
+
+    const auto value = [&] (const char* id) { return fresh.parameters.getRawParameterValue (id)->load(); };
+    for (const auto* id : { ParamID::mix, ParamID::pitch, ParamID::feedback, ParamID::drive, ParamID::reverb })
+        CHECK (juce::exactlyEqual (value (id), 0.0f));
+    CHECK (juce::String (divisions[static_cast<size_t> (value (ParamID::time))].name) == "1/4");
+
+    const auto output = Player (fresh).run (20);
+    auto worst = 0.0;
+    for (size_t i = 0; i < output.size(); ++i)
+        worst = juce::jmax (worst, std::abs (output[i] - 0.4 * std::sin (juce::MathConstants<double>::twoPi * 200.0 * static_cast<double> (i) / 48000.0)));
+    CHECK (worst < 1.0e-6);
+}
+
+TEST_CASE ("a right click anywhere on a module solos it, and another brings the rest back")
+{
+    PluginProcessor processor;
+    presets::applyFactory (processor.parameters, factoryPresets[1]);
+    const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
+    editor->setVisible (true);
+    auto& chain = *editor->getChildComponent (0);
+
+    const auto on = [&]
+    {
+        juce::String result;
+        for (const auto* id : ParamID::switches)
+            result << (processor.parameters.getRawParameterValue (id)->load() > 0.5f ? '1' : '0');
+        return result;
+    };
+
+    juce::Array<float> before;
+    for (const auto* id : ParamID::knobs)
+        before.add (processor.parameters.getRawParameterValue (id)->load());
+
+    // On a Mac, Control and a click is a right click too.
+    const auto keys = GENERATE (static_cast<int> (juce::ModifierKeys::rightButtonModifier),
+                                static_cast<int> (juce::ModifierKeys::leftButtonModifier | juce::ModifierKeys::popupMenuClickModifier));
+
+    // Clicks what is really there, and passes it on to the window like JUCE does.
+    const auto rightClick = [&] (int card, int x, int y)
+    {
+        const auto place = juce::Point<int> { 26 + card * 153 + x, 117 + y };
+        auto* target = chain.getComponentAt (place);
+        REQUIRE (target != nullptr);
+        const auto local = target->getLocalPoint (&chain, place).toFloat();
+        const auto event = mouseAt (*target, local, local, keys);
+        target->mouseDown (event);
+        if (target != &chain)
+            chain.mouseDown (event);
+        target->mouseUp (event);
+    };
+
+    // The name, the switch, the paw's lane, the value, the curve, a chevron, and the edge of the card.
+    for (const auto& [x, y] : { std::pair { 30, 25 }, { 118, 27 }, { 70, 80 }, { 70, 310 }, { 70, 345 }, { 20, 380 }, { 4, 200 } })
+    {
+        CAPTURE (x, y);
+        rightClick (4, x, y);
+        CHECK (on() == "00001");
+        rightClick (1, x, y);
+        CHECK (on() == "01000");
+        rightClick (1, x, y);
+        CHECK (on() == "11111");
+        rightClick (5, x, y); // Dry/Wet has no switch
+        CHECK (on() == "11111");
+    }
+
+    // A module that was off before goes back to off.
+    processor.parameters.getParameter (ParamID::driveOn)->setValueNotifyingHost (0.0f);
+    rightClick (3, 30, 25);
+    CHECK (on() == "00010");
+    rightClick (3, 30, 25);
+    CHECK (on() == "11101");
+
+    for (int i = 0; i < before.size(); ++i)
+        CHECK (juce::exactlyEqual (before[i], processor.parameters.getRawParameterValue (ParamID::knobs[static_cast<size_t> (i)])->load()));
+    for (const auto* id : { ParamID::timePattern, ParamID::pitchPattern, ParamID::drivePattern })
+        CHECK (juce::roundToInt (processor.parameters.getRawParameterValue (id)->load()) == 0);
 }

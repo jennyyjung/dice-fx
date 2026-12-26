@@ -32,9 +32,32 @@ void PawSlider::Paw::resized()
 
 void PawSlider::Paw::mouseDown (const juce::MouseEvent& event)
 {
+    held = ! event.mods.isPopupMenu();
+
+    if (! held)
+        return;
+
     // Grabbing the paw must not move it. Pressing elsewhere brings it there.
     setSliderSnapsToMousePosition (centre().getDistanceFrom (event.position) > pawRadius);
     Slider::mouseDown (event);
+}
+
+void PawSlider::Paw::mouseDrag (const juce::MouseEvent& event)
+{
+    if (held)
+        Slider::mouseDrag (event);
+}
+
+void PawSlider::Paw::mouseUp (const juce::MouseEvent& event)
+{
+    if (std::exchange (held, false))
+        Slider::mouseUp (event);
+}
+
+void PawSlider::Paw::mouseDoubleClick (const juce::MouseEvent& event)
+{
+    if (! event.mods.isPopupMenu())
+        Slider::mouseDoubleClick (event);
 }
 
 void PawSlider::Paw::paint (juce::Graphics& g)
@@ -43,7 +66,7 @@ void PawSlider::Paw::paint (juce::Graphics& g)
     constexpr float radius = 19.0f;
     juce::Path lane;
     lane.addRoundedRectangle (bounds, radius);
-    g.setColour (theme::blush);
+    g.setColour (theme::mist);
     g.fillPath (lane);
 
     constexpr int ticks = 7;
@@ -69,43 +92,52 @@ void PawSlider::Paw::paint (juce::Graphics& g)
 
     if (hasKeyboardFocus (true))
     {
-        g.setColour (theme::deepPink);
+        g.setColour (theme::deepSky);
         g.drawRoundedRectangle (bounds.reduced (1.0f), radius - 1.0f, 2.0f);
     }
 }
 
-PawSlider::PawSlider (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID, const juce::String& switchID,
+PawSlider::PawSlider (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID, const char* switchID,
                       const juce::String& textWhenOff)
     : name (state.getParameter (parameterID)->getName (32)),
       offText (textWhenOff),
-      attachment (state, parameterID, paw),
-      power (state, switchID, [this] { showPower(); })
+      attachment (state, parameterID, paw)
 {
     paw.setTitle (name);
     const auto* parameter = state.getParameter (parameterID);
     paw.setDoubleClickReturnValue (true, static_cast<double> (parameter->convertFrom0to1 (parameter->getDefaultValue())));
     paw.onValueChange = [this] { repaint(); };
     addAndMakeVisible (paw);
-    addAndMakeVisible (power);
+
+    if (switchID != nullptr)
+    {
+        power = std::make_unique<PowerButton> (state, switchID, [this] { showPower(); });
+        addAndMakeVisible (*power);
+    }
+
     showPower();
 }
 
 void PawSlider::showPower()
 {
-    paw.on = power.isOn();
+    paw.on = isOn();
     repaint();
 }
 
 void PawSlider::mouseUp (const juce::MouseEvent& event)
 {
-    if (event.mods.isLeftButtonDown() && ! event.mouseWasDraggedSinceMouseDown())
-        power.flip();
+    if (power != nullptr && event.mods.isLeftButtonDown() && ! event.mods.isPopupMenu() && ! event.mouseWasDraggedSinceMouseDown())
+        power->flip();
 }
 
 void PawSlider::resized()
 {
     auto area = getLocalBounds();
-    power.setBounds (area.removeFromTop (nameHeight).removeFromRight (nameHeight).translated (6, 0));
+    const auto top = area.removeFromTop (nameHeight);
+
+    if (power != nullptr)
+        power->setBounds (top.withLeft (top.getRight() - nameHeight).translated (6, 0));
+
     area.removeFromBottom (valueHeight);
     paw.setBounds (area.withTrimmedTop (gap));
 }
@@ -113,10 +145,10 @@ void PawSlider::resized()
 void PawSlider::paint (juce::Graphics& g)
 {
     auto area = getLocalBounds();
-    g.setColour (power.isOn() ? theme::ink : theme::grey);
+    g.setColour (isOn() ? theme::ink : theme::grey);
     g.setFont (theme::strong (17.0f));
     g.drawText (name, area.removeFromTop (nameHeight).withTrimmedRight (nameHeight - 8), juce::Justification::centredLeft, false);
     g.setFont (theme::strong (18.0f));
-    g.drawText (power.isOn() ? paw.getTextFromValue (paw.getValue()) : offText, area.removeFromBottom (valueHeight), juce::Justification::centred, false);
+    g.drawText (isOn() ? paw.getTextFromValue (paw.getValue()) : offText, area.removeFromBottom (valueHeight), juce::Justification::centred, false);
 }
 }

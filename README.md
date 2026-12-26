@@ -4,7 +4,7 @@ A playful reverse delay for Ableton Live: load it, pick a preset, raise a paw.
 
 It was called Dice FX until version 0.5.
 
-**Status:** the reverse delay works, with a rhythm pattern and an on/off switch for every module. It has two factory presets, Halo and Undertow, both approved by ear.
+**Status:** the reverse delay works, with a rhythm pattern for every module and an on/off switch for every module but Dry/Wet. You can also drop a sound in and drag its [reverse reverb](docs/SPEC.md#bounce-a-reverse-reverb) out as an audio file. A new one starts at Init, which leaves the track untouched until you raise Dry/Wet. It has ten more factory presets: Halo and Undertow, approved by ear, and eight placeholders in their style.
 
 - [What makes up a reverse delay](docs/REVERSE_DELAY.md)
 - [Spec](docs/SPEC.md)
@@ -18,6 +18,10 @@ It was called Dice FX until version 0.5.
 You need Ableton Live and the file `RevRev-Windows.zip`. The repo is private, so either ask bisu for the zip, or, if you have access, open the newest green run under [Actions](https://github.com/jennyyjung/dice-fx/actions) and download the **RevRev-Windows** artifact. Don't use **Code > Download ZIP**: that is the source code, with no plugin inside.
 
 Close Live before you start, then pick one way.
+
+### Windows: installer
+
+The **RevRev-Windows-Installer** artifact of the same run holds a setup program for beta testers. It puts the plugin in the right folder and removes the older version called Dice FX. It isn't signed, so Windows may warn you: choose **More info**, then **Run anyway**. Then [turn it on in Live](#turn-it-on-in-live).
 
 ### Windows: by hand
 

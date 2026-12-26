@@ -26,14 +26,14 @@ inline constexpr auto reverbPattern   = "reverbPattern";
 inline constexpr std::array knobs { mix, time, pitch, feedback, drive, reverb };
 inline constexpr std::array patterns { mixPattern, timePattern, pitchPattern, feedbackPattern, drivePattern, reverbPattern };
 
-inline constexpr auto mixOn      = "mixOn";
+// Dry/Wet has none: its paw at 0 already means off. Sets saved up to version 0.5 may still contain "mixOn", so don't reuse that name.
 inline constexpr auto timeOn     = "timeOn";
 inline constexpr auto pitchOn    = "pitchOn";
 inline constexpr auto feedbackOn = "feedbackOn";
 inline constexpr auto driveOn    = "driveOn";
 inline constexpr auto reverbOn   = "reverbOn";
 
-inline constexpr std::array switches { mixOn, timeOn, pitchOn, feedbackOn, driveOn, reverbOn };
+inline constexpr std::array switches { timeOn, pitchOn, feedbackOn, driveOn, reverbOn };
 }
 
 struct Division
@@ -51,6 +51,9 @@ inline constexpr std::array<Division, 7> divisions { {
     { "1/2", 2.0 },
     { "1 bar", 4.0 },
 } };
+
+// Sets the echoes while Time is off, so that its paw has no influence.
+inline constexpr double quarterNotesWithoutTime = 1.0;
 
 inline constexpr float maxFeedback = 0.85f;
 inline constexpr int maxPitchSemitones = 12;

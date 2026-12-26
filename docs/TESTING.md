@@ -4,7 +4,7 @@ For Live 12 on Windows, with a drum loop, a vocal and a pad. Turn Warp on for th
 
 ## 1. Do the controls feel right?
 
-Already checked automatically: all six controls can be grabbed and dragged at three window sizes, one click switches each module off and on, and the chevrons step through every menu.
+Already checked automatically: all six controls can be grabbed and dragged at three window sizes, one click switches each module but Dry/Wet off and on, and the chevrons step through every menu.
 
 | Try this | Good | Notes |
 |---|---|---|
@@ -13,7 +13,7 @@ Already checked automatically: all six controls can be grabbed and dragged at th
 | Double-click each one | Goes back to its default | |
 | Make the window small, then large | Still easy to grab and read | |
 | Click the presets menu and Save current | Both respond on the first click | |
-| Click each power button, then click each name | The module turns grey, then back | |
+| Click each power button (Dry/Wet has none), then click each name | The module turns grey, then back | |
 | Click ‹ and › on the presets and patterns, then click the middle of the menu | The chevrons step, the middle opens the list | |
 
 ## 2. Do the controls work while playing?
@@ -23,7 +23,8 @@ Already checked automatically: every control changes the sound, and sweeping it 
 | Try this | Good | Notes |
 |---|---|---|
 | Turn each control while the loop plays | You hear it change, with no clicks. **Time and Pitch wait for the next slice**, which is normal | |
-| Switch each module off and on while the loop plays | You hear it leave and return, with no clicks. With Time off, the delay plays forwards | |
+| Switch each module off and on while the loop plays | You hear it leave and return, with no clicks. With Time off, nothing is reversed and the effect follows the track closely | |
+| Right-click a module, then right-click it again | The others switch off, then come back | |
 | Record a paw move as automation, then play it back | The paw moves on screen and sounds the same | |
 | Loop two bars, then jump around the song | Slices stay on the beat | |
 | Stop the song | The repeats and reverb fade out | |
@@ -37,6 +38,14 @@ Play the same loop through each one. Score it 1 to 5 and say **keep, change or d
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Halo | 48% | 1 bar | +12 | 35% | 0% | 78% | Dry/Wet: Ripple, Reverb: Wave | | | | Keep, for drum loops |
 | Undertow | 58% | 1/2 | -12 | 35% | 12% | 55% | Dry/Wet: Pump | | | | Keep, for pads |
+| Sunbeam | 50% | 1/2 | +12 | 35% | 0% | 72% | Dry/Wet: Pump | | | | |
+| Moonwell | 55% | 1 bar | -12 | 30% | 6% | 78% | Dry/Wet: Ripple, Reverb: Wave | | | | |
+| Paper Kite | 46% | 1/4 | +12 | 45% | 0% | 65% | Dry/Wet: Tresillo, Reverb: Wave | | | | |
+| Deep End | 60% | 1 bar | -12 | 40% | 18% | 60% | Dry/Wet: Rise, Drive: Wave | | | | |
+| Fifth Cloud | 48% | 1/2 | +7 | 38% | 0% | 80% | Dry/Wet: Ripple, Feedback: Wave | | | | |
+| Slow Tide | 56% | 1 bar | -5 | 32% | 10% | 66% | Dry/Wet: Wave, Reverb: Rise | | | | |
+| Skylark | 45% | 1/8 dotted | +12 | 50% | 0% | 70% | Dry/Wet: Pluck, Reverb: Ripple | | | | |
+| Cat Nap | 54% | 1/2 | -12 | 28% | 8% | 70% | Dry/Wet: Pump, Pitch: Stairs | | | | |
 
 ### Patterns
 
@@ -50,7 +59,22 @@ Already checked automatically: every pattern changes the sound on every module, 
 | Set Reverb to 70% and choose Pulse | The reverb rings on between pulses | |
 | Loop one bar | The pattern starts at the start of the loop | |
 
-## 4. Reverse reverb: in the rack, or frozen and bounced?
+## 4. Does the bounce fit into Live?
+
+Already checked automatically: the swell ends exactly where the sound starts, the file is a whole number of bars, Catch and Preview work, and Preview never goes over -1 dBFS. bisu dragged a bounce into a Live track on a Mac on 24 December. **Dragging samples in, and all of this on Windows, has not been tried.**
+
+| Try this | Good | Notes |
+|---|---|---|
+| Drag a sample from Finder or Explorer onto the window | Its waveform appears, and the reverse one under it | |
+| Drag a downloaded sample from the Splice app onto it | The same | |
+| Consolidate a clip in Live, then drag the new file onto it | The same | |
+| Drag one of your own samples from Live's browser onto it | The same. If nothing happens, use Catch. Splice sounds in Live's browser can't be dropped on plugins | |
+| Press Catch, then play the track | It records from the first sound and stops with the song | |
+| Press Preview with Reverse, then with Both | The track is silent during the preview. The swell leads into the sound | |
+| Move a paw during Preview | The sound changes without a click | |
+| Drag the Reverse row onto an audio track, its start as many bars before the sound as the row says | The swell ends on the sound. If it doesn't, turn Warp off on the clip | |
+
+## 5. Reverse reverb: in the rack, or frozen and bounced?
 
 There are two separate questions here.
 
@@ -71,7 +95,7 @@ If the end sounds cut off after a bounce, drag the right edge of the new clip ou
 
 ### Which way gives the best reverse reverb?
 
-A real reverse reverb swells **into** a sound. A live plugin can't hear the future, so in the rack the swell always comes **after** the sound. Try all three on one vocal word or snare:
+A real reverse reverb swells **into** a sound. A live plugin can't hear the future, so in the rack the swell always comes **after** the sound. The two rows below the modules do that for you, see part 4. By hand, try all three on one vocal word or snare:
 
 | Way | How | What to expect |
 |---|---|---|

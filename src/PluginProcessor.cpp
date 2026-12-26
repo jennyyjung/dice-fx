@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 
+#include "presets/Presets.h"
 #include "ui/PluginEditor.h"
 
 #if defined(__FAST_MATH__) || defined(_M_FP_FAST)
@@ -30,11 +31,14 @@ PluginProcessor::PluginProcessor()
 
     for (size_t i = 0; i < switchValues.size(); ++i)
         switchValues[i] = parameters.getRawParameterValue (ParamID::switches[i]);
+
+    presets::startAtInit (parameters);
 }
 
 void PluginProcessor::prepareToPlay (double sampleRate, int maximumBlockSize)
 {
     engine.prepare (sampleRate, juce::jmax (1, maximumBlockSize));
+    bounce.prepare (sampleRate);
 }
 
 Settings PluginProcessor::readSettings() const noexcept
@@ -45,15 +49,32 @@ Settings PluginProcessor::readSettings() const noexcept
     const auto on = [this] (size_t index) { return switchValues[index]->load (std::memory_order_relaxed) >= 0.5f; };
     const auto division = juce::jlimit (0, static_cast<int> (divisions.size()) - 1, juce::roundToInt (value (1)));
 
-    return { .mix = on (0) ? value (0) : 0.0f,
-             .quarterNotes = divisions[static_cast<size_t> (division)].quarterNotes,
+    return { .mix = value (0),
+             .quarterNotes = on (0) ? divisions[static_cast<size_t> (division)].quarterNotes : quarterNotesWithoutTime,
              .semitones = juce::roundToInt (value (2)),
-             .feedback = on (3) ? value (3) : 0.0f,
-             .drive = on (4) ? value (4) : 0.0f,
-             .reverb = on (5) ? value (5) : 0.0f,
-             .patterns = { .mix = pattern (0), .time = pattern (1), .pitch = pattern (2), .feedback = pattern (3), .drive = pattern (4), .reverb = pattern (5) },
-             .backwards = on (1),
-             .pitchOn = on (2) };
+             .feedback = on (2) ? value (3) : 0.0f,
+             .drive = on (3) ? value (4) : 0.0f,
+             .reverb = on (4) ? value (5) : 0.0f,
+             .patterns = { .mix = pattern (0), .time = on (0) ? pattern (1) : 0, .pitch = pattern (2), .feedback = pattern (3), .drive = pattern (4), .reverb = pattern (5) },
+             .backwards = on (0),
+             .pitchOn = on (1) };
+}
+
+// A bounce is only the effect, so the Dry/Wet paw doesn't matter. Its pattern does, because it shapes the sound.
+Settings PluginProcessor::readBounceSettings() const noexcept
+{
+    auto settings = readSettings();
+    settings.mix = 1.0f;
+    return settings;
+}
+
+double PluginProcessor::getTailLengthSeconds() const
+{
+    // Hosts may stop calling a plugin that has gone quiet, which would leave Preview and Catch without audio.
+    if (bounce.needsAudio())
+        return std::numeric_limits<double>::infinity();
+
+    return engine.getTailSeconds (readSettings());
 }
 
 bool PluginProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -71,7 +92,9 @@ void PluginProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     for (int channel = getTotalNumInputChannels(); channel < getTotalNumOutputChannels(); ++channel)
         buffer.clear (channel, 0, buffer.getNumSamples());
 
+    bounce.capture (buffer, getPlayHead());
     engine.process (buffer, readSettings(), getPlayHead());
+    bounce.play (buffer);
 }
 
 juce::AudioProcessorEditor* PluginProcessor::createEditor() { return new PluginEditor (*this); }

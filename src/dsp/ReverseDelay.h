@@ -16,8 +16,17 @@ struct Settings
     int semitones = 0;
     float feedback = 0.0f, drive = 0.0f, reverb = 0.0f;
     PatternChoice patterns {};
-    bool backwards = true; // off plays the slices forwards, like a normal delay
+    bool backwards = true; // off plays the sound forwards after a short predelay. quarterNotes then only sets the echoes
     bool pitchOn = true;   // off returns to the original pitch at once, without waiting for the next slice
+
+    // Only for rendering a sound that has been turned around, see ReverseRender.
+    bool wetOnly = false;     // leaves out the dry sound. The Dry/Wet pattern still moves the effect
+    bool mirrorBars = false;  // reads the patterns from the end of the bar to its start
+    double sliceShift = 0.0;  // moves the slices, but not the patterns, by this many quarter notes
+
+    JUCE_BEGIN_IGNORE_WARNINGS_GCC_LIKE ("-Wfloat-equal") // the smallest change counts
+    bool operator== (const Settings&) const = default;
+    JUCE_END_IGNORE_WARNINGS_GCC_LIKE
 };
 
 // Each control follows its own pattern: the knob sets the peak, and the pattern moves it below that.
@@ -30,6 +39,8 @@ public:
 
     // How long the sound takes to fall by 60 dB after the input stops. Safe to call from any thread.
     double getTailSeconds (const Settings&) const noexcept;
+
+    double getBpm() const noexcept { return 60.0 / lastSecondsPerQuarter.load (std::memory_order_relaxed); }
 
     // Where the patterns are in the bar, from 0 to 1. Safe to call from any thread.
     float getBarPosition() const noexcept { return barPosition.load (std::memory_order_relaxed); }

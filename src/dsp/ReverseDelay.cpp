@@ -9,7 +9,14 @@ constexpr double maxSpeed = 2.0;
 constexpr double rampSeconds = 0.03;
 constexpr double shortestSlice = 0.125; // 1/32
 
+// Forwards, in quarter notes.
+constexpr double predelay = 0.125;     // 1/32
+constexpr double forwardsSlice = 0.25; // 1/16, only heard when the pitch is shifted
+
 float shapeAt (int pattern, double bar) noexcept { return patterns[static_cast<size_t> (pattern)].shape (bar); }
+
+// Shapes only accept positions below 1.
+double barFor (const Settings& settings, double bar) noexcept { return settings.mirrorBars ? juce::jmin (1.0 - bar, 1.0 - 1.0e-9) : bar; }
 
 // The lower the Time pattern goes, the shorter the slices: the full length, a half or a quarter. All stay on the grid.
 double shorten (double length, float shape) noexcept
@@ -100,7 +107,7 @@ void ReverseDelay::process (juce::AudioBuffer<float>& buffer, const Settings& se
 
     if (fresh)
     {
-        const auto bar = clock.getBar();
+        const auto bar = barFor (settings, clock.getBar());
 
         for (auto* control : { &mix, &feedback, &drive, &reverb })
             control->knob.setCurrentAndTargetValue (control->knob.getTargetValue());
@@ -150,6 +157,7 @@ void ReverseDelay::processChunk (float* const* channels, int numChannels, int nu
 {
     const auto fullLength = sliceQuarters (settings.quarterNotes, clock.getSecondsPerQuarter());
     const auto samplesPerQuarter = clock.getSecondsPerQuarter() * clock.getSampleRate();
+    const auto forwards = sliceQuarters (forwardsSlice, clock.getSecondsPerQuarter());
     const auto octaves = settings.semitones / 12.0;
     const auto& choice = settings.patterns;
     const auto clean = [] (float x) { return std::isfinite (x) ? x : 0.0f; };
@@ -165,16 +173,21 @@ void ReverseDelay::processChunk (float* const* channels, int numChannels, int nu
 
     for (int i = 0; i < numSamples; ++i)
     {
-        const auto bar = clock.getBar();
-        const auto length = settings.backwards ? shorten (fullLength, shapeAt (choice.time, bar)) : fullLength;
+        const auto bar = barFor (settings, clock.getBar());
+        const auto sliceQuarter = clock.getQuarter() - settings.sliceShift;
+        const auto length = settings.backwards ? shorten (fullLength, shapeAt (choice.time, barFor (settings, BeatClock::toBar (sliceQuarter)))) : forwards;
 
         // Slices start on the host's own grid, so they stay on the beat whatever the buffer size.
-        const auto slice = std::floor (clock.getQuarter() / length + 1.0e-6);
+        const auto slice = std::floor (sliceQuarter / length + 1.0e-6);
 
         if (! started || ! juce::exactlyEqual (slice, lastSlice) || ! juce::exactlyEqual (length, lastLength)
             || settings.backwards != lastBackwards)
         {
-            reverser.startSlice (length * samplesPerQuarter, octaves, settings.backwards);
+            if (settings.backwards)
+                reverser.startSlice (length * samplesPerQuarter, octaves);
+            else
+                reverser.startForwards (length * samplesPerQuarter, octaves, sliceQuarters (predelay, clock.getSecondsPerQuarter()) * samplesPerQuarter);
+
             lastBackwards = settings.backwards;
             started = true;
             lastSlice = slice;
@@ -201,11 +214,11 @@ void ReverseDelay::processChunk (float* const* channels, int numChannels, int nu
         const auto amount = mixes[i];
 
         // At 0 the input is left exactly as it is.
-        if (amount <= 0.0f)
+        if (amount <= 0.0f && ! settings.wetOnly)
             continue;
 
         const auto angle = amount * juce::MathConstants<float>::halfPi;
-        const auto dryGain = amount >= 1.0f ? 0.0f : std::cos (angle);
+        const auto dryGain = settings.wetOnly || amount >= 1.0f ? 0.0f : std::cos (angle);
         const auto wetGain = std::sin (angle);
 
         for (int c = 0; c < numChannels; ++c)

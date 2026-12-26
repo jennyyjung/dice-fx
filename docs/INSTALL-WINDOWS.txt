@@ -13,3 +13,20 @@ RevRev: test build for Windows
 "RevRev.exe" is a small test player. It loops an audio file through the plugin
 without Live. The build isn't signed, so Windows may warn you the first time:
 choose More info, then Run anyway.
+
+WHAT TO TRY
+
+1. Drag a sample from Explorer or the Splice app onto the RevRev window.
+   Splice sounds in Live's own browser can't be dropped on plugins. Put those
+   on the track, press Catch in RevRev and play the track.
+2. Press play in the Reverse row, with Reverse and then with Both.
+3. Step through the 10 presets with the arrows. Say which to keep or drop.
+   A new RevRev starts at Init, where Dry/Wet is 0 and you hear only the track.
+4. Right-click a module to hear it alone, and again to bring the others back.
+5. Move a few paws and listen to how the reverse reverb changes.
+6. Drag the blue waveform onto an audio track. Start it as many bars before
+   your sound as the row says. If the timing is off, turn Warp off on the clip.
+
+Please report crashes, clicks, wrong timing, and anything that didn't accept
+a drag: which app it came from, and your Live and Windows versions.
+RevRev keeps its bounced files in Music\RevRev Bounces.

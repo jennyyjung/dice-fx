@@ -15,11 +15,14 @@ struct FactoryPreset
     PatternChoice patterns {};
 };
 
-extern const std::array<FactoryPreset, 2> factoryPresets;
+extern const std::array<FactoryPreset, 11> factoryPresets; // the first one is Init
 
 // Message thread only.
 namespace presets
 {
+// Names a new plugin, whose parameters already are at Init.
+void startAtInit (juce::AudioProcessorValueTreeState&);
+
 void applyFactory (juce::AudioProcessorValueTreeState&, const FactoryPreset&);
 
 juce::File userFolder();

@@ -25,9 +25,9 @@ juce::Path makeCurve (const Pattern& pattern, juce::Rectangle<float> area)
 }
 }
 
-PatternMenu::PatternMenu (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID, const juce::String& switchID,
+PatternMenu::PatternMenu (juce::AudioProcessorValueTreeState& state, const juce::String& parameterID, const char* switchID,
                           std::function<float()> getBarPosition)
-    : barPosition (std::move (getBarPosition)), moduleOn (*state.getRawParameterValue (switchID))
+    : barPosition (std::move (getBarPosition)), moduleOn (switchID != nullptr ? state.getRawParameterValue (switchID) : nullptr)
 {
     setTitle (state.getParameter (parameterID)->getName (32));
 
@@ -35,7 +35,7 @@ PatternMenu::PatternMenu (juce::AudioProcessorValueTreeState& state, const juce:
     {
         auto icon = std::make_unique<juce::DrawablePath>();
         icon->setPath (makeCurve (patterns[i], { 0.0f, 0.0f, 48.0f, 24.0f }));
-        icon->setFill (theme::pink);
+        icon->setFill (theme::sky);
         getRootMenu()->addItem (static_cast<int> (i) + 1, patterns[i].name, true, false, std::move (icon));
     }
 
@@ -48,7 +48,7 @@ juce::Font PatternMenu::font() const { return theme::label (14.0f); }
 
 void PatternMenu::showPower()
 {
-    const auto on = moduleOn.load (std::memory_order_relaxed) >= 0.5f;
+    const auto on = moduleOn == nullptr || moduleOn->load (std::memory_order_relaxed) >= 0.5f;
 
     if (on == shownOn)
         return;
@@ -81,25 +81,25 @@ void PatternMenu::paint (juce::Graphics& g)
     const auto area = curveArea();
     juce::Path strip;
     strip.addRoundedRectangle (area, 8.0f);
-    g.setColour (theme::blush);
+    g.setColour (theme::mist);
     g.fillPath (strip);
 
     {
         const juce::Graphics::ScopedSaveState saved (g);
         g.reduceClipRegion (strip);
-        g.setColour (shownOn ? theme::pink : theme::mask);
+        g.setColour (shownOn ? theme::sky : theme::mask);
         g.fillPath (makeCurve (patterns[static_cast<size_t> (index)], area.withTrimmedTop (4.0f)));
 
         if (index > 0 && shownOn)
         {
-            g.setColour (theme::deepPink);
+            g.setColour (theme::deepSky);
             g.fillRect (juce::Rectangle<float> (2.0f, area.getHeight()).withCentre ({ area.getX() + shownPosition * area.getWidth(), area.getCentreY() }));
         }
     }
 
     if (isMouseOver (true) || hasKeyboardFocus (true))
     {
-        g.setColour (hasKeyboardFocus (true) ? theme::deepPink : theme::pink);
+        g.setColour (hasKeyboardFocus (true) ? theme::deepSky : theme::sky);
         g.drawRoundedRectangle (area.reduced (0.75f), 8.0f, 1.5f);
     }
 }

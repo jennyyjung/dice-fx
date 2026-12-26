@@ -23,6 +23,7 @@ private:
     public:
         Chevron (const juce::String& title, bool pointsRight);
         void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+        void mouseDown (const juce::MouseEvent&) override;
 
     private:
         bool right;

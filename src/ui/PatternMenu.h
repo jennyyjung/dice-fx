@@ -10,7 +10,7 @@ namespace revrev
 class PatternMenu final : public StepBox, private juce::Timer
 {
 public:
-    PatternMenu (juce::AudioProcessorValueTreeState&, const juce::String& parameterID, const juce::String& switchID, std::function<float()> barPosition);
+    PatternMenu (juce::AudioProcessorValueTreeState&, const juce::String& parameterID, const char* switchID, std::function<float()> barPosition);
 
     void paint (juce::Graphics&) override;
     juce::Rectangle<int> row() const override { return getLocalBounds().removeFromBottom (rowHeight); }
@@ -25,7 +25,7 @@ private:
     juce::Rectangle<float> curveArea() const;
 
     std::function<float()> barPosition;
-    const std::atomic<float>& moduleOn;
+    const std::atomic<float>* moduleOn; // null when the module has no switch
     float shownPosition = 0.0f;
     bool shownOn = true;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> attachment;

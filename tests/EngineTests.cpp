@@ -79,7 +79,7 @@ TEST_CASE ("a slice plays the recent past backwards")
     for (int i = 0; i < 48000; ++i)
     {
         if (i % 12000 == 0)
-            reverser.startSlice (12000.0, 0.0, true);
+            reverser.startSlice (12000.0, 0.0);
 
         input.push_back (source (i));
         output.push_back (reverser.process (input.back(), 0.0f, 1.0f)[0]);
@@ -310,7 +310,7 @@ TEST_CASE ("presets from before the plugin was renamed stay in the list")
 
 TEST_CASE ("freezing gives the same result as playing live")
 {
-    const auto preset = GENERATE (0, 1);
+    const auto preset = GENERATE (range (1, 11));
     const auto& values = factoryPresets[static_cast<size_t> (preset)];
     const Settings settings { .mix = values.mix, .quarterNotes = divisions[static_cast<size_t> (values.time)].quarterNotes,
                               .semitones = values.semitones, .feedback = values.feedback, .drive = values.drive, .reverb = values.reverb, .patterns = values.patterns };
@@ -435,7 +435,7 @@ TEST_CASE ("patterns don't depend on the buffer size")
     CHECK (worst < 1.0e-3f);
 }
 
-TEST_CASE ("with Time off, the slices play forwards as a normal delay")
+TEST_CASE ("with Time off, the track plays forwards after a predelay")
 {
     // Softened noise, because Drive's filter shifts the very top of the spectrum.
     auto smooth = 0.0f;
@@ -444,9 +444,9 @@ TEST_CASE ("with Time off, the slices play forwards as a normal delay")
     const auto audio = render ({ .mix = 1.0f, .quarterNotes = 0.5, .patterns = { .time = 6 }, .backwards = false }, 48000.0, 512, 3.0,
                                [&] (int i) { input.push_back (source (i)); return input[static_cast<size_t> (i)]; });
 
-    // At 120 BPM, 1/8 is 12000 samples. Drive's filter adds a few more, so look for the best match nearby.
+    // At 120 BPM, 1/32 is 3000 samples. Drive's filter adds a few more, so look for the best match nearby.
     auto best = 0.0;
-    for (int delay = 11990; delay < 12020; ++delay)
+    for (int delay = 2990; delay < 3020; ++delay)
     {
         double product = 0.0, energy = 0.0, reference = 0.0;
         for (int i = 48000; i < 96000; ++i)

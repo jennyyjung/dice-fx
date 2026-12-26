@@ -46,13 +46,13 @@ void drawHead (juce::Graphics& g, juce::Point<float> centre, float scale)
 
     g.setColour (theme::fur);
     fillBothSides (g, ear, place);
-    g.setColour (theme::pink);
+    g.setColour (theme::powder);
     fillBothSides (g, innerEar, place);
     g.setColour (theme::white);
     g.fillPath (head, place);
     g.setColour (theme::mask);
     fillBothSides (g, mask, place);
-    g.setColour (theme::pink);
+    g.setColour (theme::powder);
     fillBothSides (g, ellipse (-56.0f, 30.0f, 12.0f, 7.0f), place);
 
     g.setColour (theme::eyes);
@@ -72,6 +72,33 @@ void drawHead (juce::Graphics& g, juce::Point<float> centre, float scale)
     g.strokePath (mouth, { 4.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded }, place);
     g.setColour (theme::nose);
     g.fillPath (nose, place);
+}
+
+void drawCloud (juce::Graphics& g, juce::Point<float> centre, float scale)
+{
+    static const auto shape = []
+    {
+        juce::Path path;
+        path.addRoundedRectangle (-60.0f, -2.0f, 120.0f, 32.0f, 16.0f);
+        path.addPath (ellipse (-30.0f, -2.0f, 21.0f, 20.0f));
+        path.addPath (ellipse (4.0f, -10.0f, 27.0f, 26.0f));
+        path.addPath (ellipse (34.0f, 4.0f, 18.0f, 17.0f));
+        return path;
+    }();
+    static const auto shade = svg ("M-60,14 C-46,24 -30,16 -16,20 C0,26 18,14 34,20 C46,24 54,20 60,14 V30 H-60 Z");
+
+    const auto place = juce::AffineTransform::scale (scale).translated (centre);
+    g.setColour (theme::outline);
+    g.strokePath (shape, { 5.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded }, place);
+    g.setColour (theme::white);
+    g.fillPath (shape, place);
+
+    const juce::Graphics::ScopedSaveState saved (g);
+    auto outline = shape;
+    outline.applyTransform (place);
+    g.reduceClipRegion (outline);
+    g.setColour (theme::paleSky);
+    g.fillPath (shade, place);
 }
 
 void drawPaw (juce::Graphics& g, juce::Point<float> centre, float scale, float armBottom, bool highlighted)
@@ -105,11 +132,11 @@ void drawPaw (juce::Graphics& g, juce::Point<float> centre, float scale, float a
 
     g.setColour (theme::white);
     g.fillPath (cuff, place);
-    g.setColour (highlighted ? theme::pink : theme::outline);
+    g.setColour (highlighted ? theme::sky : theme::outline);
     g.strokePath (shape, { 4.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded }, place);
     g.setColour (theme::white);
     g.fillPath (shape, place);
-    g.setColour (highlighted ? theme::nose : theme::pink);
+    g.setColour (highlighted ? theme::nose : theme::powder);
     g.fillPath (pads, place);
 }
 }
