@@ -72,7 +72,7 @@ bisu asked for this on 26 December. The sound passes through the modules from le
 | Drive | Distorts whatever comes before it. **Drive before Reverb** is a clean room around a dirty sound, the other way round distorts the room |
 | Reverb | Adds a room to whatever comes before it |
 
-Feedback and Reverb sound nearly the same either way round while both patterns are on Steady.
+Some swaps barely change the sound while the patterns are on Steady: Time with Drive, Time with Feedback, and Feedback with Reverb. A module at 0% also makes no difference wherever it is.
 
 The order is saved in Live sets and in your presets, and a bounce follows it. Sets and presets from before version 0.9 open in the standard order, which sounds exactly as it did.
 

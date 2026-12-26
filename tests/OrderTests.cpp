@@ -512,3 +512,41 @@ TEST_CASE ("presets and the host move the blocks too")
     for (size_t card = 0; card < 5; ++card)
         CHECK (juce::exactlyEqual (window.x (card), Window::slot (static_cast<int> (card))));
 }
+
+TEST_CASE ("letting go of a dragged block changes the sound of the plugin")
+{
+    // Drive after Reverb distorts the room as well. Everything goes through the window and the plugin, as in a DAW.
+    const auto listen = [] (float distance)
+    {
+        Window window;
+        auto& processor = window.processor;
+        for (const auto* id : { ParamID::mix, ParamID::drive, ParamID::reverb })
+            processor.parameters.getParameter (id)->setValueNotifyingHost (1.0f);
+
+        window.drag (3, distance); // Drive
+        processor.setRateAndBufferSizeDetails (rate, 256);
+        processor.prepareToPlay (rate, 256);
+        std::vector<float> output;
+        juce::AudioBuffer<float> block (2, 256);
+        juce::MidiBuffer midi;
+        const auto tone = sine (300.0);
+
+        for (int start = 0; start < 4 * static_cast<int> (rate); start += 256)
+        {
+            for (int i = 0; i < 256; ++i)
+                for (int c = 0; c < 2; ++c)
+                    block.setSample (c, i, (start + i) % beat < beat / 4 ? tone (start + i) : 0.0f);
+
+            processor.processBlock (block, midi);
+            output.insert (output.end(), block.getReadPointer (0), block.getReadPointer (0) + 256);
+        }
+
+        return std::pair { window.order(), output };
+    };
+
+    const auto [before, standard] = listen (0.0f);
+    const auto [after, moved] = listen (Window::slot (1) - Window::slot (0));
+    CHECK (orderFromNumber (before) == standardOrder);
+    CHECK (orderFromNumber (after) == spell ("TPFRD"));
+    CHECK (difference (standard, moved, 96000) > 0.02);
+}
