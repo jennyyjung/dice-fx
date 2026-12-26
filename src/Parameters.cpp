@@ -1,5 +1,6 @@
 #include "Parameters.h"
 
+#include "dsp/Order.h"
 #include "dsp/Patterns.h"
 
 namespace revrev
@@ -9,6 +10,7 @@ namespace
 constexpr int version = 1;
 constexpr int patternVersion = 2; // these arrived later, which Audio Units need to know
 constexpr int switchVersion = 3;
+constexpr int orderVersion = 4;
 
 std::unique_ptr<juce::RangedAudioParameter> makePercent (const char* id, const juce::String& name, float maximum, float defaultValue)
 {
@@ -61,6 +63,27 @@ std::unique_ptr<juce::RangedAudioParameter> makeSwitch (const char* id, const ju
 {
     return std::make_unique<juce::AudioParameterBool> (juce::ParameterID { id, switchVersion }, name, true);
 }
+
+juce::String describeOrder (int number)
+{
+    constexpr std::array names { "Time", "Pitch", "Feedback", "Drive", "Reverb" };
+    juce::StringArray result;
+
+    for (const auto module : orderFromNumber (number))
+        result.add (names[static_cast<size_t> (module)]);
+
+    return result.joinIntoString (" > ");
+}
+
+std::unique_ptr<juce::RangedAudioParameter> makeOrder()
+{
+    juce::StringArray names;
+
+    for (int number = 0; number < numOrders; ++number)
+        names.add (describeOrder (number));
+
+    return std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { ParamID::order, orderVersion }, "Order", names, 0);
+}
 }
 
 // The defaults are the Init preset. A new RevRev leaves the track as it is until Dry/Wet goes up.
@@ -82,6 +105,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
              makeSwitch (ParamID::pitchOn, "Pitch on"),
              makeSwitch (ParamID::feedbackOn, "Feedback on"),
              makeSwitch (ParamID::driveOn, "Drive on"),
-             makeSwitch (ParamID::reverbOn, "Reverb on") };
+             makeSwitch (ParamID::reverbOn, "Reverb on"),
+             makeOrder() };
 }
 }

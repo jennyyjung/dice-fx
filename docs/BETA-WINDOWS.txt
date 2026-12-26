@@ -16,7 +16,9 @@ WHAT TO TRY
    A new RevRev starts at Init, where Dry/Wet is 0 and you hear only the track.
 4. Right-click a module to hear it alone, and again to bring the others back.
 5. Move a few paws and listen to how the reverse reverb changes.
-6. Drag the blue waveform onto an audio track. Start it as many bars before
+6. New: drag a module by its name to change the order of the effects. Try
+   Reverb in front of Time. Is the dragging smooth, and does it ever click?
+7. Drag the blue waveform onto an audio track. Start it as many bars before
    your sound as the row says. If the timing is off, turn Warp off on the clip.
 
 Please report crashes, clicks, wrong timing, and anything that didn't accept

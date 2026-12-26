@@ -1,6 +1,6 @@
 # RevRev: build plan
 
-Version 7, 24 December 2026. Implements [SPEC.md](SPEC.md).
+Version 8, 26 December 2026. Implements [SPEC.md](SPEC.md).
 
 | Step | What | Status |
 |---|---|---|
@@ -13,8 +13,9 @@ Version 7, 24 December 2026. Implements [SPEC.md](SPEC.md).
 | 7 | On/off for every module, chevrons on every menu, presets cut to Halo and Undertow | Built, automated tests only |
 | 8 | The name RevRev, a chain of vertical blocks, and cat paws for sliders | Built, automated tests only |
 | 9 | Bounce a reverse reverb: drop or catch a sound, preview it, drag the result out | Built, automated tests only |
-| 10 | **Third listening test:** the new window, switches and chevrons in Live, and  dragging a sound in and out | Next |
-| 11 | Release check: pluginval, macOS and AU, JUCE license, code signing if needed | Last |
+| 10 | Drag the modules into another order | Built on its own branch, automated tests only |
+| 11 | **Third listening test:** the new window, switches and chevrons in Live, moving modules, and dragging a sound in and out | Next |
+| 12 | Release check: pluginval, macOS and AU, JUCE license, code signing if needed | Last |
 
 ## What to listen for
 
@@ -30,12 +31,11 @@ Version 7, 24 December 2026. Implements [SPEC.md](SPEC.md).
 bisu asked for these on 22 December, for a later version.
 
 1. **Your own patterns:** draw a pattern, or import one.
-2. **A constructed chain:** build a chain in which each module can be custom-sequenced.
-3. **A new layout for the chain:** the modules now sit in a line, in the order of the signal. Moving them is still to come.
+
+Moving the modules, also asked for then, is step 10.
 
 To settle before building:
 
-- Can the blocks be moved, so the sound passes through them in a different order?
 - Which files can be imported: MIDI clips, ShaperBox curves, or RevRev's own format?
 - Are drawn patterns stored in the Live set, in a shared folder, or both? The pattern menus are fixed lists today, and saved sets refer to a pattern by its position, so drawn ones need their own storage.
 - Can one module appear twice in the chain? Today each one exists once and has fixed automation names.

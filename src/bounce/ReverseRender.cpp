@@ -57,11 +57,13 @@ std::shared_ptr<const Reverse> renderReverse (std::shared_ptr<const Clip> clip, 
     // Slices overlap while they crossfade. Backwards, that overlap would let the attack of a sound on the beat slip into
     // the slice before it, as a tick. So the slices start one crossfade late, and the result is moved to make up for it.
     const auto fade = juce::jmin (Reverser::fadeSeconds, settings.quarterNotes * 60.0 / bpm * 0.25) * clip->sampleRate;
-    const auto speed = settings.pitchOn ? std::exp2 (settings.semitones / 12.0) : 1.0;
-    const auto shift = settings.backwards ? juce::roundToInt (fade + fade / speed) : 0;
+    // They also wait for everything that Pitch still holds back, if it comes first.
+    const auto speed = settings.pitchOn && isPitchPartOfTime (settings.order) ? std::exp2 (settings.semitones / 12.0) : 1.0;
+    const auto lag = ReverseDelay::getPitchLagSeconds (settings, 60.0 / bpm) * clip->sampleRate;
+    const auto shift = settings.backwards ? juce::roundToInt (lag + fade + fade / speed) : 0;
 
     if (settings.backwards)
-        settings.sliceShift = (fade - shift) * quartersPerSample;
+        settings.sliceShift = (lag + fade - shift) * quartersPerSample;
 
     const auto total = clipLength + shift + juce::roundToInt (longestLead * samplesPerBar);
 

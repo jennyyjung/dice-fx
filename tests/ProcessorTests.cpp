@@ -75,13 +75,13 @@ TEST_CASE ("with Dry/Wet at 0, output matches input and the callback never alloc
     REQUIRE (allocations == 0);
 }
 
-TEST_CASE ("the host sees exactly seventeen parameters with fixed IDs")
+TEST_CASE ("the host sees exactly eighteen parameters with fixed IDs")
 {
     PluginProcessor processor;
     const auto& parameters = processor.getParameters();
     const juce::StringArray expected { "mix", "time", "pitch", "feedback", "drive", "reverb",
                                        "mixPattern", "timePattern", "pitchPattern", "feedbackPattern", "drivePattern", "reverbPattern",
-                                       "timeOn", "pitchOn", "feedbackOn", "driveOn", "reverbOn" };
+                                       "timeOn", "pitchOn", "feedbackOn", "driveOn", "reverbOn", "order" };
     REQUIRE (parameters.size() == expected.size());
 
     for (int i = 0; i < parameters.size(); ++i)
@@ -96,6 +96,8 @@ TEST_CASE ("the host sees exactly seventeen parameters with fixed IDs")
     CHECK (parameters[1]->getText (0.0f, 0) == "1/32");
     CHECK (parameters[2]->getText (1.0f, 0) == "+12 st");
     CHECK (parameters[3]->getText (1.0f, 0) == "85%");
+    CHECK (parameters[17]->getText (0.0f, 0) == "Time > Pitch > Feedback > Drive > Reverb");
+    CHECK (parameters[17]->getText (1.0f, 0) == "Reverb > Drive > Feedback > Pitch > Time");
 }
 
 TEST_CASE ("state survives a save and reload")
@@ -121,7 +123,7 @@ TEST_CASE ("state survives a save and reload")
     CHECK (second.editorWidth == 1280);
 }
 
-TEST_CASE ("a set saved before patterns and switches existed opens steady, with everything on")
+TEST_CASE ("a set saved before patterns, switches and moving existed opens steady, with everything on, in the standard order")
 {
     PluginProcessor old, fresh;
     old.getParameters()[0]->setValueNotifyingHost (0.7f);
@@ -131,6 +133,7 @@ TEST_CASE ("a set saved before patterns and switches existed opens steady, with 
         state.removeChild (state.getChildWithProperty ("id", id), nullptr);
     for (const auto* id : revrev::ParamID::switches)
         state.removeChild (state.getChildWithProperty ("id", id), nullptr);
+    state.removeChild (state.getChildWithProperty ("id", revrev::ParamID::order), nullptr);
     REQUIRE (state.getNumChildren() == static_cast<int> (revrev::ParamID::knobs.size()));
 
     juce::MemoryBlock data;
@@ -140,6 +143,7 @@ TEST_CASE ("a set saved before patterns and switches existed opens steady, with 
         fresh.parameters.getParameter (id)->setValueNotifyingHost (1.0f);
     for (const auto* id : revrev::ParamID::switches)
         fresh.parameters.getParameter (id)->setValueNotifyingHost (0.0f);
+    fresh.parameters.getParameter (revrev::ParamID::order)->setValueNotifyingHost (1.0f);
     fresh.setStateInformation (data.getData(), static_cast<int> (data.getSize()));
 
     CHECK (std::abs (fresh.getParameters()[0]->getValue() - 0.7f) < 1.0e-6f);
@@ -147,6 +151,7 @@ TEST_CASE ("a set saved before patterns and switches existed opens steady, with 
         CHECK (juce::roundToInt (fresh.parameters.getRawParameterValue (id)->load()) == 0);
     for (const auto* id : revrev::ParamID::switches)
         CHECK (fresh.parameters.getRawParameterValue (id)->load() > 0.5f);
+    CHECK (juce::roundToInt (fresh.parameters.getRawParameterValue (revrev::ParamID::order)->load()) == 0);
 }
 
 TEST_CASE ("a set saved under the name Dice FX still opens")

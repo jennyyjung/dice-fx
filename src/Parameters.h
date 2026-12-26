@@ -33,6 +33,9 @@ inline constexpr auto feedbackOn = "feedbackOn";
 inline constexpr auto driveOn    = "driveOn";
 inline constexpr auto reverbOn   = "reverbOn";
 
+// The modules' order as one number, see orderFromNumber. One parameter keeps a move in one piece, also for undo and automation.
+inline constexpr auto order = "order";
+
 inline constexpr std::array switches { timeOn, pitchOn, feedbackOn, driveOn, reverbOn };
 }
 

@@ -12,6 +12,7 @@ add_executable(RevRevTests
     EngineTests.cpp
     LoopPlayerTests.cpp
     Main.cpp
+    OrderTests.cpp
     ProcessorTests.cpp
     RenderPresets.cpp
     ../src/standalone/LoopPlayer.cpp)

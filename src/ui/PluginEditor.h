@@ -2,8 +2,8 @@
 
 #include "../PluginProcessor.h"
 #include "BouncePanel.h"
-#include "PatternMenu.h"
-#include "PawSlider.h"
+#include "ModuleRow.h"
+#include "StepBox.h"
 #include "Theme.h"
 
 namespace revrev
@@ -31,9 +31,6 @@ private:
         void paint (juce::Graphics&) override;
         void resized() override;
 
-        // A right click anywhere on a module solos it, and another brings the rest back.
-        void mouseDown (const juce::MouseEvent&) override;
-
         // A sound can be dropped anywhere on the window.
         bool isInterestedInFileDrag (const juce::StringArray& files) override { return bounce.canTake (files); }
         void fileDragEnter (const juce::StringArray&, int, int) override { bounce.setDropping (true); }
@@ -45,8 +42,6 @@ private:
         void textDropped (const juce::String& text, int, int) override { bounce.take (BouncePanel::filesInText (text)); }
 
     private:
-        static juce::Rectangle<int> cardBounds (int index);
-
         // The clouds sway around their places, which keep clear of the logo and the menus.
         struct Cloud
         {
@@ -63,21 +58,10 @@ private:
         void fillPresetList();
         void choosePreset();
         void savePreset();
-        void solo (size_t switchIndex);
 
         juce::AudioProcessorValueTreeState& state;
 
-        // A paw and its pattern menu, in the order the sound passes through them.
-        struct Module
-        {
-            Module (PluginProcessor&, const char* parameterID, const char* switchID, const char* patternID, const char* textWhenOff = "Off");
-
-            PawSlider paw;
-            PatternMenu pattern;
-        };
-
-        std::array<Module, 6> modules;
-        std::array<bool, ParamID::switches.size()> onBeforeSolo;
+        ModuleRow modules;
         BouncePanel bounce;
         StepBox presets;
         juce::TextButton save { "Save current" };
