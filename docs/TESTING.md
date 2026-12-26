@@ -30,6 +30,21 @@ Already checked automatically: every control changes the sound, and sweeping it 
 | Stop the song | The repeats and reverb fade out | |
 | Save, close and reopen the set | Every control comes back | |
 
+### Moving modules
+
+Already checked automatically: all 120 orders stay safe and die away, moving a module adds no clicks, and the standard order sounds exactly as in 0.8.0.
+
+| Try this | Good | Notes |
+|---|---|---|
+| Drag a module by its name, slowly and then fast | It stays under the mouse, and the others make way smoothly | |
+| Drag one past Dry/Wet | It stops before it | |
+| Click a name, and drag a paw | The module switches, the paw moves, and no module changes place | |
+| Drag Reverb in front of Time while the loop plays, with Reverb at 70% | The reverb tail is reversed too, with no click on the change | |
+| Drag Drive before and after Reverb, with both up | You hear the difference | |
+| Set Pitch to +7 and drag it away from Time | Grainier, but still in tune | |
+| Press undo in Live after a move | The module goes back | |
+| Save, close and reopen the set | The order comes back | |
+
 ## 3. Do the presets sound good?
 
 Play the same loop through each one. Score it 1 to 5 and say **keep, change or drop**. One word on why is enough: dull, harsh, muddy, too loud, too busy, lovely.

@@ -17,6 +17,8 @@ Every design has to answer four questions.
 
 ## The modules
 
+This is the standard order. [All but Dry/Wet can be moved](SPEC.md#moving-modules).
+
 ```
 in ─┬─ Reverse + Pitch ─ Repeats ─ Drive ─ Reverb ─┐
     └────────────────── dry ───────────────────────┴─ Dry/Wet ─ Safety ─ out

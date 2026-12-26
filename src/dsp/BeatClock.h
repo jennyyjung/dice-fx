@@ -4,6 +4,8 @@
 
 namespace revrev
 {
+inline constexpr double slowestBpm = 20.0;
+
 // Tracks the position in quarter notes. Follows the host while it plays, and runs freely when it doesn't.
 class BeatClock
 {
@@ -26,7 +28,7 @@ public:
             return;
 
         if (const auto hostBpm = position->getBpm(); hostBpm.hasValue() && *hostBpm > 0.0)
-            bpm = juce::jlimit (20.0, 999.0, *hostBpm);
+            bpm = juce::jlimit (slowestBpm, 999.0, *hostBpm);
 
         if (const auto ppq = position->getPpqPosition(); position->getIsPlaying() && ppq.hasValue() && std::isfinite (*ppq))
             quarter = *ppq;

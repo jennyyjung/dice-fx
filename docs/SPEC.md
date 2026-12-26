@@ -1,6 +1,6 @@
 # RevRev: spec
 
-For Thomas · Version 6, 24 December 2026 · called Dice FX until version 0.5
+For Thomas · Version 7, 26 December 2026 · called Dice FX until version 0.5
 
 Version 1 was a four-effect dice-roll plugin. bisu narrowed it to one effect on 22 December. The old text is in the Git history.
 
@@ -14,7 +14,7 @@ C++ with JUCE and CMake. VST3 and Standalone, plus AU on macOS. Check the JUCE l
 bisu chose this on 22 December: a chain of white vertical blocks, one per module, in the order the sound passes through them. Each slider is a cat paw that you raise and lower. The cat is a white ragdoll, with grey fur and blue eyes. On 24 December bisu replaced every pink with blue and asked for clouds floating at the top: the background, inner ears, cheeks, nose and paw pads are soft blues, the greys are unchanged, and whatever is lit, playing or under the mouse is a stronger blue.
 
 ## Controls
-| Block, left to right | Range |
+| Block, in the standard order | Range |
 |---|---|
 | Time | 1/32, 1/16, 1/8, 1/8 dotted, 1/4, 1/2, 1 bar |
 | Pitch | -12 to +12 semitones |
@@ -28,14 +28,15 @@ bisu chose this on 22 December: a chain of white vertical blocks, one per module
 | On/off, next to the name (not on Dry/Wet) | One click. Off turns the module grey and keeps its settings |
 | Solo | Right-click anywhere on a module to switch all the others off. Right-click it again to bring them back. Dry/Wet can't be soloed, and stays as it is |
 | Paw | Drag it, or press anywhere in its lane to bring it there |
+| Move (not Dry/Wet) | Drag a module by its name, value or edge. See [Moving modules](#moving-modules) |
 | Pattern | One of 15 shapes, one bar long. Steady leaves the paw's value alone |
 
-The top bar has Init and 10 factory presets, plus your own through "Save current". A new RevRev starts at Init: Time at 1/4, everything else at 0, every module on and every pattern on Steady. With Dry/Wet at 0 the track passes through untouched. Halo (drum loops) and Undertow (pads) are approved by ear. bisu asked for 8 placeholders that combine them in other ways: Sunbeam, Moonwell, Paper Kite, Deep End, Fifth Cloud, Slow Tide, Skylark and Cat Nap. The order of the blocks is fixed.
+The top bar has Init and 10 factory presets, plus your own through "Save current". A new RevRev starts at Init: Time at 1/4, everything else at 0, every module on and every pattern on Steady. With Dry/Wet at 0 the track passes through untouched. Halo (drum loops) and Undertow (pads) are approved by ear. bisu asked for 8 placeholders that combine them in other ways: Sunbeam, Moonwell, Paper Kite, Deep End, Fifth Cloud, Slow Tide, Skylark and Cat Nap. A factory preset puts the modules back in the standard order. Your own presets keep the order they were saved with.
 
-All controls, patterns and switches can be automated. The window is resizable and keeps its shape. Double-click a control to reset it to Init.
+All controls, patterns, switches and the order can be automated. The window is resizable and keeps its shape. Double-click a control to reset it to Init.
 
 ## Sound
-Signal order: **Reverse with pitch → Repeats → Drive → Reverb → Dry/Wet → Safety**. [REVERSE_DELAY.md](REVERSE_DELAY.md) explains each part.
+Standard order: **Reverse with pitch → Repeats → Drive → Reverb → Dry/Wet → Safety**. [REVERSE_DELAY.md](REVERSE_DELAY.md) explains each part.
 
 - Slices follow Live's tempo and beat grid. Without a host tempo, it runs at 120 BPM.
 - All repeats stay reversed.
@@ -50,6 +51,30 @@ Signal order: **Reverse with pitch → Repeats → Drive → Reverb → Dry/Wet 
 | Feedback, Drive, Reverb | The same as 0% |
 
 **Menus:** presets and patterns have a ‹ and › at the ends to step through the options, round and round. A click anywhere else opens the full list.
+
+## Moving modules
+bisu asked for this on 26 December. The sound passes through the modules from left to right, so moving one changes the sound. Dry/Wet stays at the far right.
+
+**Dragging** follows common patterns for sortable lists, such as [dnd-kit](https://mintlify.com/clauderic/dnd-kit/guides/animations) and [react-beautiful-dnd](https://medium.com/@alexandereardon/beautiful-interactions-8f67502ccf73), and the module chain in [iZotope RX](https://s3.amazonaws.com/izotopedownloads/docs/rx8/en/module-chain/index.html):
+
+- The dots at the top show what can be dragged. A click still switches the module on or off.
+- The held module rises and stays exactly under the mouse. It only moves sideways, and stops at the first and the last place.
+- The others glide aside once it is halfway over them, in about a quarter of a second. They can change direction on the way, and you can pick up the next module without waiting.
+- A darker place shows where it will land. The sound changes when you let go, with a dip of 20 ms in the effect so that nothing clicks. The dry sound carries on.
+
+**What each module does in another place:**
+
+| Module | In another place |
+|---|---|
+| Time | Reverses whatever comes before it. **Reverb before Time** turns the reverb tail around too |
+| Pitch | Right after Time, it changes the speed of the slices, like tape. Anywhere else it is a pitch shifter that works in pieces of 1/32, which sounds grainier. Going up, it can be late by 1/32 plus 40 ms at +12 |
+| Feedback | Echoes whatever comes before it. Modules after it treat all the echoes together. It isn't a loop around the other modules |
+| Drive | Distorts whatever comes before it. **Drive before Reverb** is a clean room around a dirty sound, the other way round distorts the room |
+| Reverb | Adds a room to whatever comes before it |
+
+Some swaps barely change the sound while the patterns are on Steady: Time with Drive, Time with Feedback, and Feedback with Reverb. A module at 0% also makes no difference wherever it is.
+
+The order is saved in Live sets and in your presets, and a bounce follows it. Sets and presets from before version 0.9 open in the standard order, which sounds exactly as it did.
 
 ## Bounce a reverse reverb
 bisu asked for this on 24 December. A live effect can't hear the future, so its swells come after the sound. A bounce can put them before it. Two rows sit below the modules and share one time axis.
@@ -101,4 +126,4 @@ Shapes: Steady, Pulse, Offbeat, Pump, Pluck, Rise, Fall, Wave, Ripple, Stutter, 
 - Thomas has tried a drum loop, a vocal and a pad, and every factory preset is approved by ear.
 
 ## Not in this version
-Dice rolls and locks, the other effects from version 1, drawing or importing patterns and the custom-sequenced chain (see [vnext](BUILD_PLAN.md#vnext-dont-build-yet)), pattern lengths other than one bar, free (unsynced) time, crossfade control, ducking.
+Dice rolls and locks, the other effects from version 1, drawing or importing patterns (see [vnext](BUILD_PLAN.md#vnext-dont-build-yet)), pattern lengths other than one bar, free (unsynced) time, crossfade control, ducking.

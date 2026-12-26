@@ -1,5 +1,7 @@
 #include "Presets.h"
 
+#include "../dsp/Order.h"
+
 namespace revrev
 {
 namespace
@@ -60,6 +62,7 @@ void applyFactory (juce::AudioProcessorValueTreeState& state, const FactoryPrese
     for (const auto* id : ParamID::switches)
         setParameter (state, id, 1.0f);
 
+    setParameter (state, ParamID::order, 0.0f);
     state.state.setProperty (nameProperty, preset.name, nullptr);
 }
 
@@ -92,6 +95,8 @@ bool save (juce::AudioProcessorValueTreeState& state, const juce::File& file)
     for (const auto* id : ParamID::switches)
         xml.setAttribute (id, juce::roundToInt (state.getRawParameterValue (id)->load()));
 
+    xml.setAttribute (ParamID::order, juce::roundToInt (state.getRawParameterValue (ParamID::order)->load()));
+
     if (! file.getParentDirectory().createDirectory() || ! xml.writeTo (file))
         return false;
 
@@ -120,6 +125,9 @@ bool load (juce::AudioProcessorValueTreeState& state, const juce::File& file)
     // Presets saved before the switches existed have everything on.
     for (const auto* id : ParamID::switches)
         setParameter (state, id, xml->getIntAttribute (id, 1) != 0 ? 1.0f : 0.0f);
+
+    // Presets saved before the modules could be moved use the standard order.
+    setParameter (state, ParamID::order, static_cast<float> (juce::jlimit (0, numOrders - 1, xml->getIntAttribute (ParamID::order, 0))));
 
     state.state.setProperty (nameProperty, file.getFileNameWithoutExtension(), nullptr);
     return true;

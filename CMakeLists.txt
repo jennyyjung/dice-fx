@@ -4,7 +4,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "macOS architectures")
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-project(RevRev VERSION 0.8.0 LANGUAGES C CXX)
+project(RevRev VERSION 0.9.0 LANGUAGES C CXX)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
@@ -66,6 +66,8 @@ target_sources(RevRev PRIVATE
     src/presets/Presets.cpp
     src/ui/BouncePanel.cpp
     src/ui/Cat.cpp
+    src/ui/ModuleCard.cpp
+    src/ui/ModuleRow.cpp
     src/ui/PawSlider.cpp
     src/ui/PatternMenu.cpp
     src/ui/PluginEditor.cpp

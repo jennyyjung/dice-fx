@@ -13,7 +13,7 @@ namespace
 {
 constexpr auto stateVersionKey = "stateVersion";
 constexpr auto editorWidthKey = "editorWidth";
-constexpr int stateVersion = 4;
+constexpr int stateVersion = 5;
 constexpr auto stateTag = "DiceFX"; // the plugin's old name. Saved Live sets contain it, so it never changes
 }
 
@@ -32,6 +32,7 @@ PluginProcessor::PluginProcessor()
     for (size_t i = 0; i < switchValues.size(); ++i)
         switchValues[i] = parameters.getRawParameterValue (ParamID::switches[i]);
 
+    orderValue = parameters.getRawParameterValue (ParamID::order);
     presets::startAtInit (parameters);
 }
 
@@ -57,7 +58,8 @@ Settings PluginProcessor::readSettings() const noexcept
              .reverb = on (4) ? value (5) : 0.0f,
              .patterns = { .mix = pattern (0), .time = on (0) ? pattern (1) : 0, .pitch = pattern (2), .feedback = pattern (3), .drive = pattern (4), .reverb = pattern (5) },
              .backwards = on (0),
-             .pitchOn = on (1) };
+             .pitchOn = on (1),
+             .order = orderFromNumber (juce::jlimit (0, numOrders - 1, juce::roundToInt (orderValue->load (std::memory_order_relaxed)))) };
 }
 
 // A bounce is only the effect, so the Dry/Wet paw doesn't matter. Its pattern does, because it shapes the sound.

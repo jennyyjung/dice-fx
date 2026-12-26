@@ -9,14 +9,15 @@ using namespace revrev;
 
 namespace
 {
-void collectSliders (juce::Component& parent, std::vector<juce::Slider*>& found)
+template <typename Type>
+void collect (juce::Component& parent, std::vector<Type*>& found)
 {
     for (auto* child : parent.getChildren())
     {
-        if (auto* slider = dynamic_cast<juce::Slider*> (child))
-            found.push_back (slider);
+        if (auto* match = dynamic_cast<Type*> (child))
+            found.push_back (match);
 
-        collectSliders (*child, found);
+        collect (*child, found);
     }
 }
 
@@ -81,7 +82,7 @@ TEST_CASE ("every control can be grabbed at its middle and dragged both ways")
     editor->setVisible (true);
 
     std::vector<juce::Slider*> sliders;
-    collectSliders (*editor, sliders);
+    collect (*editor, sliders);
     REQUIRE (sliders.size() == ParamID::knobs.size());
 
     for (auto* slider : sliders)
@@ -114,7 +115,7 @@ TEST_CASE ("the paws follow the mouse, and come when you press their lane")
     PluginProcessor processor;
     const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
     std::vector<juce::Slider*> sliders;
-    collectSliders (*editor, sliders);
+    collect (*editor, sliders);
 
     for (auto* slider : sliders)
     {
@@ -255,10 +256,7 @@ TEST_CASE ("every pattern menu can be clicked, and picks its pattern")
     editor->setVisible (true);
 
     std::vector<PatternMenu*> menus;
-    auto& chain = *editor->getChildComponent (0);
-    for (auto* child : chain.getChildren())
-        if (auto* menu = dynamic_cast<PatternMenu*> (child))
-            menus.push_back (menu);
+    collect (*editor, menus);
 
     REQUIRE (menus.size() == ParamID::patterns.size());
 
@@ -269,7 +267,7 @@ TEST_CASE ("every pattern menu can be clicked, and picks its pattern")
         CHECK ((hit == menu || menu->isParentOf (hit)));
         CHECK (menu->getNumItems() == static_cast<int> (patterns.size()));
 
-        for (auto* other : chain.getChildren())
+        for (auto* other : menu->getParentComponent()->getChildren())
             if (other != menu)
                 CHECK_FALSE (other->getBounds().intersects (menu->getBounds()));
     }
@@ -292,7 +290,7 @@ TEST_CASE ("one click switches a module off, and the next switches it back on")
     const auto isOn = [&] (const char* id) { return processor.parameters.getRawParameterValue (id)->load() > 0.5f; };
 
     std::vector<juce::Slider*> sliders;
-    collectSliders (*editor, sliders);
+    collect (*editor, sliders);
 
     // Dry/Wet, the first one, has no switch.
     for (size_t i = 1; i < ParamID::knobs.size(); ++i)
@@ -346,15 +344,12 @@ TEST_CASE ("chevrons step through every menu and wrap around, and the rest of th
     PluginProcessor processor;
     const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
     editor->setVisible (true);
-    int menus = 0;
+    std::vector<StepBox*> menus;
+    collect (*editor, menus);
+    CHECK (menus.size() == 7);
 
-    for (auto* child : editor->getChildComponent (0)->getChildren())
+    for (auto* menu : menus)
     {
-        auto* menu = dynamic_cast<StepBox*> (child);
-        if (menu == nullptr)
-            continue;
-
-        ++menus;
         CAPTURE (menu->getTitle());
         juce::Button *previous = nullptr, *next = nullptr;
         for (auto* part : menu->getChildren())
@@ -378,8 +373,6 @@ TEST_CASE ("chevrons step through every menu and wrap around, and the rest of th
         previous->onClick();
         CHECK (menu->getSelectedItemIndex() == count - 1);
     }
-
-    CHECK (menus == 7);
 }
 
 TEST_CASE ("the preset chevrons load the preset")
@@ -432,6 +425,9 @@ TEST_CASE ("a right click anywhere on a module solos it, and another brings the 
     const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
     editor->setVisible (true);
     auto& chain = *editor->getChildComponent (0);
+    std::vector<ModuleRow*> rows;
+    collect (chain, rows);
+    REQUIRE (rows.size() == 1);
 
     const auto on = [&]
     {
@@ -449,7 +445,7 @@ TEST_CASE ("a right click anywhere on a module solos it, and another brings the 
     const auto keys = GENERATE (static_cast<int> (juce::ModifierKeys::rightButtonModifier),
                                 static_cast<int> (juce::ModifierKeys::leftButtonModifier | juce::ModifierKeys::popupMenuClickModifier));
 
-    // Clicks what is really there, and passes it on to the window like JUCE does.
+    // Clicks what is really there, and passes it on to the row like JUCE does.
     const auto rightClick = [&] (int card, int x, int y)
     {
         const auto place = juce::Point<int> { 26 + card * 153 + x, 117 + y };
@@ -458,8 +454,7 @@ TEST_CASE ("a right click anywhere on a module solos it, and another brings the 
         const auto local = target->getLocalPoint (&chain, place).toFloat();
         const auto event = mouseAt (*target, local, local, keys);
         target->mouseDown (event);
-        if (target != &chain)
-            chain.mouseDown (event);
+        rows[0]->mouseDown (event);
         target->mouseUp (event);
     };
 
