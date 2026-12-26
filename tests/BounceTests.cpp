@@ -605,3 +605,52 @@ TEST_CASE ("with Time on, the track always comes back backwards, one slice later
     CAPTURE (index, startQuarter, best);
     CHECK (best > 0.95);
 }
+
+TEST_CASE ("a clip consolidated in Live loads as the AIFF that Live writes")
+{
+    // The header is the one from a real file made by Live 12 on a Mac: 165375 frames of 24-bit stereo at 44.1 kHz.
+    constexpr int frames = 165375;
+    const auto folder = juce::File::createTempFile ("consolidate");
+    REQUIRE (folder.createDirectory());
+    const auto file = folder.getChildFile ("CTRL ME god pads [2026-12-26 123219].aif");
+    const auto original = makeClip (frames, hit, 44100.0);
+
+    {
+        juce::FileOutputStream stream (file);
+        REQUIRE (stream.openedOk());
+        constexpr unsigned char header[] { 0x46, 0x4f, 0x52, 0x4d, 0x00, 0x0f, 0x24, 0x28, 0x41, 0x49, 0x46, 0x46, 0x43, 0x4f, 0x4d, 0x4d, 0x00, 0x00,
+                                           0x00, 0x12, 0x00, 0x02, 0x00, 0x02, 0x85, 0xff, 0x00, 0x18, 0x40, 0x0e, 0xac, 0x44, 0x00, 0x00, 0x00, 0x00,
+                                           0x00, 0x00, 0x53, 0x53, 0x4e, 0x44, 0x00, 0x0f, 0x24, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+        REQUIRE (stream.write (header, sizeof (header)));
+
+        for (int i = 0; i < frames; ++i)
+            for (int c = 0; c < 2; ++c)
+            {
+                const auto value = juce::roundToInt (original->audio.getSample (c, i) * 8388607.0f);
+                for (const auto shift : { 16, 8, 0 })
+                    stream.writeByte (static_cast<char> ((value >> shift) & 0xff));
+            }
+    }
+
+    CHECK (file.getSize() == 54 + 992250);
+
+    PluginProcessor processor;
+    processor.prepareToPlay (rate, 512);
+    const std::unique_ptr<juce::AudioProcessorEditor> editor (processor.createEditor());
+    auto* target = dynamic_cast<juce::FileDragAndDropTarget*> (editor->getChildComponent (0));
+    REQUIRE (target != nullptr);
+    const juce::StringArray dragged { file.getFullPathName() };
+    REQUIRE (target->isInterestedInFileDrag (dragged));
+    target->filesDropped (dragged, 10, 10);
+    REQUIRE (waitUntil ([&] { return processor.bounce.isUpToDate(); }));
+
+    const auto clip = processor.bounce.getClip();
+    REQUIRE (clip->audio.getNumSamples() == frames);
+    CHECK (juce::exactlyEqual (clip->sampleRate, 44100.0));
+
+    auto worst = 0.0f;
+    for (int i = 0; i < frames; ++i)
+        worst = juce::jmax (worst, std::abs (clip->audio.getSample (0, i) - original->audio.getSample (0, i)));
+    CHECK (worst < 1.0e-6f);
+    folder.deleteRecursively();
+}
