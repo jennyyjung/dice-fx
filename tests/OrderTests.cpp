@@ -306,6 +306,19 @@ TEST_CASE ("after a move, the sound is that of the new order")
     CHECK (difference (expected, moved, 0) < 1.0e-4);
 }
 
+TEST_CASE ("Pitch is heard at once when it moves next to Time in the middle of a slice")
+{
+    // One-bar slices start at 2 and 4 seconds. The move comes at 2.5.
+    const auto audio = play ({ .mix = 1.0f, .quarterNotes = 4.0, .semitones = 12, .order = spell ("TFDRP") }, 3.5, sine (200.0), 256,
+                             [] (Settings& now, int start) { if (start >= 120000) now.order = standardOrder; });
+
+    int crossings = 0;
+    for (size_t i = 124800; i < 148800; ++i)
+        crossings += (audio[i] < 0.0f) != (audio[i + 1] < 0.0f) ? 1 : 0;
+
+    CHECK (std::abs (crossings - 400) <= 4); // half a second at 400 Hz
+}
+
 TEST_CASE ("a bounce follows the order, and Pitch before Time leaves no ticks")
 {
     const auto semitones = GENERATE (-12, 0, 12);

@@ -245,7 +245,9 @@ void ReverseDelay::playTime (int numSamples, const Settings& settings) noexcept
     const auto samplesPerQuarter = clock.getSecondsPerQuarter() * clock.getSampleRate();
     const auto forwards = sliceQuarters (forwardsSlice, clock.getSecondsPerQuarter());
     const auto withPitch = isPitchPartOfTime (order);
-    const auto octaves = withPitch ? settings.semitones / 12.0 : 0.0;
+
+    // A backwards slice always knows its interval, so when Pitch moves next to Time it doesn't have to wait for the next one.
+    const auto octaves = withPitch || settings.backwards ? settings.semitones / 12.0 : 0.0;
     const auto* bends = lanes.getReadPointer (pitchLane);
     auto* left = wet.getWritePointer (0);
     auto* right = wet.getWritePointer (1);
